@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import atexit
+import ast
 import importlib.util
 import json
 import re
@@ -472,18 +473,49 @@ def _extract_json_object(text: str) -> Optional[Dict[str, Any]]:
     cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"```\s*$", "", cleaned, flags=re.IGNORECASE)
 
+    marker_match = re.search(
+        r"BEGIN_JSON\s*(\{.*?\})\s*END_JSON",
+        cleaned,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    if marker_match:
+        cleaned = marker_match.group(1).strip()
+
     start = cleaned.find("{")
     end = cleaned.rfind("}")
     if start == -1 or end == -1 or end <= start:
         return None
 
     candidate = cleaned[start : end + 1]
-    try:
-        loaded = json.loads(candidate)
-    except Exception:
-        return None
+
+    def _try_load(s: str) -> Optional[Dict[str, Any]]:
+        try:
+            loaded_any = json.loads(s)
+            return loaded_any if isinstance(loaded_any, dict) else None
+        except Exception:
+            return None
+
+    loaded = _try_load(candidate)
     if isinstance(loaded, dict):
         return loaded
+
+    # Heuristic repairs for common LLM JSON mistakes.
+    repaired = re.sub(r",\s*([}\]])", r"\1", candidate)
+    repaired = re.sub(r"\bTrue\b", "true", repaired)
+    repaired = re.sub(r"\bFalse\b", "false", repaired)
+    repaired = re.sub(r"\bNone\b", "null", repaired)
+
+    loaded = _try_load(repaired)
+    if isinstance(loaded, dict):
+        return loaded
+
+    # Last resort: Python-literal dict style.
+    try:
+        loaded_any = ast.literal_eval(candidate)
+        if isinstance(loaded_any, dict):
+            return loaded_any
+    except Exception:
+        pass
     return None
 
 
@@ -581,7 +613,9 @@ Goal:
 Create an explicit reasoning trace as JSON that will be used to generate SQL.
 
 HARD CONSTRAINTS:
-1) Output MUST be a single valid JSON object (no markdown, no backticks, no explanations).
+1) Output MUST be ONLY:
+   BEGIN_JSON\n{{...}}\nEND_JSON
+   (no markdown, no backticks, no extra text).
 2) selected_columns MUST contain ONLY items from the candidate list (exact string match).
 3) Select at most {limit} columns.
 4) required_tables MUST contain ONLY items from this allowed list: {candidate_tables_str}
@@ -598,6 +632,27 @@ Return JSON with these keys (exact names):
 - order_by: array of objects (e.g., {{"column":"table.col","direction":"ASC|DESC"}})
 - limit: integer or null
 - notes: string (optional)
+
+Additional requirements:
+- steps MUST contain 3 to 7 items.
+- Use concise steps (<= 12 words each).
+
+Example format (structure only, values are examples):
+BEGIN_JSON
+{{
+    "steps": ["Identify intent", "Choose tables", "Select columns"],
+    "intent": "Count active employees per business unit",
+    "required_tables": ["employee_data"],
+    "selected_columns": ["employee_data.business_unit", "employee_data.exit_date"],
+    "join_needed": false,
+    "filters": [{{"column":"employee_data.exit_date","op":"IS","value":null,"value_type":"date"}}],
+    "aggregations": [{{"func":"count","column":"*","alias":"num_active_employees"}}],
+    "group_by": ["employee_data.business_unit"],
+    "order_by": [],
+    "limit": null,
+    "notes": ""
+}}
+END_JSON
 
 QUERY:
 {query}
@@ -766,6 +821,7 @@ def ask(
     top_k: int = 10,
     limit: int = 5,
     max_tokens: int = 128,
+    reasoning_max_tokens: int = 768,
     sql_max_tokens: int = 512,
     include_desc: bool = True,
     use_static_rules: bool = False,
@@ -821,7 +877,7 @@ def ask(
         candidates=candidates,
         desc_block=desc_block,
         limit=limit,
-        max_tokens=max(256, max_tokens),
+        max_tokens=max(256, reasoning_max_tokens),
     )
 
     output_text = reasoning_trace_raw
@@ -979,6 +1035,12 @@ if __name__ == "__main__":
         help="Maksimal token yang dihasilkan LLM",
     )
     parser.add_argument(
+        "--reasoning_max_tokens",
+        type=int,
+        default=768,
+        help="Maksimal token untuk reasoning trace JSON (disarankan >= 512)",
+    )
+    parser.add_argument(
         "--sql_max_tokens",
         type=int,
         default=512,
@@ -1052,6 +1114,7 @@ if __name__ == "__main__":
             top_k=args.top_k,
             limit=args.limit,
             max_tokens=args.max_tokens,
+            reasoning_max_tokens=args.reasoning_max_tokens,
             sql_max_tokens=args.sql_max_tokens,
             include_desc=not args.no_desc,
             use_static_rules=args.static_rules,
