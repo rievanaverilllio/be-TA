@@ -462,6 +462,173 @@ def _extract_columns(output: str, candidates: List[str], limit: int) -> List[str
     return filtered
 
 
+def _extract_json_object(text: str) -> Optional[Dict[str, Any]]:
+    """Best-effort extraction of a single JSON object from model output."""
+
+    cleaned = text.strip()
+    if not cleaned:
+        return None
+
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"```\s*$", "", cleaned, flags=re.IGNORECASE)
+
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start == -1 or end == -1 or end <= start:
+        return None
+
+    candidate = cleaned[start : end + 1]
+    try:
+        loaded = json.loads(candidate)
+    except Exception:
+        return None
+    if isinstance(loaded, dict):
+        return loaded
+    return None
+
+
+def _sanitize_reasoning_trace(
+    trace: Dict[str, Any],
+    *,
+    candidates: Sequence[str],
+    candidate_tables: Sequence[str],
+    limit: int,
+) -> Dict[str, Any]:
+    candidate_set = set(candidates)
+    candidate_table_set = set(candidate_tables)
+
+    steps = trace.get("steps")
+    if not isinstance(steps, list):
+        steps = []
+    steps = [str(step).strip() for step in steps if str(step).strip()]
+
+    selected_columns_raw = trace.get("selected_columns")
+    if not isinstance(selected_columns_raw, list):
+        selected_columns_raw = []
+    selected_columns: List[str] = []
+    seen_cols = set()
+    for col in selected_columns_raw:
+        col_str = str(col).strip()
+        if col_str in candidate_set and col_str not in seen_cols:
+            selected_columns.append(col_str)
+            seen_cols.add(col_str)
+        if len(selected_columns) >= limit:
+            break
+
+    required_tables_raw = trace.get("required_tables")
+    if not isinstance(required_tables_raw, list):
+        required_tables_raw = []
+    required_tables: List[str] = []
+    seen_tables = set()
+    for tbl in required_tables_raw:
+        tbl_str = str(tbl).strip()
+        if tbl_str in candidate_table_set and tbl_str not in seen_tables:
+            required_tables.append(tbl_str)
+            seen_tables.add(tbl_str)
+
+    if not required_tables and selected_columns:
+        required_tables = _tables_from_columns(selected_columns)
+
+    join_needed = trace.get("join_needed")
+    if not isinstance(join_needed, bool):
+        join_needed = len(required_tables) > 1
+
+    def _sanitize_list_of_strings(key: str) -> List[str]:
+        raw = trace.get(key)
+        if not isinstance(raw, list):
+            return []
+        result: List[str] = []
+        for item in raw:
+            s = str(item).strip()
+            if not s:
+                continue
+            result.append(s)
+        return result
+
+    sanitized: Dict[str, Any] = {
+        "steps": steps,
+        "intent": str(trace.get("intent") or "").strip(),
+        "required_tables": required_tables,
+        "selected_columns": selected_columns,
+        "join_needed": join_needed,
+        "filters": trace.get("filters") if isinstance(trace.get("filters"), list) else [],
+        "aggregations": trace.get("aggregations") if isinstance(trace.get("aggregations"), list) else [],
+        "group_by": _sanitize_list_of_strings("group_by"),
+        "order_by": trace.get("order_by") if isinstance(trace.get("order_by"), list) else [],
+        "limit": trace.get("limit") if isinstance(trace.get("limit"), int) else None,
+        "notes": str(trace.get("notes") or "").strip(),
+    }
+
+    return sanitized
+
+
+def _build_reasoning_trace(
+    query: str,
+    *,
+    candidates: Sequence[str],
+    desc_block: str,
+    limit: int,
+    max_tokens: int,
+) -> tuple[Optional[Dict[str, Any]], str]:
+    candidates_str = "\n".join(candidates)
+    candidate_tables = _collect_candidate_tables(candidates)
+    candidate_tables_str = ", ".join(candidate_tables) if candidate_tables else ""
+
+    reasoning_prompt = f"""
+You are a database query understanding system.
+
+Goal:
+Create an explicit reasoning trace as JSON that will be used to generate SQL.
+
+HARD CONSTRAINTS:
+1) Output MUST be a single valid JSON object (no markdown, no backticks, no explanations).
+2) selected_columns MUST contain ONLY items from the candidate list (exact string match).
+3) Select at most {limit} columns.
+4) required_tables MUST contain ONLY items from this allowed list: {candidate_tables_str}
+
+Return JSON with these keys (exact names):
+- steps: array of short step-by-step reasoning strings
+- intent: one-sentence goal of the query
+- required_tables: array of table names
+- selected_columns: array of "table.column" strings
+- join_needed: boolean
+- filters: array of objects (e.g., {{"column":"table.col","op":"=","value":"...","value_type":"string|number|date"}})
+- aggregations: array of objects (e.g., {{"func":"count|sum|avg|min|max","column":"table.col","alias":"..."}})
+- group_by: array of columns ("table.col")
+- order_by: array of objects (e.g., {{"column":"table.col","direction":"ASC|DESC"}})
+- limit: integer or null
+- notes: string (optional)
+
+QUERY:
+{query}
+
+=== CANDIDATE COLUMNS ===
+{candidates_str}
+
+=== COLUMN DESCRIPTIONS ===
+{desc_block}
+"""
+
+    raw = _stream_llm_text(
+        reasoning_prompt,
+        max_tokens=max_tokens,
+        repeat_penalty=1.1,
+        interrupt_message="\n[Interrupted] Memotong generasi LLM (reasoning trace).",
+    )
+
+    extracted = _extract_json_object(raw)
+    if extracted is None:
+        return None, raw
+
+    sanitized = _sanitize_reasoning_trace(
+        extracted,
+        candidates=candidates,
+        candidate_tables=_collect_candidate_tables(candidates),
+        limit=limit,
+    )
+    return sanitized, raw
+
+
 # ---------------------------------------
 # Schema Linking & Execution Utilities
 # (Schema Linking → Value Retrieval/Answer)
@@ -649,7 +816,19 @@ def ask(
         }
     )
 
-    prompt = f"""
+    reasoning_trace, reasoning_trace_raw = _build_reasoning_trace(
+        query,
+        candidates=candidates,
+        desc_block=desc_block,
+        limit=limit,
+        max_tokens=max(256, max_tokens),
+    )
+
+    output_text = reasoning_trace_raw
+    if reasoning_trace and reasoning_trace.get("selected_columns"):
+        columns = list(reasoning_trace["selected_columns"])
+    else:
+        prompt = f"""
 Eliminate the table below that is not relevant to the user's goals and needs.
 You are a database schema understanding system.
 
@@ -680,16 +859,41 @@ QUERY:
 Important: Focus on columns that describe key attributes, identifiers, and status relevant to the QUERY’s main topic.
 """
 
-    output_text = _stream_llm_text(
-        prompt,
-        max_tokens=max_tokens,
-        repeat_penalty=1.1,
-        interrupt_message="\n[Interrupted] Memotong generasi LLM.",
-    )
-    columns = _extract_columns(output_text, candidates, limit)
+        output_text = _stream_llm_text(
+            prompt,
+            max_tokens=max_tokens,
+            repeat_penalty=1.1,
+            interrupt_message="\n[Interrupted] Memotong generasi LLM.",
+        )
+        columns = _extract_columns(output_text, candidates, limit)
 
-    selected_tables = _tables_from_columns(columns)
+        reasoning_trace = {
+            "steps": [],
+            "intent": "",
+            "required_tables": _tables_from_columns(columns),
+            "selected_columns": columns,
+            "join_needed": len(_tables_from_columns(columns)) > 1,
+            "filters": [],
+            "aggregations": [],
+            "group_by": [],
+            "order_by": [],
+            "limit": None,
+            "notes": "fallback: reasoning trace JSON parse failed",
+        }
+
+    selected_tables = (
+        list(reasoning_trace.get("required_tables") or []) if reasoning_trace else []
+    )
+    if not selected_tables:
+        selected_tables = _tables_from_columns(columns)
     selected_desc_block = _build_selected_descriptions(columns, include_desc)
+
+    reasoning_trace_json = ""
+    try:
+        if reasoning_trace is not None:
+            reasoning_trace_json = json.dumps(reasoning_trace, ensure_ascii=False, indent=2)
+    except Exception:
+        reasoning_trace_json = ""
 
     sql_prompt = f"""
 You are a strict text-to-SQL generator for a schema-limited database.
@@ -708,6 +912,9 @@ HARD CONSTRAINTS (MUST FOLLOW):
 8. Prefer the simplest correct SQL that satisfies the USER QUERY.
 9. If multiple SQL versions could work, output the simplest one.
 10. If the USER QUERY clearly requires multiple tables, include only the minimal necessary JOINs.
+
+REASONING TRACE (JSON):
+{reasoning_trace_json}
 
 COLUMN INFORMATION:
 {selected_desc_block}
@@ -729,6 +936,8 @@ Return ONLY the SQL statement.
 
     return {
         "raw": output_text.strip(),
+        "reasoning_trace": reasoning_trace,
+        "reasoning_trace_raw": reasoning_trace_raw.strip(),
         "columns": columns,
         "columns_csv": ", ".join(columns),
         "sql": sql_final,
@@ -781,6 +990,16 @@ if __name__ == "__main__":
         help="Hanya tampilkan kandidat kolom dari SPLADE lalu keluar",
     )
     parser.add_argument("--json", action="store_true", help="Output final dalam JSON (kolom + SQL)")
+    parser.add_argument(
+        "--show-reasoning",
+        action="store_true",
+        help="Tampilkan reasoning trace (steps + JSON) di terminal",
+    )
+    parser.add_argument(
+        "--show-reasoning-raw",
+        action="store_true",
+        help="Tampilkan output mentah reasoning trace dari LLM (sebelum parsing JSON)",
+    )
     parser.add_argument("--no-desc", action="store_true", help="Jangan sertakan deskripsi kolom ke prompt")
     parser.add_argument(
         "--splade-no-desc",
@@ -842,6 +1061,27 @@ if __name__ == "__main__":
             splade_include_table_desc_in_col=not args.splade_no_table_desc_in_col,
             use_vector_store=not args.no_store,
         )
+
+        if args.show_reasoning_raw:
+            print("\n--- Reasoning Trace RAW ---")
+            print(result.get("reasoning_trace_raw", ""))
+
+        if args.show_reasoning:
+            trace = result.get("reasoning_trace")
+            if isinstance(trace, dict):
+                steps = trace.get("steps")
+                if isinstance(steps, list) and steps:
+                    print("\n--- Reasoning Trace (Steps) ---")
+                    for idx, step in enumerate(steps, start=1):
+                        step_text = str(step).strip()
+                        if step_text:
+                            print(f"{idx}. {step_text}")
+                print("\n--- Reasoning Trace (JSON) ---")
+                print(json.dumps(trace, ensure_ascii=False, indent=2))
+            else:
+                print("\n--- Reasoning Trace ---")
+                print("(reasoning_trace tidak tersedia)")
+
         if args.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
