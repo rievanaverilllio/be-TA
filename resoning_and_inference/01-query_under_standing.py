@@ -434,15 +434,8 @@ def _format_column_descriptions(metadata: Sequence[Dict[str, Any]], include_desc
 
 
 def _log_prompt_context(payload: Dict[str, Any]) -> None:
-    try:
-        logs_dir = BASE / "log_print"
-        logs_dir.mkdir(parents=True, exist_ok=True)
-        timestamp = datetime.now()
-        payload["time"] = timestamp.isoformat(timespec="seconds")
-        log_file = logs_dir / f"{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-        log_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    except Exception:
-        pass
+    # Logging disabled: keep as no-op to avoid writing artifacts to disk.
+    return
 
 
 def _extract_columns(output: str, candidates: List[str], limit: int) -> List[str]:
@@ -494,17 +487,8 @@ def _build_selected_descriptions(columns: Sequence[str], include_desc: bool) -> 
 
 
 def _append_sql_to_latest_log(sql_text: str) -> None:
-    try:
-        logs_dir = BASE / "log_print"
-        logs = sorted(logs_dir.glob("*.json"))
-        if not logs:
-            return
-        latest = logs[-1]
-        content = json.loads(latest.read_text(encoding="utf-8"))
-        content["generated_sql"] = sql_text
-        latest.write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
-    except Exception:
-        pass
+    # Logging disabled: keep as no-op to avoid writing artifacts to disk.
+    return
 
 
 def _tables_from_columns(columns: Sequence[str]) -> List[str]:
