@@ -190,6 +190,38 @@ def _tables_block_from_description() -> str:
         lines.append(f"{table}: {desc}")
     return "\n".join(lines)
 
+
+def _tables_block_from_description_for_tables(table_names: Sequence[str]) -> str:
+    table_desc_map = _load_schema_description()
+    lines: List[str] = []
+    for table in table_names:
+        info = table_desc_map.get(table, {}) if isinstance(table_desc_map, dict) else {}
+        desc = (info.get("table_description") or "").strip().replace("\n", " ")
+        if len(desc) > 180:
+            desc = desc[:177] + "..."
+        lines.append(f"{table}: {desc}")
+    return "\n".join(lines)
+
+
+def _rank_tables_by_candidate_frequency(candidates: Sequence[str], top_n: int) -> List[str]:
+    """Rank tables by how often they appear in the candidate column list."""
+
+    counts: Dict[str, int] = {}
+    order: List[str] = []
+    for item in candidates:
+        if "." not in item:
+            continue
+        table = item.split(".", 1)[0].strip()
+        if not table:
+            continue
+        if table not in counts:
+            counts[table] = 0
+            order.append(table)
+        counts[table] += 1
+
+    ranked = sorted(order, key=lambda t: (counts.get(t, 0)), reverse=True)
+    return ranked[: max(1, top_n)] if ranked else []
+
  
 
 # =========================
@@ -300,40 +332,6 @@ def _score_tables_with_vector_store(
 # =========================
 # 9. SPLADE candidate retrieval
 # =========================
-def _apply_table_preselection(
-    query: str,
-    tables_doc: List[Dict[str, Any]],
-    columns_doc: List[Dict[str, Any]],
-    vector_store: Optional[VectorStoreArtifacts],
-):
-    table_block = _tables_block_from_description()
-    select_prompt = f"""
-You are a schema reasoning assistant. Select ONLY the tables needed to answer the user's query.
-Return table names separated by commas in one line. No explanation.
-If one table is sufficient, choose just that table. Include another table ONLY if absolutely required for a join to satisfy the query semantics.
-
-QUERY:
-{query}
-
-TABLE DESCRIPTIONS:
-{table_block}
-
-Output format example: employee_data or employee_data, recruitment_data
-"""
-    selection = _stream_llm_text(select_prompt, max_tokens=96)
-    first_line = selection.strip().splitlines()[0] if selection.strip() else ""
-    picked_tables = [item.strip() for item in first_line.split(",") if item.strip()]
-
-    existing_names = {table["table"] for table in tables_doc}
-    picked_valid = [table for table in picked_tables if table in existing_names]
-    if not picked_valid:
-        picked_valid = list(existing_names)
-
-    filtered_tables, filtered_columns = _filter_docs_by_tables(tables_doc, columns_doc, picked_valid)
-    filtered_vector_store = _filter_vector_store(vector_store, picked_valid)
-    return filtered_tables, filtered_columns, filtered_vector_store, picked_valid
-
-
 def get_splade_candidates(
     query: str,
     top_k: int = 10,
@@ -352,13 +350,9 @@ def get_splade_candidates(
     tables_doc, columns_doc = _load_schema_documents(mod, splade_use_desc, splade_include_table_desc_in_col)
     vector_store = _load_vector_store(mod) if use_vector_store else None
 
-    if llm_table_preselect:
-        tables_doc, columns_doc, vector_store, picked_tables = _apply_table_preselection(
-            query, tables_doc, columns_doc, vector_store
-        )
-        _last_preselected_tables = picked_tables
-    else:
-        _last_preselected_tables = None
+    # Table preselection via LLM is deprecated/disabled.
+    # Table/column selection is handled in the reasoning trace stage.
+    _last_preselected_tables = None
 
     if vector_store is not None:
         return _score_tables_with_vector_store(
@@ -673,8 +667,6 @@ def _format_step_trace_for_terminal(
         step3_bits.append("aggregations: " + "; ".join(agg_parts))
     if group_by_clean:
         step3_bits.append("group by: " + ", ".join(group_by_clean))
-    if columns_preview:
-        step3_bits.append("columns: " + columns_preview)
     if not step3_bits:
         step3_bits.append("Select columns and constraints from schema")
 
@@ -685,6 +677,9 @@ def _format_step_trace_for_terminal(
     lines.append("")
     lines.append("[Thinking...] Looking for relevant tables...")
     lines.append(f"[Step 2] {required_tables_str or '(tables not specified)'}")
+    lines.append("")
+    lines.append("[Selected Columns]")
+    lines.append(columns_preview or "(columns not specified)")
     lines.append("")
     lines.append("[Thinking...] Identifying filters and columns...")
     lines.append(f"[Step 3] {' | '.join(step3_bits)}")
@@ -720,12 +715,14 @@ def _build_reasoning_trace(
     *,
     candidates: Sequence[str],
     desc_block: str,
+    table_desc_block: str,
+    allowed_tables: Sequence[str],
     limit: int,
     max_tokens: int,
 ) -> tuple[Optional[Dict[str, Any]], str]:
     candidates_str = "\n".join(candidates)
-    candidate_tables = _collect_candidate_tables(candidates)
-    candidate_tables_str = ", ".join(candidate_tables) if candidate_tables else ""
+    allowed_tables_clean = [str(t).strip() for t in allowed_tables if str(t).strip()]
+    allowed_tables_str = ", ".join(allowed_tables_clean) if allowed_tables_clean else ""
 
     reasoning_prompt = f"""
 You are a database query understanding system.
@@ -739,7 +736,7 @@ HARD CONSTRAINTS:
    (no markdown, no backticks, no extra text).
 2) selected_columns MUST contain ONLY items from the candidate list (exact string match).
 3) Select at most {limit} columns.
-4) required_tables MUST contain ONLY items from this allowed list: {candidate_tables_str}
+4) required_tables MUST contain ONLY items from this allowed list: {allowed_tables_str}
 
 Return JSON with these keys (exact names):
 - steps: array of short step-by-step reasoning strings
@@ -778,6 +775,9 @@ END_JSON
 QUERY:
 {query}
 
+=== TABLE DESCRIPTIONS (ALLOWED TABLES) ===
+{table_desc_block}
+
 === CANDIDATE COLUMNS ===
 {candidates_str}
 
@@ -799,7 +799,7 @@ QUERY:
     sanitized = _sanitize_reasoning_trace(
         extracted,
         candidates=candidates,
-        candidate_tables=_collect_candidate_tables(candidates),
+        candidate_tables=allowed_tables_clean,
         limit=limit,
     )
     return sanitized, raw
@@ -980,10 +980,6 @@ def ask(
             f"[Step R2] Retrieve top-{top_k} candidate columns (vector_store={use_vector_store})"
         )
 
-        _emit_llm_job("Table preselection (reduce schema search space)")
-        _emit("[Thinking...] Selecting relevant tables...")
-        _emit("[Step T1] Select the minimal set of tables needed")
-
     candidates_raw = get_splade_candidates(
         query,
         top_k=top_k,
@@ -991,17 +987,32 @@ def ask(
         restrict_to_top_tables=restrict_to_top_tables,
         splade_use_desc=splade_use_desc,
         splade_include_table_desc_in_col=splade_include_table_desc_in_col,
-        llm_table_preselect=True,
+        llm_table_preselect=False,
         use_vector_store=use_vector_store,
     )
     # Tidak lagi menggunakan rule-based prioritization; murni dari SPLADE/vector store.
     candidates = candidates_raw
+
+    if emit_step_trace:
+        preview_n = 8
+        preview = ", ".join(candidates[:preview_n])
+        suffix = " ..." if len(candidates) > preview_n else ""
+        _emit(f"[Result] Candidate columns preview: {preview}{suffix}")
+
     metadata = build_column_metadata(candidates) if include_desc else []
 
     desc_block = _format_column_descriptions(metadata, include_desc)
     candidates_str = "\n".join(candidates)
     candidate_tables = _collect_candidate_tables(candidates)
+    allowed_tables = _rank_tables_by_candidate_frequency(candidates, top_k_tables)
+    # Ensure allowed tables are a subset of candidate tables.
+    if allowed_tables:
+        allowed_tables = [t for t in allowed_tables if t in set(candidate_tables)]
+    if not allowed_tables:
+        allowed_tables = candidate_tables
+
     candidate_tables_str = "\n".join(candidate_tables) if candidate_tables else "(none)"
+    table_desc_block = _tables_block_from_description_for_tables(allowed_tables) if allowed_tables else "(tidak ada)"
     mapping_block = _format_mapping_block(use_static_rules)
 
     _log_prompt_context(
@@ -1026,18 +1037,17 @@ def ask(
     )
 
     if emit_step_trace:
-        if _last_preselected_tables:
-            _emit(f"[Result] Preselected tables: {', '.join(_last_preselected_tables)}")
-        else:
-            _emit("[Result] Preselected tables: (none)")
-
-        _emit_llm_job("Reasoning trace JSON (planning)")
+        _emit_llm_job("Reasoning trace JSON (tables + columns planning)")
         _emit("[Thinking...] Generating reasoning trace JSON...")
+        if allowed_tables:
+            _emit(f"[Context] Allowed tables for reasoning: {', '.join(allowed_tables)}")
 
     reasoning_trace, reasoning_trace_raw = _build_reasoning_trace(
         query,
         candidates=candidates,
         desc_block=desc_block,
+        table_desc_block=table_desc_block,
+        allowed_tables=allowed_tables,
         limit=limit,
         max_tokens=max(256, reasoning_max_tokens),
     )
@@ -1109,6 +1119,12 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
     if not selected_tables:
         selected_tables = _tables_from_columns(columns)
     selected_desc_block = _build_selected_descriptions(columns, include_desc)
+
+    if emit_step_trace:
+        preview_n = 10
+        preview = ", ".join(columns[:preview_n])
+        suffix = " ..." if len(columns) > preview_n else ""
+        _emit(f"[Result] Selected columns preview: {preview}{suffix}")
 
     reasoning_trace_json = ""
     try:
