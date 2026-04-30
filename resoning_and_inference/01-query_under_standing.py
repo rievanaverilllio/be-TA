@@ -11,7 +11,7 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
 import numpy as np
 from llama_cpp import Llama
@@ -594,6 +594,127 @@ def _sanitize_reasoning_trace(
     return sanitized
 
 
+def _format_step_trace_for_terminal(
+    query: str,
+    reasoning_trace: Optional[Dict[str, Any]],
+    sql_final: str,
+) -> str:
+    """Format a terminal-friendly trace similar to the example requested by the user.
+
+    Note: This is a structured trace derived from explicit intermediate representation
+    (reasoning_trace JSON), not a raw internal chain-of-thought.
+    """
+
+    trace = reasoning_trace if isinstance(reasoning_trace, dict) else {}
+    intent = str(trace.get("intent") or "").strip()
+    if not intent:
+        intent = query.strip()
+
+    required_tables = trace.get("required_tables")
+    if not isinstance(required_tables, list):
+        required_tables = []
+    required_tables_str = ", ".join([str(t).strip() for t in required_tables if str(t).strip()])
+
+    selected_columns = trace.get("selected_columns")
+    if not isinstance(selected_columns, list):
+        selected_columns = []
+    selected_columns_clean = [str(c).strip() for c in selected_columns if str(c).strip()]
+    columns_preview = ", ".join(selected_columns_clean[:6])
+    if len(selected_columns_clean) > 6:
+        columns_preview += " ..."
+
+    join_needed = trace.get("join_needed")
+    join_text = "Join needed" if bool(join_needed) else "No join needed"
+
+    filters = trace.get("filters")
+    if not isinstance(filters, list):
+        filters = []
+    filter_parts: List[str] = []
+    for item in filters:
+        if not isinstance(item, dict):
+            continue
+        col = str(item.get("column") or "").strip()
+        op = str(item.get("op") or "").strip()
+        val = item.get("value")
+        if val is None:
+            val_str = "NULL"
+        elif isinstance(val, str):
+            val_str = f"'{val}'"
+        else:
+            val_str = str(val)
+        if col and op:
+            filter_parts.append(f"{col} {op} {val_str}")
+
+    aggs = trace.get("aggregations")
+    if not isinstance(aggs, list):
+        aggs = []
+    agg_parts: List[str] = []
+    for item in aggs:
+        if not isinstance(item, dict):
+            continue
+        func = str(item.get("func") or "").strip()
+        col = str(item.get("column") or "").strip()
+        alias = str(item.get("alias") or "").strip()
+        if func and col:
+            text = f"{func}({col})"
+            if alias:
+                text += f" AS {alias}"
+            agg_parts.append(text)
+
+    group_by = trace.get("group_by")
+    if not isinstance(group_by, list):
+        group_by = []
+    group_by_clean = [str(c).strip() for c in group_by if str(c).strip()]
+
+    step3_bits: List[str] = []
+    if filter_parts:
+        step3_bits.append("filters: " + "; ".join(filter_parts))
+    if agg_parts:
+        step3_bits.append("aggregations: " + "; ".join(agg_parts))
+    if group_by_clean:
+        step3_bits.append("group by: " + ", ".join(group_by_clean))
+    if columns_preview:
+        step3_bits.append("columns: " + columns_preview)
+    if not step3_bits:
+        step3_bits.append("Select columns and constraints from schema")
+
+    lines: List[str] = []
+    lines.append("[Reasoning Trace] (column/table planning)")
+    lines.append("[Thinking...] Understanding what the user wants...")
+    lines.append(f"[Step 1] {intent}")
+    lines.append("")
+    lines.append("[Thinking...] Looking for relevant tables...")
+    lines.append(f"[Step 2] {required_tables_str or '(tables not specified)'}")
+    lines.append("")
+    lines.append("[Thinking...] Identifying filters and columns...")
+    lines.append(f"[Step 3] {' | '.join(step3_bits)}")
+    lines.append("")
+    lines.append("[Thinking...] Join decision...")
+    lines.append(f"[Step 4] {join_text}")
+    return "\n".join(lines)
+
+
+def _step_trace_messages(
+    query: str,
+    reasoning_trace: Optional[Dict[str, Any]],
+    sql_final: str,
+    *,
+    skip_intro: bool = False,
+) -> List[str]:
+    """Return step-by-step messages (each element printed separately)."""
+
+    lines = _format_step_trace_for_terminal(query, reasoning_trace, sql_final).splitlines()
+    if skip_intro and lines:
+        # Skip the first line (job header) and the next thinking line,
+        # when the caller already printed an initial Thinking message.
+        while lines and (
+            lines[0].startswith("[Reasoning Trace]")
+            or lines[0].startswith("[Thinking...] Understanding")
+        ):
+            lines = lines[1:]
+    return lines
+
+
 def _build_reasoning_trace(
     query: str,
     *,
@@ -830,7 +951,39 @@ def ask(
     splade_use_desc: bool = True,
     splade_include_table_desc_in_col: bool = True,
     use_vector_store: bool = True,
+    *,
+    step_printer: Optional[Callable[[str], None]] = None,
+    emit_step_trace: bool = False,
 ):
+    def _emit(message: str) -> None:
+        if step_printer is not None:
+            step_printer(message)
+
+    llm_job_counter = 0
+
+    def _emit_llm_job(title: str) -> int:
+        """Emit a numbered LLM job header and return the job number."""
+
+        nonlocal llm_job_counter
+        llm_job_counter += 1
+        _emit("")
+        _emit(f"[LLM Job {llm_job_counter}] {title}")
+        return llm_job_counter
+
+    def _emit_pipeline_step(message: str) -> None:
+        _emit(message)
+
+    if emit_step_trace:
+        _emit("[Pipeline] Schema retrieval")
+        _emit_pipeline_step("[Step R1] Load schema docs + vector store assets")
+        _emit_pipeline_step(
+            f"[Step R2] Retrieve top-{top_k} candidate columns (vector_store={use_vector_store})"
+        )
+
+        _emit_llm_job("Table preselection (reduce schema search space)")
+        _emit("[Thinking...] Selecting relevant tables...")
+        _emit("[Step T1] Select the minimal set of tables needed")
+
     candidates_raw = get_splade_candidates(
         query,
         top_k=top_k,
@@ -872,6 +1025,15 @@ def ask(
         }
     )
 
+    if emit_step_trace:
+        if _last_preselected_tables:
+            _emit(f"[Result] Preselected tables: {', '.join(_last_preselected_tables)}")
+        else:
+            _emit("[Result] Preselected tables: (none)")
+
+        _emit_llm_job("Reasoning trace JSON (planning)")
+        _emit("[Thinking...] Generating reasoning trace JSON...")
+
     reasoning_trace, reasoning_trace_raw = _build_reasoning_trace(
         query,
         candidates=candidates,
@@ -884,6 +1046,10 @@ def ask(
     if reasoning_trace and reasoning_trace.get("selected_columns"):
         columns = list(reasoning_trace["selected_columns"])
     else:
+        if emit_step_trace:
+            _emit("[Warning] Reasoning JSON parse failed; using fallback.")
+            _emit_llm_job("Fallback: select columns directly from candidates")
+            _emit("[Thinking...] Selecting columns...")
         prompt = f"""
 Eliminate the table below that is not relevant to the user's goals and needs.
 You are a database schema understanding system.
@@ -951,6 +1117,15 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
     except Exception:
         reasoning_trace_json = ""
 
+    if emit_step_trace:
+        # Print step-by-step trace (each line printed separately).
+        for msg in _step_trace_messages(query, reasoning_trace, "", skip_intro=False):
+            _emit(msg)
+
+        _emit_llm_job("SQL generation")
+        _emit("[Thinking...] Building SQL query...")
+        _emit("[Step 5] Generate a single valid SQL statement")
+
     sql_prompt = f"""
 You are a strict text-to-SQL generator for a schema-limited database.
 
@@ -989,6 +1164,10 @@ Return ONLY the SQL statement.
     )
     sql_final = _dedup_boolean_conditions(_clean_sql(sql_text))
     _append_sql_to_latest_log(sql_final)
+
+    if emit_step_trace:
+        _emit("[Final SQL]")
+        _emit(sql_final)
 
     return {
         "raw": output_text.strip(),
@@ -1109,6 +1288,9 @@ if __name__ == "__main__":
         for column in columns:
             print(column)
     else:
+        def _cli_printer(message: str) -> None:
+            print(message, flush=True)
+
         result = ask(
             user_query,
             top_k=args.top_k,
@@ -1123,31 +1305,17 @@ if __name__ == "__main__":
             splade_use_desc=not args.splade_no_desc,
             splade_include_table_desc_in_col=not args.splade_no_table_desc_in_col,
             use_vector_store=not args.no_store,
+            step_printer=_cli_printer if (args.show_reasoning or args.show_reasoning_raw) else None,
+            emit_step_trace=args.show_reasoning,
         )
 
         if args.show_reasoning_raw:
             print("\n--- Reasoning Trace RAW ---")
             print(result.get("reasoning_trace_raw", ""))
 
-        if args.show_reasoning:
-            trace = result.get("reasoning_trace")
-            if isinstance(trace, dict):
-                steps = trace.get("steps")
-                if isinstance(steps, list) and steps:
-                    print("\n--- Reasoning Trace (Steps) ---")
-                    for idx, step in enumerate(steps, start=1):
-                        step_text = str(step).strip()
-                        if step_text:
-                            print(f"{idx}. {step_text}")
-                print("\n--- Reasoning Trace (JSON) ---")
-                print(json.dumps(trace, ensure_ascii=False, indent=2))
-            else:
-                print("\n--- Reasoning Trace ---")
-                print("(reasoning_trace tidak tersedia)")
-
         if args.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
-        else:
+        elif not args.show_reasoning:
             print(result["columns_csv"])
             print("\n--- SQL ---")
             print(result.get("sql", ""))
