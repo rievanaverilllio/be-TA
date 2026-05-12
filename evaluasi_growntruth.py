@@ -1,0 +1,584 @@
+import argparse
+import json
+import os
+import re
+import sqlite3
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+DEFAULT_TEST_OUTPUT = PROJECT_ROOT / "test_growntruth.txt"
+DEFAULT_EVAL_OUTPUT = PROJECT_ROOT / "evaluasi_growntruth.txt"
+
+
+def _safe_lower(s: str) -> str:
+    return (s or "").lower()
+
+
+def _clean_sql(sql_text: str) -> str:
+    sql_text = (sql_text or "").strip().strip("`")
+    lines = [line.strip() for line in sql_text.splitlines() if line.strip()]
+
+    statement: List[str] = []
+    in_statement = False
+    for line in lines:
+        lowered = line.lower()
+        if not in_statement and lowered.startswith("select"):
+            in_statement = True
+        if in_statement:
+            if line.startswith("```"):
+                break
+            statement.append(line)
+            if line.endswith(";"):
+                break
+
+    cleaned = " ".join(statement).strip() if statement else sql_text
+    if not cleaned:
+        return ""
+
+    # First statement only
+    if ";" in cleaned:
+        cleaned = cleaned.split(";", 1)[0].strip() + ";"
+    elif not cleaned.endswith(";"):
+        cleaned += ";"
+    return cleaned
+
+
+def _normalize_sql_text(sql: str) -> str:
+    # Normalize MySQL quoting/backticks and whitespace for component parsing.
+    sql = (sql or "").replace("`", "")
+    sql = re.sub(r"\s+", " ", sql).strip()
+    return sql
+
+
+def _strip_trailing_semicolon(sql: str) -> str:
+    sql = (sql or "").strip()
+    if sql.endswith(";"):
+        sql = sql[:-1]
+    return sql
+
+
+def _normalize_row_values(row: Sequence[Any]) -> List[Any]:
+    # Make result comparisons more stable across MySQL drivers.
+    # Convert driver-specific types to strings where needed.
+    normalized: List[Any] = []
+    for value in row:
+        if value is None:
+            normalized.append(None)
+        elif isinstance(value, (bytes, bytearray)):
+            normalized.append(value.decode("utf-8", errors="replace"))
+        else:
+            # Dates/Decimals/etc: str() is stable enough for equality checks
+            try:
+                normalized.append(value if isinstance(value, (int, float, str, bool)) else str(value))
+            except Exception:
+                normalized.append(str(value))
+    return normalized
+
+
+def _canonicalize_rows(rows: List[Sequence[Any]]) -> List[str]:
+    # Represent each row as a canonical JSON string for sorting/comparison.
+    return [json.dumps(_normalize_row_values(r), ensure_ascii=False) for r in rows]
+
+
+def _split_top_level(text: str, sep: str = ",") -> List[str]:
+    parts: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    in_single = False
+    in_double = False
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+        elif not in_single and not in_double:
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth = max(0, depth - 1)
+            elif ch == sep and depth == 0:
+                parts.append("".join(buf).strip())
+                buf = []
+                i += 1
+                continue
+        buf.append(ch)
+        i += 1
+    last = "".join(buf).strip()
+    if last:
+        parts.append(last)
+    return [p for p in parts if p]
+
+
+def _find_kw_top_level(sql: str, kw: str, start: int = 0) -> int:
+    lowered = sql.lower()
+    kw_l = kw.lower()
+    depth = 0
+    in_single = False
+    in_double = False
+
+    i = start
+    while i < len(sql):
+        ch = sql[i]
+        if ch == "'" and not in_double:
+            in_single = not in_single
+            i += 1
+            continue
+        if ch == '"' and not in_single:
+            in_double = not in_double
+            i += 1
+            continue
+        if in_single or in_double:
+            i += 1
+            continue
+
+        if ch == "(":
+            depth += 1
+            i += 1
+            continue
+        if ch == ")":
+            depth = max(0, depth - 1)
+            i += 1
+            continue
+
+        if depth == 0:
+            if lowered.startswith(kw_l, i):
+                before_ok = i == 0 or not lowered[i - 1].isalnum()
+                after_ok = (i + len(kw_l) >= len(sql)) or not lowered[i + len(kw_l)].isalnum()
+                if before_ok and after_ok:
+                    return i
+        i += 1
+
+    return -1
+
+
+def _extract_clause(sql: str, start_kw: str, end_kws: Sequence[str]) -> str:
+    start = _find_kw_top_level(sql, start_kw)
+    if start == -1:
+        return ""
+    start_content = start + len(start_kw)
+
+    ends = [pos for pos in (_find_kw_top_level(sql, kw, start_content) for kw in end_kws) if pos != -1]
+    end = min(ends) if ends else len(sql)
+    return sql[start_content:end].strip()
+
+
+def _extract_alias_map(sql: str) -> Dict[str, str]:
+    alias_map: Dict[str, str] = {}
+    from_part = _extract_clause(sql, "from", ["where", "group by", "order by", "limit", ";"])
+    if not from_part:
+        return alias_map
+
+    # capture base table and JOIN tables with optional alias
+    # e.g., employee_data ed  | employee_data AS ed
+    patterns = [
+        re.compile(
+            r"\bfrom\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\s+(?:as\s+)?([A-Za-z_][\w]*)\b",
+            re.IGNORECASE,
+        ),
+        re.compile(
+            r"\bjoin\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\s+(?:as\s+)?([A-Za-z_][\w]*)\b",
+            re.IGNORECASE,
+        ),
+    ]
+    for pat in patterns:
+        for m in pat.finditer(sql):
+            table = m.group(1)
+            alias = m.group(2)
+            if table and "." in table:
+                # strip schema prefix for component matching
+                table = table.split(".", 1)[1]
+            if alias and table and alias.lower() != table.lower():
+                alias_map[alias] = table
+    return alias_map
+
+
+def _apply_alias_map(expr: str, alias_map: Dict[str, str]) -> str:
+    out = expr
+    for alias, table in alias_map.items():
+        out = re.sub(rf"\b{re.escape(alias)}\.", f"{table}.", out)
+    return out
+
+
+def extract_components(sql: str) -> Set[str]:
+    sql = _normalize_sql_text(_clean_sql(sql))
+    if not sql:
+        return set()
+
+    alias_map = _extract_alias_map(sql)
+
+    components: Set[str] = set()
+
+    # Tables
+    for m in re.finditer(r"\bfrom\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\b", sql, flags=re.IGNORECASE):
+        table = m.group(1)
+        if "." in table:
+            table = table.split(".", 1)[1]
+        components.add(f"TABLE:{table.lower()}")
+    for m in re.finditer(r"\bjoin\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\b", sql, flags=re.IGNORECASE):
+        table = m.group(1)
+        if "." in table:
+            table = table.split(".", 1)[1]
+        components.add(f"TABLE:{table.lower()}")
+
+    # SELECT items
+    select_part = _extract_clause(sql, "select", ["from"])
+    if select_part:
+        select_part = _apply_alias_map(select_part, alias_map)
+        for item in _split_top_level(select_part, ","):
+            item_norm = re.sub(r"\s+", " ", item.strip())
+            item_norm = re.sub(r"\s+as\s+\w+\b", "", item_norm, flags=re.IGNORECASE).strip()
+            components.add(f"SEL:{item_norm.lower()}")
+
+    # JOIN ON conditions
+    for m in re.finditer(r"\bon\s+(.+?)(?=\bjoin\b|\bwhere\b|\bgroup\s+by\b|\border\s+by\b|\blimit\b|;|$)", sql, flags=re.IGNORECASE | re.DOTALL):
+        on_part = _apply_alias_map(m.group(1), alias_map)
+        for cond in re.split(r"\s+and\s+", on_part, flags=re.IGNORECASE):
+            cond_norm = re.sub(r"\s+", " ", cond.strip())
+            if cond_norm:
+                components.add(f"JOINON:{cond_norm.lower()}")
+
+    # WHERE conditions
+    where_part = _extract_clause(sql, "where", ["group by", "order by", "limit", ";"])
+    if where_part:
+        where_part = _apply_alias_map(where_part, alias_map)
+        atoms = re.split(r"\s+(?:and|or)\s+", where_part, flags=re.IGNORECASE)
+        for atom in atoms:
+            atom_norm = re.sub(r"\s+", " ", atom.strip())
+            atom_norm = atom_norm.strip("() ")
+            if atom_norm:
+                components.add(f"WHERE:{atom_norm.lower()}")
+
+    # GROUP BY
+    group_part = _extract_clause(sql, "group by", ["order by", "limit", ";"])
+    if group_part:
+        group_part = _apply_alias_map(group_part, alias_map)
+        for col in _split_top_level(group_part, ","):
+            col_norm = re.sub(r"\s+", " ", col.strip())
+            if col_norm:
+                components.add(f"GROUP:{col_norm.lower()}")
+
+    # ORDER BY
+    order_part = _extract_clause(sql, "order by", ["limit", ";"])
+    if order_part:
+        order_part = _apply_alias_map(order_part, alias_map)
+        for col in _split_top_level(order_part, ","):
+            col_norm = re.sub(r"\s+", " ", col.strip())
+            col_norm = re.sub(r"\s+(asc|desc)\b", "", col_norm, flags=re.IGNORECASE).strip()
+            if col_norm:
+                components.add(f"ORDER:{col_norm.lower()}")
+
+    # LIMIT
+    limit_part = _extract_clause(sql, "limit", [";"])
+    if limit_part:
+        m = re.search(r"\b(\d+)\b", limit_part)
+        if m:
+            components.add(f"LIMIT:{m.group(1)}")
+
+    return components
+
+
+@dataclass
+class PRF1:
+    precision: float
+    recall: float
+    f1: float
+
+
+def prf1(pred: Set[str], gold: Set[str]) -> Tuple[PRF1, int, int, int]:
+    tp = len(pred & gold)
+    fp = len(pred - gold)
+    fn = len(gold - pred)
+
+    precision = tp / (tp + fp) if (tp + fp) else 0.0
+    recall = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) else 0.0
+    return PRF1(precision=precision, recall=recall, f1=f1), tp, fp, fn
+
+
+def _has_order_by(sql: str) -> bool:
+    return " order by " in f" {_safe_lower(sql)} "
+
+
+def try_execution_accuracy(db_path: Path, pred_sql: str, gold_sql: str) -> Tuple[Optional[bool], Optional[str]]:
+    try:
+        conn = sqlite3.connect(str(db_path))
+    except Exception as exc:
+        return None, f"DB open failed: {exc}"
+
+    try:
+        def run(sql: str) -> List[Tuple[Any, ...]]:
+            sql = _strip_trailing_semicolon(_clean_sql(sql))
+            cur = conn.execute(sql)
+            rows = cur.fetchall()
+            # Normalize rows to tuples (sqlite already returns tuples)
+            return [tuple(r) for r in rows]
+
+        gold_rows = run(gold_sql)
+        pred_rows = run(pred_sql)
+
+        if not _has_order_by(gold_sql) and not _has_order_by(pred_sql):
+            gold_c = sorted(_canonicalize_rows(gold_rows))
+            pred_c = sorted(_canonicalize_rows(pred_rows))
+        else:
+            gold_c = _canonicalize_rows(gold_rows)
+            pred_c = _canonicalize_rows(pred_rows)
+
+        return (gold_c == pred_c), None
+    except Exception as exc:
+        return False, f"SQL execution failed: {exc}"
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
+def _get_mysql_driver():
+    # Prefer PyMySQL (pure python), fall back to mysql-connector-python.
+    try:
+        import pymysql  # type: ignore
+
+        return "pymysql", pymysql
+    except Exception:
+        pass
+
+    try:
+        import mysql.connector  # type: ignore
+
+        return "mysql.connector", mysql.connector
+    except Exception:
+        pass
+
+    return None, None
+
+
+def try_execution_accuracy_mysql(
+    *,
+    host: str,
+    port: int,
+    user: str,
+    password: str,
+    database: str,
+    pred_sql: str,
+    gold_sql: str,
+) -> Tuple[Optional[bool], Optional[str]]:
+    driver_name, driver = _get_mysql_driver()
+    if driver is None:
+        return None, "Missing MySQL driver. Install pymysql or mysql-connector-python."
+
+    try:
+        if driver_name == "pymysql":
+            conn = driver.connect(
+                host=host,
+                port=port,
+                user=user,
+                password=password,
+                database=database,
+                charset="utf8mb4",
+                autocommit=True,
+            )
+            cursor_ctx = conn.cursor()
+            close_cursor = cursor_ctx.close
+        else:
+            conn = driver.connect(
+                host=host,
+                port=port,
+                user=user,
+                password=password,
+                database=database,
+                autocommit=True,
+            )
+            cursor_ctx = conn.cursor()
+            close_cursor = cursor_ctx.close
+
+        def run(sql: str) -> List[Tuple[Any, ...]]:
+            sql = _strip_trailing_semicolon(_clean_sql(sql))
+            cursor_ctx.execute(sql)
+            rows = cursor_ctx.fetchall()
+            return [tuple(r) for r in rows]
+
+        gold_rows = run(gold_sql)
+        pred_rows = run(pred_sql)
+
+        if not _has_order_by(gold_sql) and not _has_order_by(pred_sql):
+            gold_c = sorted(_canonicalize_rows(gold_rows))
+            pred_c = sorted(_canonicalize_rows(pred_rows))
+        else:
+            gold_c = _canonicalize_rows(gold_rows)
+            pred_c = _canonicalize_rows(pred_rows)
+
+        return (gold_c == pred_c), None
+    except Exception as exc:
+        return False, f"MySQL execution failed: {exc}"
+    finally:
+        try:
+            close_cursor()
+        except Exception:
+            pass
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
+def iter_test_records(path: Path) -> Iterable[Dict[str, Any]]:
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        try:
+            obj = json.loads(line)
+        except Exception:
+            continue
+        if isinstance(obj, dict) and "test_id" in obj:
+            yield obj
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Evaluate test_growntruth output")
+    parser.add_argument("--in", dest="inp", type=str, default=str(DEFAULT_TEST_OUTPUT), help="Input file (JSON Lines)")
+    parser.add_argument("--out", type=str, default=str(DEFAULT_EVAL_OUTPUT), help="Output evaluation report")
+    parser.add_argument("--db", type=str, default="", help="Optional SQLite DB file for execution accuracy")
+
+    # MySQL execution accuracy
+    parser.add_argument("--mysql-host", type=str, default="", help="MySQL host (e.g., 127.0.0.1)")
+    parser.add_argument("--mysql-port", type=int, default=3306, help="MySQL port")
+    parser.add_argument("--mysql-user", type=str, default="", help="MySQL username")
+    parser.add_argument(
+        "--mysql-password",
+        type=str,
+        default="",
+        help="MySQL password (or set env MYSQL_PASSWORD)",
+    )
+    parser.add_argument(
+        "--mysql-database",
+        type=str,
+        default="llm_text_to_sql",
+        help="MySQL database name (default: llm_text_to_sql)",
+    )
+    args = parser.parse_args()
+
+    inp_path = Path(args.inp)
+    out_path = Path(args.out)
+    db_path = Path(args.db) if args.db else None
+
+    records = list(iter_test_records(inp_path))
+    if not records:
+        raise SystemExit(f"No JSONL records found in {inp_path}")
+
+    mysql_password = args.mysql_password or os.environ.get("MYSQL_PASSWORD", "")
+    use_mysql_ex = bool(args.mysql_host and args.mysql_user and args.mysql_database)
+    sqlite_ex_available = db_path is not None and db_path.exists()
+    ex_available = use_mysql_ex or sqlite_ex_available
+
+    total_tp = total_fp = total_fn = 0
+    per_test: List[Dict[str, Any]] = []
+
+    ex_hits = 0
+    ex_total = 0
+
+    for rec in records:
+        test_id = rec.get("test_id")
+        question = rec.get("question", "")
+        gold_sql = rec.get("gold_sql", "")
+        pred_sql = rec.get("pred_sql", "")
+        error = rec.get("error")
+
+        gold_components = extract_components(gold_sql)
+        pred_components = extract_components(pred_sql)
+
+        score, tp, fp, fn = prf1(pred_components, gold_components)
+        total_tp += tp
+        total_fp += fp
+        total_fn += fn
+
+        ex_value: Optional[bool] = None
+        ex_error: Optional[str] = None
+        if ex_available and pred_sql and gold_sql and not error:
+            if use_mysql_ex:
+                ex_value, ex_error = try_execution_accuracy_mysql(
+                    host=args.mysql_host,
+                    port=int(args.mysql_port),
+                    user=args.mysql_user,
+                    password=mysql_password,
+                    database=args.mysql_database,
+                    pred_sql=pred_sql,
+                    gold_sql=gold_sql,
+                )
+            elif sqlite_ex_available and db_path is not None:
+                ex_value, ex_error = try_execution_accuracy(db_path, pred_sql, gold_sql)
+
+            if ex_value is not None:
+                ex_total += 1
+                if ex_value:
+                    ex_hits += 1
+
+        per_test.append(
+            {
+                "test_id": test_id,
+                "component_f1": round(score.f1, 4),
+                "component_precision": round(score.precision, 4),
+                "component_recall": round(score.recall, 4),
+                "execution_accuracy": ex_value,
+                "execution_error": ex_error,
+                "runner_error": error,
+                "question": question,
+            }
+        )
+
+    micro_precision = total_tp / (total_tp + total_fp) if (total_tp + total_fp) else 0.0
+    micro_recall = total_tp / (total_tp + total_fn) if (total_tp + total_fn) else 0.0
+    micro_f1 = (2 * micro_precision * micro_recall / (micro_precision + micro_recall)) if (micro_precision + micro_recall) else 0.0
+
+    ex_rate: Optional[float] = None
+    if ex_available and ex_total:
+        ex_rate = ex_hits / ex_total
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8") as f:
+        f.write("Evaluation Report (growntruth)\n")
+        f.write("===========================\n\n")
+        f.write(f"Records: {len(records)}\n")
+        f.write(f"Component Matching (micro) Precision: {micro_precision:.4f}\n")
+        f.write(f"Component Matching (micro) Recall:    {micro_recall:.4f}\n")
+        f.write(f"Component Matching (micro) F1:        {micro_f1:.4f}\n")
+        f.write("\n")
+
+        if use_mysql_ex:
+            if ex_rate is None:
+                f.write("Execution Accuracy (MySQL): N/A (could not evaluate any items)\n")
+            else:
+                f.write(f"Execution Accuracy (MySQL): {ex_rate:.4f}  (evaluated {ex_total} items)\n")
+            f.write(f"MySQL: {args.mysql_user}@{args.mysql_host}:{int(args.mysql_port)}/{args.mysql_database}\n")
+        elif sqlite_ex_available:
+            if ex_rate is None:
+                f.write("Execution Accuracy (SQLite): N/A (could not evaluate any items)\n")
+            else:
+                f.write(f"Execution Accuracy (SQLite): {ex_rate:.4f}  (evaluated {ex_total} items)\n")
+            f.write(f"DB: {db_path}\n")
+        else:
+            f.write("Execution Accuracy: N/A (provide MySQL params or --db for SQLite)\n")
+        f.write("\n")
+
+        f.write("Per-test details:\n")
+        for row in sorted(per_test, key=lambda x: int(x["test_id"]) if str(x["test_id"]).isdigit() else 10**9):
+            ex_txt = "N/A" if row["execution_accuracy"] is None else ("1" if row["execution_accuracy"] else "0")
+            f.write(
+                f"TEST {int(row['test_id']):02d} | EX={ex_txt} | F1={row['component_f1']:.4f} | P={row['component_precision']:.4f} | R={row['component_recall']:.4f}\n"
+            )
+            if row.get("runner_error"):
+                f.write(f"  runner_error: {row['runner_error']}\n")
+            if row.get("execution_error"):
+                f.write(f"  execution_error: {row['execution_error']}\n")
+
+    print(f"Done. Wrote: {out_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

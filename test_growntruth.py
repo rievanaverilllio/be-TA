@@ -1,0 +1,262 @@
+import argparse
+import json
+import re
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+DEFAULT_GROUNDTRUTH = PROJECT_ROOT / "growntruth.txt"
+DEFAULT_OUTPUT = PROJECT_ROOT / "test_growntruth.txt"
+INFERENCE_SCRIPT = PROJECT_ROOT / "resoning_and_inference" / "01-query_under_standing.py"
+
+
+@dataclass(frozen=True)
+class GroundTruthItem:
+    test_id: int
+    question: str
+    gold_sql: str
+
+
+def _clean_sql(sql_text: str) -> str:
+    sql_text = (sql_text or "").strip().strip("`")
+    lines = [line.rstrip() for line in sql_text.splitlines() if line.strip()]
+
+    statement: List[str] = []
+    in_statement = False
+    for line in lines:
+        lowered = line.strip().lower()
+        if not in_statement and lowered.startswith("select"):
+            in_statement = True
+        if in_statement:
+            if line.strip().startswith("```"):
+                break
+            statement.append(line.strip())
+            if line.strip().endswith(";"):
+                break
+
+    cleaned = " ".join(statement).strip() if statement else sql_text
+    if not cleaned:
+        return ""
+
+    # Keep only the first statement (best-effort)
+    if ";" in cleaned:
+        cleaned = cleaned.split(";", 1)[0].strip() + ";"
+    elif not cleaned.endswith(";"):
+        cleaned += ";"
+    return cleaned
+
+
+def parse_growntruth(path: Path) -> List[GroundTruthItem]:
+    text = path.read_text(encoding="utf-8")
+    pattern = re.compile(r"^TEST\s+(\d+)\s*$", re.MULTILINE)
+    matches = list(pattern.finditer(text))
+    if not matches:
+        raise ValueError(f"No TEST blocks found in {path}")
+
+    items: List[GroundTruthItem] = []
+    for idx, match in enumerate(matches):
+        start = match.start()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+        block = text[start:end].strip()
+
+        test_id = int(match.group(1))
+
+        q_match = re.search(r"^Question:\s*(.+)$", block, flags=re.MULTILINE)
+        if not q_match:
+            raise ValueError(f"Missing Question in TEST {test_id}")
+        question = q_match.group(1).strip()
+
+        sql_match = re.search(r"^SQL:\s*(.*)$", block, flags=re.MULTILINE)
+        if not sql_match:
+            raise ValueError(f"Missing SQL in TEST {test_id}")
+
+        sql_start = sql_match.end()
+        sql_first_line = sql_match.group(1)
+        sql_rest = block[sql_start:]
+        gold_sql_raw = (sql_first_line + "\n" + sql_rest).strip()
+        gold_sql = _clean_sql(gold_sql_raw)
+
+        items.append(GroundTruthItem(test_id=test_id, question=question, gold_sql=gold_sql))
+
+    return items
+
+
+def _load_inference_module(script_path: Path):
+    import importlib.util
+    import sys
+
+    if not script_path.exists():
+        raise FileNotFoundError(f"Inference script not found: {script_path}")
+
+    module_name = "query_understanding_infer"
+    if module_name in sys.modules:
+        return sys.modules[module_name]
+
+    spec = importlib.util.spec_from_file_location(module_name, str(script_path))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Failed to import module from: {script_path}")
+
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _read_existing_test_ids(out_path: Path) -> set[int]:
+    if not out_path.exists():
+        return set()
+
+    test_ids: set[int] = set()
+    for line in out_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        try:
+            obj = json.loads(line)
+        except Exception:
+            continue
+        if isinstance(obj, dict) and isinstance(obj.get("test_id"), int):
+            test_ids.add(int(obj["test_id"]))
+    return test_ids
+
+
+def run_inference_import(
+    mod,
+    question: str,
+    *,
+    top_k: int,
+    top_k_tables: int,
+    restrict: bool,
+    limit: int,
+    max_tokens: int,
+    reasoning_max_tokens: int,
+    sql_max_tokens: int,
+    no_desc: bool,
+    splade_no_desc: bool,
+    splade_no_table_desc_in_col: bool,
+    static_rules: bool,
+    no_store: bool,
+    ctx: int,
+) -> Dict[str, Any]:
+    # Configure ctx like CLI does
+    mod.__dict__["_llm_ctx"] = int(ctx)
+
+    result = mod.ask(
+        question,
+        top_k=top_k,
+        top_k_tables=top_k_tables,
+        restrict_to_top_tables=restrict,
+        limit=limit,
+        max_tokens=max_tokens,
+        reasoning_max_tokens=reasoning_max_tokens,
+        sql_max_tokens=sql_max_tokens,
+        include_desc=not no_desc,
+        use_static_rules=static_rules,
+        splade_use_desc=not splade_no_desc,
+        splade_include_table_desc_in_col=not splade_no_table_desc_in_col,
+        use_vector_store=not no_store,
+    )
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run growntruth questions through the Text2SQL pipeline")
+    parser.add_argument("--growntruth", type=str, default=str(DEFAULT_GROUNDTRUTH), help="Path to growntruth.txt")
+    parser.add_argument("--out", type=str, default=str(DEFAULT_OUTPUT), help="Output file (JSON Lines)")
+    parser.add_argument("--resume", action="store_true", help="Skip tests already present in output")
+
+    # Pass-through options (match inference CLI)
+    parser.add_argument("--top_k", type=int, default=20)
+    parser.add_argument("--top_k_tables", type=int, default=5)
+    parser.add_argument("--restrict", action="store_true")
+    parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--max_tokens", type=int, default=128)
+    parser.add_argument("--reasoning_max_tokens", type=int, default=768)
+    parser.add_argument("--sql_max_tokens", type=int, default=512)
+    parser.add_argument("--no-desc", action="store_true")
+    parser.add_argument("--splade-no-desc", action="store_true")
+    parser.add_argument("--splade-no-table-desc-in-col", action="store_true")
+    parser.add_argument("--static-rules", action="store_true")
+    parser.add_argument("--no-store", action="store_true")
+    parser.add_argument("--ctx", type=int, default=131072)
+
+    args = parser.parse_args()
+
+    growntruth_path = Path(args.growntruth)
+    out_path = Path(args.out)
+
+    items = parse_growntruth(growntruth_path)
+
+    done_ids = _read_existing_test_ids(out_path) if args.resume else set()
+
+    # Ensure project root CWD for relative assets used by inference module
+    import os
+
+    os.chdir(PROJECT_ROOT)
+
+    try:
+        mod = _load_inference_module(INFERENCE_SCRIPT)
+    except Exception as exc:
+        raise SystemExit(f"Failed to load inference module: {exc}")
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with out_path.open("a", encoding="utf-8") as f:
+        for item in items:
+            if item.test_id in done_ids:
+                print(f"[SKIP] TEST {item.test_id:02d} (already in output)")
+                continue
+
+            print(f"[RUN] TEST {item.test_id:02d} ...")
+            started = time.time()
+            record: Dict[str, Any] = {
+                "test_id": item.test_id,
+                "question": item.question,
+                "gold_sql": item.gold_sql,
+            }
+
+            try:
+                result = run_inference_import(
+                    mod,
+                    item.question,
+                    top_k=args.top_k,
+                    top_k_tables=args.top_k_tables,
+                    restrict=args.restrict,
+                    limit=args.limit,
+                    max_tokens=args.max_tokens,
+                    reasoning_max_tokens=args.reasoning_max_tokens,
+                    sql_max_tokens=args.sql_max_tokens,
+                    no_desc=args.no_desc,
+                    splade_no_desc=args.splade_no_desc,
+                    splade_no_table_desc_in_col=args.splade_no_table_desc_in_col,
+                    static_rules=args.static_rules,
+                    no_store=args.no_store,
+                    ctx=args.ctx,
+                )
+
+                record.update(
+                    {
+                        "pred_sql": _clean_sql(result.get("sql", "")),
+                        "pred_columns": result.get("columns", []),
+                        "pred_columns_csv": result.get("columns_csv", ""),
+                    }
+                )
+            except KeyboardInterrupt:
+                raise
+            except Exception as exc:
+                record.update({"pred_sql": "", "error": str(exc)})
+
+            record["runtime_s"] = round(time.time() - started, 3)
+
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            f.flush()
+
+    print(f"Done. Wrote: {out_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
