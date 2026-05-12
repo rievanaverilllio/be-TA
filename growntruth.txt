@@ -1,228 +1,78 @@
 TEST 01
-Question: What is the average engagement score by business unit?
-SQL: SELECT ed.business_unit, AVG(ee.engagement_score) AS avg_engagement_score
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     GROUP BY ed.business_unit
-     ORDER BY avg_engagement_score DESC;
+Question: How many employees are in the employee table?
+SQL: SELECT COUNT(*) AS employee_count
+     FROM employee_data;
 
 TEST 02
-Question: List employees (first and last name) and their latest engagement score.
-SQL: SELECT ed.emp_id,
-                              ed.first_name,
-                              ed.last_name,
-            ee.engagement_score,
-            ee.survey_date
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     WHERE ee.survey_date = (
-       SELECT MAX(survey_date)
-       FROM employee_engagement
-       WHERE employee_id = ed.emp_id
-     )
-     ORDER BY ee.engagement_score DESC, ee.survey_date DESC;
-
-TEST 03
-Question: Which employees have an engagement score below 3 and what are their titles?
-SQL: SELECT ed.emp_id,
-            ed.first_name,
-            ed.last_name,
-            ed.title,
-            ee.engagement_score,
-            ee.survey_date
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     WHERE ee.engagement_score < 3
-     ORDER BY ee.engagement_score ASC, ee.survey_date DESC;
-
-TEST 04
-Question: What is the average satisfaction score by department type?
-SQL: SELECT ed.department_type, AVG(ee.satisfaction_score) AS avg_satisfaction_score
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     GROUP BY ed.department_type
-     ORDER BY avg_satisfaction_score DESC;
-
-TEST 05
-Question: Count how many engagement surveys exist per employee status.
-SQL: SELECT ed.employee_status, COUNT(*) AS survey_count
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     GROUP BY ed.employee_status
-     ORDER BY survey_count DESC;
-
-TEST 06
-Question: Show the top 10 employees with the highest average engagement score.
-SQL: SELECT ed.emp_id,
-            ed.first_name,
-            ed.last_name,
-            AVG(ee.engagement_score) AS avg_engagement_score
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     GROUP BY ed.emp_id, ed.first_name, ed.last_name
-     ORDER BY avg_engagement_score DESC
+Question: List 10 employees (id, first name, last name).
+SQL: SELECT emp_id, first_name, last_name
+     FROM employee_data
+     ORDER BY emp_id
      LIMIT 10;
 
+TEST 03
+Question: How many employees are there for each employee status?
+SQL: SELECT employee_status, COUNT(*) AS employee_count
+     FROM employee_data
+     GROUP BY employee_status
+     ORDER BY employee_count DESC;
+
+TEST 04
+Question: How many employees are there for each business unit?
+SQL: SELECT business_unit, COUNT(*) AS employee_count
+     FROM employee_data
+     GROUP BY business_unit
+     ORDER BY employee_count DESC;
+
+TEST 05
+Question: How many employees are there for each department type?
+SQL: SELECT department_type, COUNT(*) AS employee_count
+     FROM employee_data
+     GROUP BY department_type
+     ORDER BY employee_count DESC;
+
+TEST 06
+Question: How many employees are there for each division?
+SQL: SELECT division, COUNT(*) AS employee_count
+     FROM employee_data
+     GROUP BY division
+     ORDER BY employee_count DESC;
+
 TEST 07
-Question: What is the average work-life balance score by division?
-SQL: SELECT ed.division, AVG(ee.work_life_balance_score) AS avg_wlb_score
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     GROUP BY ed.division
-     ORDER BY avg_wlb_score DESC;
+Question: List 20 employees who are still active (exit_date is NULL).
+SQL: SELECT emp_id, first_name, last_name, exit_date
+     FROM employee_data
+     WHERE exit_date IS NULL
+     ORDER BY emp_id
+     LIMIT 20;
 
 TEST 08
-Question: List employees and the total training cost they have incurred.
-SQL: SELECT ed.emp_id,
-            ed.first_name,
-            ed.last_name,
-            SUM(td.training_cost) AS total_training_cost
-     FROM employee_data ed
-     JOIN training_and_development td ON td.employee_id = ed.emp_id
-     GROUP BY ed.emp_id, ed.first_name, ed.last_name
-     ORDER BY total_training_cost DESC;
+Question: List employees who started on or after 2022-01-01.
+SQL: SELECT emp_id, first_name, last_name, start_date
+     FROM employee_data
+     WHERE start_date >= '2022-01-01'
+     ORDER BY start_date ASC;
 
 TEST 09
-Question: Which training programs have the highest average training cost?
-SQL: SELECT td.training_program_name,
-            AVG(td.training_cost) AS avg_training_cost
-     FROM training_and_development td
-     JOIN employee_data ed ON ed.emp_id = td.employee_id
-     GROUP BY td.training_program_name
-     ORDER BY avg_training_cost DESC;
+Question: What is the average current employee rating?
+SQL: SELECT AVG(current_employee_rating) AS avg_current_employee_rating
+     FROM employee_data;
 
 TEST 10
-Question: List employees (first and last name) and the number of trainings they attended.
-SQL: SELECT ed.emp_id,
-            ed.first_name,
-            ed.last_name,
-            COUNT(td.id) AS training_count
-     FROM employee_data ed
-     JOIN training_and_development td ON td.employee_id = ed.emp_id
-     GROUP BY ed.emp_id, ed.first_name, ed.last_name
-     ORDER BY training_count DESC;
+Question: What is the average current employee rating by gender code?
+SQL: SELECT gender_code, AVG(current_employee_rating) AS avg_rating
+     FROM employee_data
+     GROUP BY gender_code
+     ORDER BY avg_rating DESC;
 
 TEST 11
-Question: What is the average training duration (days) by business unit?
-SQL: SELECT ed.business_unit,
-            AVG(td.training_duration_days) AS avg_training_duration_days
-     FROM employee_data ed
-     JOIN training_and_development td ON td.employee_id = ed.emp_id
-     GROUP BY ed.business_unit
-     ORDER BY avg_training_duration_days DESC;
+Question: Count employees by employee type.
+SQL: SELECT employee_type, COUNT(*) AS employee_count
+     FROM employee_data
+     GROUP BY employee_type
+     ORDER BY employee_count DESC;
 
 TEST 12
-Question: Show the most common training types by department type.
-SQL: SELECT ed.department_type,
-            td.training_type,
-            COUNT(*) AS training_count
-     FROM employee_data ed
-     JOIN training_and_development td ON td.employee_id = ed.emp_id
-     GROUP BY ed.department_type, td.training_type
-     ORDER BY ed.department_type ASC, training_count DESC;
-
-TEST 13
-Question: Which employees have both engagement surveys and training records?
-SQL: SELECT DISTINCT ed.emp_id,
-            ed.first_name,
-            ed.last_name
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     JOIN training_and_development td ON td.employee_id = ed.emp_id
-     ORDER BY ed.emp_id;
-
-TEST 14
-Question: For each employee, show the latest survey date and latest training date.
-SQL: SELECT ed.emp_id,
-                              ed.first_name,
-                              ed.last_name,
-                              ee.latest_survey_date,
-                              td.latest_training_date
-           FROM employee_data ed
-           LEFT JOIN (
-                SELECT employee_id, MAX(survey_date) AS latest_survey_date
-                FROM employee_engagement
-                GROUP BY employee_id
-           ) ee ON ee.employee_id = ed.emp_id
-           LEFT JOIN (
-                SELECT employee_id, MAX(training_date) AS latest_training_date
-                FROM training_and_development
-                GROUP BY employee_id
-           ) td ON td.employee_id = ed.emp_id
-           ORDER BY ed.emp_id;
-
-TEST 15
-Question: What is the average engagement score by training outcome?
-SQL: SELECT td.training_outcome,
-            AVG(ee.engagement_score) AS avg_engagement_score
-     FROM employee_data ed
-     JOIN training_and_development td ON td.employee_id = ed.emp_id
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     GROUP BY td.training_outcome
-     ORDER BY avg_engagement_score DESC;
-
-TEST 16
-Question: List employees who have at least one training record but no engagement survey.
-SQL: SELECT DISTINCT ed.emp_id,
-            ed.first_name,
-            ed.last_name
-     FROM employee_data ed
-     JOIN training_and_development td ON td.employee_id = ed.emp_id
-     LEFT JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     WHERE ee.id IS NULL
-     ORDER BY ed.emp_id;
-
-TEST 17
-Question: List employees who have an engagement survey but no training records.
-SQL: SELECT DISTINCT ed.emp_id,
-            ed.first_name,
-            ed.last_name
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     LEFT JOIN training_and_development td ON td.employee_id = ed.emp_id
-     WHERE td.id IS NULL
-     ORDER BY ed.emp_id;
-
-TEST 18
-Question: Compare average engagement score between employees with training and without training.
-SQL: SELECT CASE WHEN td.employee_id IS NULL THEN 'No Training' ELSE 'Has Training' END AS training_group,
-            AVG(ee.engagement_score) AS avg_engagement_score
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     LEFT JOIN (
-       SELECT DISTINCT employee_id
-       FROM training_and_development
-     ) td ON td.employee_id = ed.emp_id
-     GROUP BY training_group
-     ORDER BY training_group;
-
-TEST 19
-Question: What is the total training cost by division?
-SQL: SELECT ed.division,
-            SUM(td.training_cost) AS total_training_cost
-     FROM employee_data ed
-     JOIN training_and_development td ON td.employee_id = ed.emp_id
-     GROUP BY ed.division
-     ORDER BY total_training_cost DESC;
-
-TEST 20
-Question: List each business unit with its average engagement score and total training cost.
-SQL: SELECT ed.business_unit,
-            AVG(ee.engagement_score) AS avg_engagement_score,
-            SUM(td.training_cost) AS total_training_cost
-     FROM employee_data ed
-     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
-     JOIN training_and_development td ON td.employee_id = ed.emp_id
-     GROUP BY ed.business_unit
-     ORDER BY avg_engagement_score DESC, total_training_cost DESC;
-
-TEST 21
-Question: How many employees are currently active (exit_date is null)?
-SQL: SELECT COUNT(*) AS active_employee_count
-     FROM employee_data
-     WHERE exit_date IS NULL;
-
-TEST 22
 Question: List the top 10 job titles with the most employees.
 SQL: SELECT title, COUNT(*) AS employee_count
      FROM employee_data
@@ -230,196 +80,250 @@ SQL: SELECT title, COUNT(*) AS employee_count
      ORDER BY employee_count DESC
      LIMIT 10;
 
-TEST 23
-Question: What is the employee count by business unit?
-SQL: SELECT business_unit, COUNT(*) AS employee_count
+TEST 13
+Question: List employees with termination type 'Involuntary'.
+SQL: SELECT emp_id, first_name, last_name, termination_type
      FROM employee_data
-     GROUP BY business_unit
-     ORDER BY employee_count DESC;
-
-TEST 24
-Question: What is the employee count by department type?
-SQL: SELECT department_type, COUNT(*) AS employee_count
-     FROM employee_data
-     GROUP BY department_type
-     ORDER BY employee_count DESC;
-
-TEST 25
-Question: What is the employee count by division?
-SQL: SELECT division, COUNT(*) AS employee_count
-     FROM employee_data
-     GROUP BY division
-     ORDER BY employee_count DESC;
-
-TEST 26
-Question: List employees who have a performance score of 'Excellent'.
-SQL: SELECT emp_id, first_name, last_name, performance_score
-     FROM employee_data
-     WHERE performance_score = 'Excellent'
+     WHERE termination_type = 'Involuntary'
      ORDER BY emp_id;
 
-TEST 27
-Question: What is the average current employee rating by gender code?
-SQL: SELECT gender_code, AVG(current_employee_rating) AS avg_rating
-     FROM employee_data
-     GROUP BY gender_code
-     ORDER BY avg_rating DESC;
-
-TEST 28
-Question: Find employees who started on or after 2022-01-01.
-SQL: SELECT emp_id, first_name, last_name, start_date
-     FROM employee_data
-     WHERE start_date >= '2022-01-01'
-     ORDER BY start_date ASC;
-
-TEST 29
+TEST 14
 Question: List employees who have a non-null termination type.
-SQL: SELECT emp_id, first_name, last_name, termination_type, termination_description
+SQL: SELECT emp_id, first_name, last_name, termination_type
      FROM employee_data
      WHERE termination_type IS NOT NULL
      ORDER BY emp_id;
 
-TEST 30
-Question: Count employees by employee type.
-SQL: SELECT employee_type, COUNT(*) AS employee_count
+TEST 15
+Question: Count employees by state.
+SQL: SELECT state, COUNT(*) AS employee_count
      FROM employee_data
-     GROUP BY employee_type
+     GROUP BY state
      ORDER BY employee_count DESC;
 
-TEST 31
+TEST 16
+Question: Count employees by performance score.
+SQL: SELECT performance_score, COUNT(*) AS employee_count
+     FROM employee_data
+     GROUP BY performance_score
+     ORDER BY employee_count DESC;
+
+TEST 17
+Question: List employees who have a performance score of 'Fully Meets'.
+SQL: SELECT emp_id, first_name, last_name, performance_score
+     FROM employee_data
+     WHERE performance_score = 'Fully Meets'
+     ORDER BY emp_id
+     LIMIT 20;
+
+TEST 18
+Question: List distinct business units.
+SQL: SELECT DISTINCT business_unit
+     FROM employee_data
+     ORDER BY business_unit;
+
+TEST 19
+Question: Count employees by pay zone.
+SQL: SELECT pay_zone, COUNT(*) AS employee_count
+     FROM employee_data
+     GROUP BY pay_zone
+     ORDER BY employee_count DESC;
+
+TEST 20
+Question: Show 10 employees with the highest current employee rating.
+SQL: SELECT emp_id, first_name, last_name, current_employee_rating
+     FROM employee_data
+     ORDER BY current_employee_rating DESC, emp_id ASC
+     LIMIT 10;
+
+TEST 21
+Question: How many engagement surveys are in the employee engagement table?
+SQL: SELECT COUNT(*) AS survey_count
+     FROM employee_engagement;
+
+TEST 22
+Question: What is the overall average engagement score?
+SQL: SELECT AVG(engagement_score) AS avg_engagement_score
+     FROM employee_engagement;
+
+TEST 23
+Question: What is the overall average satisfaction score?
+SQL: SELECT AVG(satisfaction_score) AS avg_satisfaction_score
+     FROM employee_engagement;
+
+TEST 24
+Question: What is the overall average work-life balance score?
+SQL: SELECT AVG(work_life_balance_score) AS avg_work_life_balance_score
+     FROM employee_engagement;
+
+TEST 25
+Question: List the 20 most recent engagement surveys.
+SQL: SELECT id, employee_id, survey_date, engagement_score
+     FROM employee_engagement
+     ORDER BY survey_date DESC
+     LIMIT 20;
+
+TEST 26
+Question: List engagement surveys where engagement score is 2 or less.
+SQL: SELECT id, employee_id, survey_date, engagement_score
+     FROM employee_engagement
+     WHERE engagement_score <= 2
+     ORDER BY survey_date DESC;
+
+TEST 27
+Question: Count engagement surveys by engagement score.
+SQL: SELECT engagement_score, COUNT(*) AS survey_count
+     FROM employee_engagement
+     GROUP BY engagement_score
+     ORDER BY engagement_score ASC;
+
+TEST 28
 Question: Count engagement surveys per survey date.
 SQL: SELECT survey_date, COUNT(*) AS survey_count
      FROM employee_engagement
      GROUP BY survey_date
      ORDER BY survey_date ASC;
 
-TEST 32
-Question: What is the overall average engagement score?
-SQL: SELECT AVG(engagement_score) AS avg_engagement_score
-     FROM employee_engagement;
-
-TEST 33
-Question: List the 20 most recent engagement surveys.
-SQL: SELECT id, employee_id, survey_date, engagement_score, satisfaction_score, work_life_balance_score
-     FROM employee_engagement
-     ORDER BY survey_date DESC
-     LIMIT 20;
-
-TEST 34
+TEST 29
 Question: Find engagement surveys where satisfaction score is less than engagement score.
 SQL: SELECT id, employee_id, survey_date, engagement_score, satisfaction_score
      FROM employee_engagement
      WHERE satisfaction_score < engagement_score
      ORDER BY survey_date DESC;
 
-TEST 35
-Question: What is the average work-life balance score by survey date?
-SQL: SELECT survey_date, AVG(work_life_balance_score) AS avg_work_life_balance_score
+TEST 30
+Question: What is the average engagement score by survey date?
+SQL: SELECT survey_date, AVG(engagement_score) AS avg_engagement_score
      FROM employee_engagement
      GROUP BY survey_date
      ORDER BY survey_date ASC;
 
-TEST 36
-Question: List training sessions with a cost greater than 1000.
-SQL: SELECT id, employee_id, training_date, training_program_name, training_cost
-     FROM training_and_development
-     WHERE training_cost > 1000
-     ORDER BY training_cost DESC;
+TEST 31
+Question: How many training sessions are in the training table?
+SQL: SELECT COUNT(*) AS training_count
+     FROM training_and_development;
 
-TEST 37
+TEST 32
+Question: What is the total training cost?
+SQL: SELECT SUM(training_cost) AS total_training_cost
+     FROM training_and_development;
+
+TEST 33
+Question: What is the average training cost?
+SQL: SELECT AVG(training_cost) AS avg_training_cost
+     FROM training_and_development;
+
+TEST 34
 Question: What is the total training cost by training program name?
 SQL: SELECT training_program_name, SUM(training_cost) AS total_training_cost
      FROM training_and_development
      GROUP BY training_program_name
      ORDER BY total_training_cost DESC;
 
-TEST 38
-Question: What is the average training duration by training type?
+TEST 35
+Question: What is the average training duration (days) by training type?
 SQL: SELECT training_type, AVG(training_duration_days) AS avg_duration_days
      FROM training_and_development
      GROUP BY training_type
      ORDER BY avg_duration_days DESC;
 
-TEST 39
-Question: List the 15 most recent training sessions.
-SQL: SELECT id, employee_id, training_date, training_program_name, training_type
-     FROM training_and_development
-     ORDER BY training_date DESC
-     LIMIT 15;
-
-TEST 40
+TEST 36
 Question: Count trainings by trainer.
 SQL: SELECT trainer, COUNT(*) AS training_count
      FROM training_and_development
      GROUP BY trainer
      ORDER BY training_count DESC;
 
+TEST 37
+Question: List the 15 most recent training sessions.
+SQL: SELECT id, employee_id, training_date, training_program_name
+     FROM training_and_development
+     ORDER BY training_date DESC
+     LIMIT 15;
+
+TEST 38
+Question: List training sessions with a cost greater than 900.
+SQL: SELECT id, employee_id, training_date, training_program_name, training_cost
+     FROM training_and_development
+     WHERE training_cost > 900
+     ORDER BY training_cost DESC;
+
+TEST 39
+Question: Count training sessions by training outcome.
+SQL: SELECT training_outcome, COUNT(*) AS training_count
+     FROM training_and_development
+     GROUP BY training_outcome
+     ORDER BY training_count DESC;
+
+TEST 40
+Question: What is the average training cost by training outcome?
+SQL: SELECT training_outcome, AVG(training_cost) AS avg_training_cost
+     FROM training_and_development
+     GROUP BY training_outcome
+     ORDER BY avg_training_cost DESC;
+
 TEST 41
+Question: How many applicants are in the recruitment table?
+SQL: SELECT COUNT(*) AS applicant_count
+     FROM recruitment_data;
+
+TEST 42
 Question: How many applicants are in each recruitment status?
 SQL: SELECT status, COUNT(*) AS applicant_count
      FROM recruitment_data
      GROUP BY status
      ORDER BY applicant_count DESC;
 
-TEST 42
+TEST 43
+Question: Count applicants by education level.
+SQL: SELECT education_level, COUNT(*) AS applicant_count
+     FROM recruitment_data
+     GROUP BY education_level
+     ORDER BY applicant_count DESC;
+
+TEST 44
+Question: What is the overall average desired salary?
+SQL: SELECT AVG(desired_salary) AS avg_desired_salary
+     FROM recruitment_data;
+
+TEST 45
 Question: What is the average desired salary by education level?
 SQL: SELECT education_level, AVG(desired_salary) AS avg_desired_salary
      FROM recruitment_data
      GROUP BY education_level
      ORDER BY avg_desired_salary DESC;
 
-TEST 43
+TEST 46
 Question: List the top 10 applicants with the highest desired salary.
 SQL: SELECT applicant_id, first_name, last_name, desired_salary, job_title
      FROM recruitment_data
      ORDER BY desired_salary DESC
      LIMIT 10;
 
-TEST 44
+TEST 47
 Question: Find applicants with at least 5 years of experience.
 SQL: SELECT applicant_id, first_name, last_name, years_of_experience, job_title
      FROM recruitment_data
      WHERE years_of_experience >= 5
      ORDER BY years_of_experience DESC;
 
-TEST 45
-Question: Count applicants by job title.
-SQL: SELECT job_title, COUNT(*) AS applicant_count
-     FROM recruitment_data
-     GROUP BY job_title
-     ORDER BY applicant_count DESC;
-
-TEST 46
-Question: List applicants who applied on or after 2023-01-01.
-SQL: SELECT applicant_id, first_name, last_name, application_date
-     FROM recruitment_data
-     WHERE application_date >= '2023-01-01'
-     ORDER BY application_date ASC;
-
-TEST 47
-Question: What is the average years of experience by education level?
-SQL: SELECT education_level, AVG(years_of_experience) AS avg_years_of_experience
-     FROM recruitment_data
-     GROUP BY education_level
-     ORDER BY avg_years_of_experience DESC;
-
 TEST 48
-Question: Count applicants by country.
-SQL: SELECT country, COUNT(*) AS applicant_count
-     FROM recruitment_data
-     GROUP BY country
-     ORDER BY applicant_count DESC;
-
-TEST 49
 Question: Find applicants whose desired salary is between 50000 and 80000.
 SQL: SELECT applicant_id, first_name, last_name, desired_salary
      FROM recruitment_data
      WHERE desired_salary BETWEEN 50000 AND 80000
      ORDER BY desired_salary ASC;
 
-TEST 50
+TEST 49
 Question: List applicants from the state of 'CA'.
 SQL: SELECT applicant_id, first_name, last_name, state
      FROM recruitment_data
      WHERE state = 'CA'
      ORDER BY applicant_id;
+
+TEST 50
+Question: Count applicants by country.
+SQL: SELECT country, COUNT(*) AS applicant_count
+     FROM recruitment_data
+     GROUP BY country
+     ORDER BY applicant_count DESC;
