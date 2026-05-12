@@ -327,3 +327,168 @@ SQL: SELECT country, COUNT(*) AS applicant_count
      FROM recruitment_data
      GROUP BY country
      ORDER BY applicant_count DESC;
+
+TEST 51
+Question: List 20 employees with their engagement score and survey date.
+SQL: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.survey_date, ee.engagement_score
+     FROM employee_data ed
+     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
+     ORDER BY ee.survey_date DESC
+     LIMIT 20;
+
+TEST 52
+Question: What is the average engagement score by business unit?
+SQL: SELECT ed.business_unit, AVG(ee.engagement_score) AS avg_engagement_score
+     FROM employee_data ed
+     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
+     GROUP BY ed.business_unit
+     ORDER BY avg_engagement_score DESC;
+
+TEST 53
+Question: Count engagement surveys by division.
+SQL: SELECT ed.division, COUNT(*) AS survey_count
+     FROM employee_data ed
+     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
+     GROUP BY ed.division
+     ORDER BY survey_count DESC;
+
+TEST 54
+Question: What is the average satisfaction score by department type?
+SQL: SELECT ed.department_type, AVG(ee.satisfaction_score) AS avg_satisfaction_score
+     FROM employee_data ed
+     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
+     GROUP BY ed.department_type
+     ORDER BY avg_satisfaction_score DESC;
+
+TEST 55
+Question: List 20 active employees (exit_date is NULL) with an engagement score.
+SQL: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.survey_date, ee.engagement_score
+     FROM employee_data ed
+     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
+     WHERE ed.exit_date IS NULL
+     ORDER BY ee.survey_date DESC
+     LIMIT 20;
+
+TEST 56
+Question: List 20 employees with their training program and training date.
+SQL: SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_date, td.training_program_name
+     FROM employee_data ed
+     JOIN training_and_development td ON td.employee_id = ed.emp_id
+     ORDER BY td.training_date DESC
+     LIMIT 20;
+
+TEST 57
+Question: What is the total training cost by business unit?
+SQL: SELECT ed.business_unit, SUM(td.training_cost) AS total_training_cost
+     FROM employee_data ed
+     JOIN training_and_development td ON td.employee_id = ed.emp_id
+     GROUP BY ed.business_unit
+     ORDER BY total_training_cost DESC;
+
+TEST 58
+Question: Count training sessions by department type.
+SQL: SELECT ed.department_type, COUNT(*) AS training_count
+     FROM employee_data ed
+     JOIN training_and_development td ON td.employee_id = ed.emp_id
+     GROUP BY ed.department_type
+     ORDER BY training_count DESC;
+
+TEST 59
+Question: What is the average training cost by training type?
+SQL: SELECT td.training_type, AVG(td.training_cost) AS avg_training_cost
+     FROM training_and_development td
+     JOIN employee_data ed ON ed.emp_id = td.employee_id
+     GROUP BY td.training_type
+     ORDER BY avg_training_cost DESC;
+
+TEST 60
+Question: List 20 employees with training outcome and training cost.
+SQL: SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_outcome, td.training_cost
+     FROM employee_data ed
+     JOIN training_and_development td ON td.employee_id = ed.emp_id
+     ORDER BY td.training_cost DESC
+     LIMIT 20;
+
+TEST 61
+Question: Count employees by training outcome.
+SQL: SELECT td.training_outcome, COUNT(*) AS training_count
+     FROM employee_data ed
+     JOIN training_and_development td ON td.employee_id = ed.emp_id
+     GROUP BY td.training_outcome
+     ORDER BY training_count DESC;
+
+TEST 62
+Question: List employees who have both a training record and an engagement survey (show one row per pair).
+SQL: SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_date, ee.survey_date
+     FROM employee_data ed
+     JOIN training_and_development td ON td.employee_id = ed.emp_id
+     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
+     ORDER BY ed.emp_id
+     LIMIT 20;
+
+TEST 63
+Question: What is the average engagement score by training outcome?
+SQL: SELECT td.training_outcome, AVG(ee.engagement_score) AS avg_engagement_score
+     FROM training_and_development td
+     JOIN employee_engagement ee ON ee.employee_id = td.employee_id
+     GROUP BY td.training_outcome
+     ORDER BY avg_engagement_score DESC;
+
+TEST 64
+Question: What is the total training cost by engagement score?
+SQL: SELECT ee.engagement_score, SUM(td.training_cost) AS total_training_cost
+     FROM employee_engagement ee
+     JOIN training_and_development td ON td.employee_id = ee.employee_id
+     GROUP BY ee.engagement_score
+     ORDER BY ee.engagement_score ASC;
+
+TEST 65
+Question: List 20 employees with engagement score and satisfaction score.
+SQL: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.engagement_score, ee.satisfaction_score
+     FROM employee_data ed
+     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
+     ORDER BY ee.survey_date DESC
+     LIMIT 20;
+
+TEST 66
+Question: What is the average work-life balance score by business unit?
+SQL: SELECT ed.business_unit, AVG(ee.work_life_balance_score) AS avg_wlb_score
+     FROM employee_data ed
+     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
+     GROUP BY ed.business_unit
+     ORDER BY avg_wlb_score DESC;
+
+TEST 67
+Question: Count training sessions by division.
+SQL: SELECT ed.division, COUNT(*) AS training_count
+     FROM employee_data ed
+     JOIN training_and_development td ON td.employee_id = ed.emp_id
+     GROUP BY ed.division
+     ORDER BY training_count DESC;
+
+TEST 68
+Question: List 20 employees who started on or after 2022-01-01 and have a training record.
+SQL: SELECT ed.emp_id, ed.first_name, ed.last_name, ed.start_date, td.training_date
+     FROM employee_data ed
+     JOIN training_and_development td ON td.employee_id = ed.emp_id
+     WHERE ed.start_date >= '2022-01-01'
+     ORDER BY ed.start_date ASC
+     LIMIT 20;
+
+TEST 69
+Question: List 20 employees with termination type 'Involuntary' and their engagement score.
+SQL: SELECT ed.emp_id, ed.first_name, ed.last_name, ed.termination_type, ee.engagement_score
+     FROM employee_data ed
+     JOIN employee_engagement ee ON ee.employee_id = ed.emp_id
+     WHERE ed.termination_type = 'Involuntary'
+     ORDER BY ee.survey_date DESC
+     LIMIT 20;
+
+TEST 70
+Question: List 20 employees with performance score 'Fully Meets' and their training cost.
+SQL: SELECT ed.emp_id, ed.first_name, ed.last_name, ed.performance_score, td.training_cost
+     FROM employee_data ed
+     JOIN training_and_development td ON td.employee_id = ed.emp_id
+     WHERE ed.performance_score = 'Fully Meets'
+     ORDER BY td.training_cost DESC
+     LIMIT 20;
