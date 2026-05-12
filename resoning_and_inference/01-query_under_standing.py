@@ -725,65 +725,81 @@ def _build_reasoning_trace(
     allowed_tables_str = ", ".join(allowed_tables_clean) if allowed_tables_clean else ""
 
     reasoning_prompt = f"""
-You are a database query understanding system.
+    You are a database query understanding system.
 
-Goal:
-Create an explicit reasoning trace as JSON that will be used to generate SQL.
+    Goal:
+    Create a precise reasoning trace as JSON to generate a correct SQL query.
 
-HARD CONSTRAINTS:
-1) Output MUST be ONLY:
-   BEGIN_JSON\n{{...}}\nEND_JSON
-   (no markdown, no backticks, no extra text).
-2) selected_columns MUST contain ONLY items from the candidate list (exact string match).
-3) Select at most {limit} columns.
-4) required_tables MUST contain ONLY items from this allowed list: {allowed_tables_str}
+    HARD CONSTRAINTS:
+    1) Output MUST be ONLY:
+    BEGIN_JSON\n{{...}}\nEND_JSON
+    2) selected_columns MUST contain ONLY items from the candidate list (exact match).
+    3) Select at most {limit} columns.
+    4) required_tables MUST contain ONLY items from this allowed list: {allowed_tables_str}
 
-Return JSON with these keys (exact names):
-- steps: array of short step-by-step reasoning strings
-- intent: one-sentence goal of the query
-- required_tables: array of table names
-- selected_columns: array of "table.column" strings
-- join_needed: boolean
-- filters: array of objects (e.g., {{"column":"table.col","op":"=","value":"...","value_type":"string|number|date"}})
-- aggregations: array of objects (e.g., {{"func":"count|sum|avg|min|max","column":"table.col","alias":"..."}})
-- group_by: array of columns ("table.col")
-- order_by: array of objects (e.g., {{"column":"table.col","direction":"ASC|DESC"}})
-- limit: integer or null
-- notes: string (optional)
+    STRICT REASONING RULES (VERY IMPORTANT):
+    5) Select ONLY columns directly required to answer the query.
+    - DO NOT include irrelevant columns.
+    6) Every selected column MUST be used in at least one of:
+    - filters, aggregations, group_by, or order_by
+    7) DO NOT select columns that are not used.
+    8) If selected_columns come from MORE THAN ONE TABLE:
+    - join_needed MUST be true
+    9) If all selected_columns come from ONE table:
+    - join_needed MUST be false
+    10) required_tables MUST match the tables used in selected_columns
+    11) DO NOT include tables that are not used by selected_columns
+    12) Prefer the MINIMAL number of tables and columns
+    13) Filters MUST reflect the meaning of the query (not arbitrary)
+    14) If the query mentions "active", prefer explicit status columns over implicit logic
+    15) Aggregations MUST match the query intent (e.g., "count" → COUNT)
 
-Additional requirements:
-- steps MUST contain 3 to 7 items.
-- Use concise steps (<= 12 words each).
+    Return JSON with these keys (exact names):
+    - steps
+    - intent
+    - required_tables
+    - selected_columns
+    - join_needed
+    - filters
+    - aggregations
+    - group_by
+    - order_by
+    - limit
+    - notes
 
-Example format (structure only, values are examples):
-BEGIN_JSON
-{{
-    "steps": ["Identify intent", "Choose tables", "Select columns"],
-    "intent": "Count active employees per business unit",
-    "required_tables": ["employee_data"],
-    "selected_columns": ["employee_data.business_unit", "employee_data.exit_date"],
-    "join_needed": false,
-    "filters": [{{"column":"employee_data.exit_date","op":"IS","value":null,"value_type":"date"}}],
-    "aggregations": [{{"func":"count","column":"*","alias":"num_active_employees"}}],
-    "group_by": ["employee_data.business_unit"],
-    "order_by": [],
-    "limit": null,
-    "notes": ""
-}}
-END_JSON
+    Additional requirements:
+    - steps MUST contain 3 to 7 concise items (<= 12 words each)
+    - Be logically consistent across all fields
 
-QUERY:
-{query}
+    Example:
+    BEGIN_JSON
+    {{
+        "steps": ["Identify intent", "Choose table", "Apply filter", "Aggregate results"],
+        "intent": "Count active employees per business unit",
+        "required_tables": ["employee_data"],
+        "selected_columns": ["employee_data.business_unit", "employee_data.employee_status"],
+        "join_needed": false,
+        "filters": [{{"column":"employee_data.employee_status","op":"=","value":"Active","value_type":"string"}}],
+        "aggregations": [{{"func":"count","column":"*","alias":"num_active_employees"}}],
+        "group_by": ["employee_data.business_unit"],
+        "order_by": [],
+        "limit": null,
+        "notes": ""
+    }}
+    END_JSON
 
-=== TABLE DESCRIPTIONS (ALLOWED TABLES) ===
-{table_desc_block}
+    QUERY:
+    {query}
 
-=== CANDIDATE COLUMNS ===
-{candidates_str}
+    === TABLE DESCRIPTIONS (ALLOWED TABLES) ===
+    {table_desc_block}
 
-=== COLUMN DESCRIPTIONS ===
-{desc_block}
-"""
+    === CANDIDATE COLUMNS ===
+    {candidates_str}
+
+    === COLUMN DESCRIPTIONS ===
+    {desc_block}
+    """
 
     raw = _stream_llm_text(
         reasoning_prompt,
