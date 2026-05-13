@@ -820,7 +820,6 @@ def _build_reasoning_trace(
     )
     return sanitized, raw
 
-
 # ---------------------------------------
 # Schema Linking & Execution Utilities
 # (Schema Linking → Value Retrieval/Answer)
