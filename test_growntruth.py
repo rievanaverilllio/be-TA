@@ -64,14 +64,14 @@ def parse_growntruth(path: Path) -> List[GroundTruthItem]:
 
         test_id = int(match.group(1))
 
-        q_match = re.search(r"^Question:\s*(.+)$", block, flags=re.MULTILINE)
+        q_match = re.search(r"^question:\s*(.+)$", block, flags=re.MULTILINE | re.IGNORECASE)
         if not q_match:
-            raise ValueError(f"Missing Question in TEST {test_id}")
+            raise ValueError(f"Missing question in TEST {test_id}")
         question = q_match.group(1).strip()
 
-        sql_match = re.search(r"^SQL:\s*(.*)$", block, flags=re.MULTILINE)
+        sql_match = re.search(r"^(?:sql|answer):\s*(.*)$", block, flags=re.MULTILINE | re.IGNORECASE)
         if not sql_match:
-            raise ValueError(f"Missing SQL in TEST {test_id}")
+            raise ValueError(f"Missing answer/SQL in TEST {test_id}")
 
         sql_start = sql_match.end()
         sql_first_line = sql_match.group(1)
