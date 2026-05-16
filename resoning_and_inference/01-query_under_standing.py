@@ -949,6 +949,187 @@ def _dedup_boolean_conditions(sql: str) -> str:
         return sql
 
 
+def _sql_contains_join(sql: str) -> bool:
+    return bool(re.search(r"\bjoin\b", sql, flags=re.IGNORECASE))
+
+
+def _extract_table_tokens_from_sql(sql: str) -> List[str]:
+    """Best-effort extraction of table identifiers used in FROM/JOIN.
+
+    This is intentionally lightweight (string-based) to support simple validation.
+    """
+
+    cleaned = re.sub(r"\s+", " ", sql.strip())
+    tokens: List[str] = []
+
+    # FROM <table> [AS] <alias>
+    for match in re.finditer(
+        r"\bfrom\s+([a-zA-Z_][\w]*)",
+        cleaned,
+        flags=re.IGNORECASE,
+    ):
+        tokens.append(match.group(1))
+
+    # JOIN <table> [AS] <alias>
+    for match in re.finditer(
+        r"\bjoin\s+([a-zA-Z_][\w]*)",
+        cleaned,
+        flags=re.IGNORECASE,
+    ):
+        tokens.append(match.group(1))
+
+    return tokens
+
+
+def _build_sql_prompt(
+    *,
+    query: str,
+    selected_tables: Sequence[str],
+    allowed_columns: Sequence[str],
+    reasoning_trace_json: str,
+    selected_desc_block: str,
+    join_needed: bool,
+    violation_hint: str = "",
+) -> str:
+    """Create the SQL prompt with stricter join constraints.
+
+    If join_needed is False, we explicitly forbid JOIN and multi-table FROM.
+    """
+
+    selected_tables_list = list(selected_tables)
+    tables_str = ", ".join(selected_tables_list) if selected_tables_list else "(none)"
+    cols_str = ", ".join(list(allowed_columns)) if allowed_columns else "(none)"
+    join_policy = (
+        "JOIN_POLICY: join_needed=true -> JOIN is allowed ONLY if required by the query."
+        if join_needed
+        else "JOIN_POLICY: join_needed=false -> SQL MUST NOT contain JOIN and MUST use exactly ONE table."
+    )
+
+    extra_hard = ""
+    if not join_needed:
+        only_table = selected_tables_list[0] if selected_tables_list else ""
+        extra_hard = f"""
+    EXTRA HARD CONSTRAINTS (because join_needed=false):
+    - SQL MUST NOT contain the keyword JOIN.
+    - SQL MUST have exactly one FROM table (no comma joins).
+    - SQL MUST reference ONLY this table in FROM: {only_table or '(unspecified)'}
+    """
+
+    violation_block = ""
+    if violation_hint.strip():
+        violation_block = f"""
+    IMPORTANT: Your previous output violated constraints:
+    {violation_hint.strip()}
+    Fix it now.
+    """
+
+    return f"""
+You are a strict text-to-SQL generator for a schema-limited database.
+
+Your job:
+Produce EXACTLY ONE valid SQL statement.
+
+HARD CONSTRAINTS (MUST FOLLOW):
+1. Output ONLY the SQL statement (no explanations, no markdown, no comments).
+2. Use ONLY tables from this allowed list: {tables_str}.
+3. Use ONLY columns from this allowed list: {cols_str}.
+4. NEVER invent table names, column names, or conditions not present in the allowed lists.
+5. NEVER add JOIN unless data from multiple tables is explicitly required in the USER QUERY.
+6. When the query only asks to list/show/display fields, generate a simple SELECT with NO WHERE.
+7. Add WHERE/ORDER BY/GROUP BY/LIMIT ONLY when the USER QUERY explicitly describes a condition.
+8. Prefer the simplest correct SQL that satisfies the USER QUERY.
+9. If multiple SQL versions could work, output the simplest one.
+10. If the USER QUERY clearly requires multiple tables, include only the minimal necessary JOINs.
+
+{join_policy}
+{extra_hard}
+{violation_block}
+
+REASONING TRACE (JSON):
+{reasoning_trace_json}
+
+COLUMN INFORMATION:
+{selected_desc_block}
+
+USER QUERY:
+{query}
+
+Return ONLY the SQL statement.
+"""
+
+
+def _generate_sql_with_retry(
+    *,
+    query: str,
+    selected_tables: Sequence[str],
+    allowed_columns: Sequence[str],
+    reasoning_trace: Optional[Dict[str, Any]],
+    reasoning_trace_json: str,
+    selected_desc_block: str,
+    sql_max_tokens: int,
+    join_needed: bool,
+    max_attempts: int = 3,
+) -> str:
+    """Generate SQL and retry if it violates critical join/table constraints."""
+
+    allowed_table_set = {t.strip() for t in selected_tables if str(t).strip()}
+    violations: List[str] = []
+    last_raw = ""
+
+    for attempt in range(1, max(1, max_attempts) + 1):
+        violation_hint = "" if attempt == 1 else "\n".join(violations[-5:])
+        prompt = _build_sql_prompt(
+            query=query,
+            selected_tables=selected_tables,
+            allowed_columns=allowed_columns,
+            reasoning_trace_json=reasoning_trace_json,
+            selected_desc_block=selected_desc_block,
+            join_needed=join_needed,
+            violation_hint=violation_hint,
+        )
+
+        last_raw = _stream_llm_text(
+            prompt,
+            max_tokens=sql_max_tokens,
+            repeat_penalty=1.1,
+            interrupt_message="\n[Interrupted] Memotong generasi LLM untuk SQL.",
+        )
+        sql_final = _dedup_boolean_conditions(_clean_sql(last_raw))
+
+        attempt_violations: List[str] = []
+        if not join_needed and _sql_contains_join(sql_final):
+            attempt_violations.append("Found JOIN but join_needed=false.")
+
+        referenced_tables = _extract_table_tokens_from_sql(sql_final)
+        if referenced_tables and allowed_table_set:
+            bad_tables = [t for t in referenced_tables if t not in allowed_table_set]
+            if bad_tables:
+                attempt_violations.append(
+                    "Referenced tables not in allowed list: " + ", ".join(sorted(set(bad_tables)))
+                )
+
+        # If join_needed=false, also ensure only one distinct FROM/JOIN table.
+        if not join_needed and referenced_tables:
+            distinct = []
+            seen = set()
+            for t in referenced_tables:
+                if t not in seen:
+                    distinct.append(t)
+                    seen.add(t)
+            if len(distinct) > 1:
+                attempt_violations.append(
+                    "Multiple tables detected but join_needed=false: " + ", ".join(distinct)
+                )
+
+        if not attempt_violations:
+            return sql_final
+
+        violations.extend([f"Attempt {attempt}: {v}" for v in attempt_violations])
+
+    # If all attempts fail, return the best-effort cleaned SQL.
+    return _dedup_boolean_conditions(_clean_sql(last_raw))
+
+
 # =========================
 # 11. Core ask() pipeline
 # =========================
@@ -1157,43 +1338,18 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
         _emit("[Thinking...] Building SQL query...")
         _emit("[Step 5] Generate a single valid SQL statement")
 
-    sql_prompt = f"""
-You are a strict text-to-SQL generator for a schema-limited database.
-
-Your job:
-Produce EXACTLY ONE valid SQL statement.
-
-HARD CONSTRAINTS (MUST FOLLOW):
-1. Output ONLY the SQL statement (no explanations, no markdown, no comments).
-2. Use ONLY tables from this allowed list: {', '.join(selected_tables) if selected_tables else '(none)'}.
-3. Use ONLY columns from this allowed list: {', '.join(columns) if columns else '(none)'}.
-4. NEVER invent table names, column names, or conditions not present in the allowed lists.
-5. NEVER add JOIN unless data from multiple tables is explicitly required in the USER QUERY.
-6. When the query only asks to list/show/display fields, generate a simple SELECT with NO WHERE.
-7. Add WHERE/ORDER BY/GROUP BY/LIMIT ONLY when the USER QUERY explicitly describes a condition.
-8. Prefer the simplest correct SQL that satisfies the USER QUERY.
-9. If multiple SQL versions could work, output the simplest one.
-10. If the USER QUERY clearly requires multiple tables, include only the minimal necessary JOINs.
-
-REASONING TRACE (JSON):
-{reasoning_trace_json}
-
-COLUMN INFORMATION:
-{selected_desc_block}
-
-USER QUERY:
-{query}
-
-Return ONLY the SQL statement.
-"""
-
-    sql_text = _stream_llm_text(
-        sql_prompt,
-        max_tokens=sql_max_tokens,
-        repeat_penalty=1.1,
-        interrupt_message="\n[Interrupted] Memotong generasi LLM untuk SQL.",
+    join_needed = bool(reasoning_trace.get("join_needed")) if isinstance(reasoning_trace, dict) else False
+    sql_final = _generate_sql_with_retry(
+        query=query,
+        selected_tables=selected_tables,
+        allowed_columns=columns,
+        reasoning_trace=reasoning_trace,
+        reasoning_trace_json=reasoning_trace_json,
+        selected_desc_block=selected_desc_block,
+        sql_max_tokens=sql_max_tokens,
+        join_needed=join_needed,
+        max_attempts=3,
     )
-    sql_final = _dedup_boolean_conditions(_clean_sql(sql_text))
     _append_sql_to_latest_log(sql_final)
 
     if emit_step_trace:
