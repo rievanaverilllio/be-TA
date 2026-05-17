@@ -2,32 +2,32 @@ Evaluation Report (growntruth)
 ===========================
 
 Records: 69
-Component Matching (micro) Precision: 0.6214
-Component Matching (micro) Recall:    0.6095
-Component Matching (micro) F1:        0.6154
+Component Matching (micro) Precision: 0.6440
+Component Matching (micro) Recall:    0.6317
+Component Matching (micro) F1:        0.6378
 
 Execution Accuracy: N/A (provide MySQL params or --db for SQLite)
 
 Per-test details:
 TEST 01 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
 TEST 02 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
-TEST 03 | EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500
-TEST 04 | EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500
+TEST 03 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
+TEST 04 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
 TEST 05 | EX=N/A | F1=0.4444 | P=0.4000 | R=0.5000
-TEST 06 | EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500
+TEST 06 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
 TEST 07 | EX=N/A | F1=0.8333 | P=1.0000 | R=0.7143
 TEST 08 | EX=N/A | F1=0.4444 | P=0.6667 | R=0.3333
 TEST 09 | EX=N/A | F1=0.6667 | P=0.5000 | R=1.0000
 TEST 10 | EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500
-TEST 11 | EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500
+TEST 11 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
 TEST 12 | EX=N/A | F1=0.6154 | P=0.5714 | R=0.6667
 TEST 13 | EX=N/A | F1=0.7273 | P=0.8000 | R=0.6667
 TEST 14 | EX=N/A | F1=0.4444 | P=0.6667 | R=0.3333
-TEST 15 | EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500
-TEST 16 | EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500
+TEST 15 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
+TEST 16 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
 TEST 17 | EX=N/A | F1=0.1000 | P=0.0769 | R=0.1429
 TEST 18 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
-TEST 19 | EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500
+TEST 19 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
 TEST 20 | EX=N/A | F1=0.4286 | P=0.5000 | R=0.3750
 TEST 21 | EX=N/A | F1=0.5000 | P=0.5000 | R=0.5000
 TEST 22 | EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000
