@@ -204,7 +204,42 @@ def _apply_alias_map(expr: str, alias_map: Dict[str, str]) -> str:
     return out
 
 
-def extract_components(sql: str) -> Set[str]:
+def _question_requires_order_by(question: str) -> bool:
+    """Heuristic: whether the NL question explicitly implies ordering matters."""
+
+    q = _safe_lower(question)
+    if not q:
+        return False
+
+    # Common cues that imply ordering is part of the intent.
+    cues = [
+        "order by",
+        "sort",
+        "sorted",
+        "ascending",
+        "descending",
+        "highest",
+        "lowest",
+        "top ",
+        "bottom ",
+        "latest",
+        "newest",
+        "oldest",
+        "most ",
+        "least ",
+        "rank",
+    ]
+    return any(cue in q for cue in cues)
+
+
+def _strip_single_table_prefix(expr: str, table: str) -> str:
+    if not expr or not table:
+        return expr
+    # Replace occurrences like "employee_data.col" -> "col" (case-insensitive).
+    return re.sub(rf"\b{re.escape(table)}\.", "", expr, flags=re.IGNORECASE)
+
+
+def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
     sql = _normalize_sql_text(_clean_sql(sql))
     if not sql:
         return set()
@@ -212,6 +247,29 @@ def extract_components(sql: str) -> Set[str]:
     alias_map = _extract_alias_map(sql)
 
     components: Set[str] = set()
+
+    # Determine whether this query is single-table (no joins). If so, we can safely
+    # treat qualified and unqualified column refs as equivalent.
+    tables_in_query: List[str] = []
+    for m in re.finditer(r"\bfrom\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\b", sql, flags=re.IGNORECASE):
+        t = m.group(1)
+        if t:
+            tables_in_query.append(t.split(".", 1)[-1])
+    for m in re.finditer(r"\bjoin\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\b", sql, flags=re.IGNORECASE):
+        t = m.group(1)
+        if t:
+            tables_in_query.append(t.split(".", 1)[-1])
+    single_table = ""
+    if tables_in_query:
+        distinct = []
+        seen = set()
+        for t in tables_in_query:
+            tl = t.lower()
+            if tl not in seen:
+                distinct.append(t)
+                seen.add(tl)
+        if len(distinct) == 1:
+            single_table = distinct[0]
 
     # Tables
     for m in re.finditer(r"\bfrom\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\b", sql, flags=re.IGNORECASE):
@@ -232,6 +290,8 @@ def extract_components(sql: str) -> Set[str]:
         for item in _split_top_level(select_part, ","):
             item_norm = re.sub(r"\s+", " ", item.strip())
             item_norm = re.sub(r"\s+as\s+\w+\b", "", item_norm, flags=re.IGNORECASE).strip()
+            if single_table:
+                item_norm = _strip_single_table_prefix(item_norm, single_table)
             components.add(f"SEL:{item_norm.lower()}")
 
     # JOIN ON conditions
@@ -239,6 +299,8 @@ def extract_components(sql: str) -> Set[str]:
         on_part = _apply_alias_map(m.group(1), alias_map)
         for cond in re.split(r"\s+and\s+", on_part, flags=re.IGNORECASE):
             cond_norm = re.sub(r"\s+", " ", cond.strip())
+            if single_table:
+                cond_norm = _strip_single_table_prefix(cond_norm, single_table)
             if cond_norm:
                 components.add(f"JOINON:{cond_norm.lower()}")
 
@@ -250,6 +312,8 @@ def extract_components(sql: str) -> Set[str]:
         for atom in atoms:
             atom_norm = re.sub(r"\s+", " ", atom.strip())
             atom_norm = atom_norm.strip("() ")
+            if single_table:
+                atom_norm = _strip_single_table_prefix(atom_norm, single_table)
             if atom_norm:
                 components.add(f"WHERE:{atom_norm.lower()}")
 
@@ -259,16 +323,20 @@ def extract_components(sql: str) -> Set[str]:
         group_part = _apply_alias_map(group_part, alias_map)
         for col in _split_top_level(group_part, ","):
             col_norm = re.sub(r"\s+", " ", col.strip())
+            if single_table:
+                col_norm = _strip_single_table_prefix(col_norm, single_table)
             if col_norm:
                 components.add(f"GROUP:{col_norm.lower()}")
 
     # ORDER BY
     order_part = _extract_clause(sql, "order by", ["limit", ";"])
-    if order_part:
+    if order_part and not ignore_order_by:
         order_part = _apply_alias_map(order_part, alias_map)
         for col in _split_top_level(order_part, ","):
             col_norm = re.sub(r"\s+", " ", col.strip())
             col_norm = re.sub(r"\s+(asc|desc)\b", "", col_norm, flags=re.IGNORECASE).strip()
+            if single_table:
+                col_norm = _strip_single_table_prefix(col_norm, single_table)
             if col_norm:
                 components.add(f"ORDER:{col_norm.lower()}")
 
@@ -489,8 +557,9 @@ def main() -> int:
         pred_sql = rec.get("pred_sql", "")
         error = rec.get("error")
 
-        gold_components = extract_components(gold_sql)
-        pred_components = extract_components(pred_sql)
+        ignore_order_by = not _question_requires_order_by(question)
+        gold_components = extract_components(gold_sql, ignore_order_by=ignore_order_by)
+        pred_components = extract_components(pred_sql, ignore_order_by=ignore_order_by)
 
         score, tp, fp, fn = prf1(pred_components, gold_components)
         total_tp += tp
