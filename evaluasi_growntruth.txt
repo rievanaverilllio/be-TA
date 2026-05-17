@@ -131,7 +131,7 @@ pred_answer: SELECT employee_data.emp_id, MAX(employee_engagement.work_life_bala
 score: EX=N/A | F1=0.4286 | P=0.5000 | R=0.3750 (TP=3, FP=3, FN=5)
 
 TEST 21
-question: Count the total number of engagement surveys in the employee engagement table.
+question: Count the total number of engagement surveys in the employee engagement.
 gold_answer: SELECT COUNT(*) AS survey_count FROM employee_engagement;
 pred_answer: SELECT COUNT(*) AS num_engagement_surveys FROM employee_data;
 score: EX=N/A | F1=0.5000 | P=0.5000 | R=0.5000 (TP=1, FP=1, FN=1)
@@ -191,7 +191,7 @@ pred_answer: SELECT avg(engagement_score) AS avg_engagement FROM employee_engage
 score: EX=N/A | F1=0.5714 | P=0.6667 | R=0.5000 (TP=2, FP=1, FN=2)
 
 TEST 31
-question: Count the total number of training sessions in the training and development table.
+question: Count the total number of training sessions in the training and development.
 gold_answer: SELECT COUNT(*) AS training_count FROM training_and_development;
 pred_answer: SELECT COUNT(*) AS num_training_sessions FROM training_and_development;
 score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
@@ -251,7 +251,7 @@ pred_answer: SELECT training_outcome, AVG(training_cost) AS average_training_cos
 score: EX=N/A | F1=0.6000 | P=0.5000 | R=0.7500 (TP=3, FP=3, FN=1)
 
 TEST 41
-question: Count the total number of applicants in the recruitment table.
+question: Count the total number of applicants in the recruitment.
 gold_answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data;
 pred_answer: SELECT COUNT(*) FROM recruitment_data AS recruitment_data_1;
 score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)

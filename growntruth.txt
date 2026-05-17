@@ -79,7 +79,7 @@ question: Display the 10 employees with the highest current employee ratings.
 answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.current_employee_rating FROM employee_data ORDER BY employee_data.current_employee_rating DESC, employee_data.emp_id ASC LIMIT 10;
 
 TEST 21
-question: Count the total number of engagement surveys in the employee engagement table.
+question: Count the total number of engagement surveys in the employee engagement.
 answer: SELECT COUNT(*) AS survey_count FROM employee_engagement;
 
 TEST 22
@@ -119,7 +119,7 @@ question: Calculate the average engagement score for each survey date.
 answer: SELECT employee_engagement.survey_date, AVG(employee_engagement.engagement_score) AS avg_engagement_score FROM employee_engagement GROUP BY employee_engagement.survey_date ORDER BY employee_engagement.survey_date ASC;
 
 TEST 31
-question: Count the total number of training sessions in the training and development table.
+question: Count the total number of training sessions in the training and development.
 answer: SELECT COUNT(*) AS training_count FROM training_and_development;
 
 TEST 32
@@ -159,7 +159,7 @@ question: Calculate the average training cost for each training outcome.
 answer: SELECT training_and_development.training_outcome, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_outcome ORDER BY avg_training_cost DESC;
 
 TEST 41
-question: Count the total number of applicants in the recruitment table.
+question: Count the total number of applicants in the recruitment.
 answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data;
 
 TEST 42
