@@ -507,6 +507,20 @@ def iter_test_records(path: Path) -> Iterable[Dict[str, Any]]:
             yield obj
 
 
+def _format_test_id(test_id: Any) -> str:
+    """Format test id consistently with growntruth style (e.g., TEST 01)."""
+
+    try:
+        return f"{int(test_id):02d}"
+    except Exception:
+        s = str(test_id).strip()
+        return s.zfill(2) if s.isdigit() else s
+
+
+def _one_line(text: str) -> str:
+    return re.sub(r"\s+", " ", (text or "").strip())
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate test_growntruth output")
     parser.add_argument("--in", dest="inp", type=str, default=str(DEFAULT_TEST_OUTPUT), help="Input file (JSON Lines)")
@@ -593,10 +607,15 @@ def main() -> int:
                 "component_f1": round(score.f1, 4),
                 "component_precision": round(score.precision, 4),
                 "component_recall": round(score.recall, 4),
+                "tp": tp,
+                "fp": fp,
+                "fn": fn,
                 "execution_accuracy": ex_value,
                 "execution_error": ex_error,
                 "runner_error": error,
                 "question": question,
+                "gold_sql": gold_sql,
+                "pred_sql": pred_sql,
             }
         )
 
@@ -634,16 +653,34 @@ def main() -> int:
             f.write("Execution Accuracy: N/A (provide MySQL params or --db for SQLite)\n")
         f.write("\n")
 
-        f.write("Per-test details:\n")
+        f.write("Per-test details:\n\n")
         for row in sorted(per_test, key=lambda x: int(x["test_id"]) if str(x["test_id"]).isdigit() else 10**9):
+            test_id_txt = _format_test_id(row.get("test_id"))
             ex_txt = "N/A" if row["execution_accuracy"] is None else ("1" if row["execution_accuracy"] else "0")
+
+            f.write(f"TEST {test_id_txt}\n")
+            f.write(f"question: {_one_line(row.get('question', ''))}\n")
+            gold_sql = _clean_sql(row.get("gold_sql", ""))
+            pred_sql = _clean_sql(row.get("pred_sql", ""))
+            if gold_sql:
+                f.write(f"gold_answer: {_one_line(gold_sql)}\n")
+            else:
+                f.write("gold_answer: \n")
+            if pred_sql:
+                f.write(f"pred_answer: {_one_line(pred_sql)}\n")
+            else:
+                f.write("pred_answer: \n")
+
             f.write(
-                f"TEST {int(row['test_id']):02d} | EX={ex_txt} | F1={row['component_f1']:.4f} | P={row['component_precision']:.4f} | R={row['component_recall']:.4f}\n"
+                "score: "
+                f"EX={ex_txt} | F1={row['component_f1']:.4f} | P={row['component_precision']:.4f} | R={row['component_recall']:.4f} "
+                f"(TP={row.get('tp', 0)}, FP={row.get('fp', 0)}, FN={row.get('fn', 0)})\n"
             )
             if row.get("runner_error"):
-                f.write(f"  runner_error: {row['runner_error']}\n")
+                f.write(f"runner_error: {_one_line(str(row['runner_error']))}\n")
             if row.get("execution_error"):
-                f.write(f"  execution_error: {row['execution_error']}\n")
+                f.write(f"execution_error: {_one_line(str(row['execution_error']))}\n")
+            f.write("\n")
 
     print(f"Done. Wrote: {out_path}")
     return 0
