@@ -232,6 +232,29 @@ def _question_requires_order_by(question: str) -> bool:
     return any(cue in q for cue in cues)
 
 
+def _is_join_query(sql: str) -> bool:
+    """Best-effort: classify whether a SQL query uses multiple tables (JOIN/implicit join).
+
+    We base this on the gold SQL intent for reporting purposes.
+    """
+
+    sql_norm = _normalize_sql_text(_clean_sql(sql))
+    if not sql_norm:
+        return False
+
+    from_part = _extract_clause(sql_norm, "from", ["where", "group by", "order by", "limit", ";"])
+    if not from_part:
+        return False
+
+    lowered = f" {from_part.lower()} "
+    if " join " in lowered:
+        return True
+
+    # Implicit joins: FROM t1, t2 ...
+    parts = _split_top_level(from_part, ",")
+    return len(parts) > 1
+
+
 def _strip_single_table_prefix(expr: str, table: str) -> str:
     if not expr or not table:
         return expr
@@ -559,10 +582,19 @@ def main() -> int:
     ex_available = use_mysql_ex or sqlite_ex_available
 
     total_tp = total_fp = total_fn = 0
+
+    join_tp = join_fp = join_fn = 0
+    nojoin_tp = nojoin_fp = nojoin_fn = 0
+    join_n = 0
+    nojoin_n = 0
     per_test: List[Dict[str, Any]] = []
 
     ex_hits = 0
     ex_total = 0
+    join_ex_hits = 0
+    join_ex_total = 0
+    nojoin_ex_hits = 0
+    nojoin_ex_total = 0
 
     for rec in records:
         test_id = rec.get("test_id")
@@ -570,6 +602,12 @@ def main() -> int:
         gold_sql = rec.get("gold_sql", "")
         pred_sql = rec.get("pred_sql", "")
         error = rec.get("error")
+
+        is_join = _is_join_query(gold_sql)
+        if is_join:
+            join_n += 1
+        else:
+            nojoin_n += 1
 
         ignore_order_by = not _question_requires_order_by(question)
         gold_components = extract_components(gold_sql, ignore_order_by=ignore_order_by)
@@ -579,6 +617,15 @@ def main() -> int:
         total_tp += tp
         total_fp += fp
         total_fn += fn
+
+        if is_join:
+            join_tp += tp
+            join_fp += fp
+            join_fn += fn
+        else:
+            nojoin_tp += tp
+            nojoin_fp += fp
+            nojoin_fn += fn
 
         ex_value: Optional[bool] = None
         ex_error: Optional[str] = None
@@ -600,6 +647,15 @@ def main() -> int:
                 ex_total += 1
                 if ex_value:
                     ex_hits += 1
+
+                if is_join:
+                    join_ex_total += 1
+                    if ex_value:
+                        join_ex_hits += 1
+                else:
+                    nojoin_ex_total += 1
+                    if ex_value:
+                        nojoin_ex_hits += 1
 
         per_test.append(
             {
@@ -623,9 +679,24 @@ def main() -> int:
     micro_recall = total_tp / (total_tp + total_fn) if (total_tp + total_fn) else 0.0
     micro_f1 = (2 * micro_precision * micro_recall / (micro_precision + micro_recall)) if (micro_precision + micro_recall) else 0.0
 
+    join_precision = join_tp / (join_tp + join_fp) if (join_tp + join_fp) else 0.0
+    join_recall = join_tp / (join_tp + join_fn) if (join_tp + join_fn) else 0.0
+    join_f1 = (2 * join_precision * join_recall / (join_precision + join_recall)) if (join_precision + join_recall) else 0.0
+
+    nojoin_precision = nojoin_tp / (nojoin_tp + nojoin_fp) if (nojoin_tp + nojoin_fp) else 0.0
+    nojoin_recall = nojoin_tp / (nojoin_tp + nojoin_fn) if (nojoin_tp + nojoin_fn) else 0.0
+    nojoin_f1 = (2 * nojoin_precision * nojoin_recall / (nojoin_precision + nojoin_recall)) if (nojoin_precision + nojoin_recall) else 0.0
+
     ex_rate: Optional[float] = None
     if ex_available and ex_total:
         ex_rate = ex_hits / ex_total
+
+    join_ex_rate: Optional[float] = None
+    nojoin_ex_rate: Optional[float] = None
+    if ex_available and join_ex_total:
+        join_ex_rate = join_ex_hits / join_ex_total
+    if ex_available and nojoin_ex_total:
+        nojoin_ex_rate = nojoin_ex_hits / nojoin_ex_total
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8") as f:
@@ -635,6 +706,27 @@ def main() -> int:
         f.write(f"Component Matching (micro) Precision: {micro_precision:.4f}\n")
         f.write(f"Component Matching (micro) Recall:    {micro_recall:.4f}\n")
         f.write(f"Component Matching (micro) F1:        {micro_f1:.4f}\n")
+        f.write("\n")
+
+        f.write("Component Matching Breakdown (by JOIN usage in gold_sql):\n")
+        f.write(
+            f"- No JOIN:  n={nojoin_n} | P={nojoin_precision:.4f} | R={nojoin_recall:.4f} | F1={nojoin_f1:.4f} "
+            f"(TP={nojoin_tp}, FP={nojoin_fp}, FN={nojoin_fn})\n"
+        )
+        f.write(
+            f"- JOIN:     n={join_n} | P={join_precision:.4f} | R={join_recall:.4f} | F1={join_f1:.4f} "
+            f"(TP={join_tp}, FP={join_fp}, FN={join_fn})\n"
+        )
+
+        if ex_available:
+            if nojoin_ex_total:
+                f.write(f"- Execution Accuracy (No JOIN): {nojoin_ex_rate:.4f}  (evaluated {nojoin_ex_total} items)\n")
+            else:
+                f.write("- Execution Accuracy (No JOIN): N/A (no evaluated items)\n")
+            if join_ex_total:
+                f.write(f"- Execution Accuracy (JOIN):    {join_ex_rate:.4f}  (evaluated {join_ex_total} items)\n")
+            else:
+                f.write("- Execution Accuracy (JOIN):    N/A (no evaluated items)\n")
         f.write("\n")
 
         if use_mysql_ex:
