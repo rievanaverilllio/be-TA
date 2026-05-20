@@ -513,15 +513,15 @@ def _extract_json_object(text: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def _sanitize_reasoning_trace(
+def _normalize_reasoning_trace(
     trace: Dict[str, Any],
     *,
     candidates: Sequence[str],
     candidate_tables: Sequence[str],
     limit: int,
 ) -> Dict[str, Any]:
-    candidate_set = set(candidates)
-    candidate_table_set = set(candidate_tables)
+    # Intentionally do not apply rule-based filtering/repairs here.
+    # We only normalize basic types; strict validation happens upstream.
 
     steps = trace.get("steps")
     if not isinstance(steps, list):
@@ -531,33 +531,15 @@ def _sanitize_reasoning_trace(
     selected_columns_raw = trace.get("selected_columns")
     if not isinstance(selected_columns_raw, list):
         selected_columns_raw = []
-    selected_columns: List[str] = []
-    seen_cols = set()
-    for col in selected_columns_raw:
-        col_str = str(col).strip()
-        if col_str in candidate_set and col_str not in seen_cols:
-            selected_columns.append(col_str)
-            seen_cols.add(col_str)
-        if len(selected_columns) >= limit:
-            break
+    selected_columns: List[str] = [str(col).strip() for col in selected_columns_raw if str(col).strip()]
 
     required_tables_raw = trace.get("required_tables")
     if not isinstance(required_tables_raw, list):
         required_tables_raw = []
-    required_tables: List[str] = []
-    seen_tables = set()
-    for tbl in required_tables_raw:
-        tbl_str = str(tbl).strip()
-        if tbl_str in candidate_table_set and tbl_str not in seen_tables:
-            required_tables.append(tbl_str)
-            seen_tables.add(tbl_str)
-
-    if not required_tables and selected_columns:
-        required_tables = _tables_from_columns(selected_columns)
+    required_tables: List[str] = [str(tbl).strip() for tbl in required_tables_raw if str(tbl).strip()]
 
     join_needed = trace.get("join_needed")
-    if not isinstance(join_needed, bool):
-        join_needed = len(required_tables) > 1
+    join_needed_value = join_needed if isinstance(join_needed, bool) else None
 
     def _sanitize_list_of_strings(key: str) -> List[str]:
         raw = trace.get(key)
@@ -576,7 +558,7 @@ def _sanitize_reasoning_trace(
         "intent": str(trace.get("intent") or "").strip(),
         "required_tables": required_tables,
         "selected_columns": selected_columns,
-        "join_needed": join_needed,
+        "join_needed": join_needed_value,
         "filters": trace.get("filters") if isinstance(trace.get("filters"), list) else [],
         "aggregations": trace.get("aggregations") if isinstance(trace.get("aggregations"), list) else [],
         "group_by": _sanitize_list_of_strings("group_by"),
@@ -586,6 +568,65 @@ def _sanitize_reasoning_trace(
     }
 
     return sanitized
+
+
+def _validate_reasoning_trace(
+    trace: Dict[str, Any],
+    *,
+    candidates: Sequence[str],
+    allowed_tables: Sequence[str],
+    limit: int,
+) -> List[str]:
+    """Return a list of constraint violations; empty means valid."""
+
+    violations: List[str] = []
+    candidate_set = set(candidates)
+    allowed_table_set = set(allowed_tables)
+
+    selected_columns = trace.get("selected_columns")
+    if not isinstance(selected_columns, list) or not selected_columns:
+        violations.append("selected_columns missing or not a list")
+        selected_columns_list: List[str] = []
+    else:
+        selected_columns_list = [str(c).strip() for c in selected_columns if str(c).strip()]
+
+    if len(selected_columns_list) > limit:
+        violations.append(f"selected_columns exceeds limit ({len(selected_columns_list)} > {limit})")
+
+    invalid_cols = [c for c in selected_columns_list if c not in candidate_set]
+    if invalid_cols:
+        violations.append("selected_columns contains non-candidate items: " + ", ".join(invalid_cols[:10]))
+
+    required_tables = trace.get("required_tables")
+    if not isinstance(required_tables, list) or not required_tables:
+        violations.append("required_tables missing or not a list")
+        required_tables_list: List[str] = []
+    else:
+        required_tables_list = [str(t).strip() for t in required_tables if str(t).strip()]
+
+    invalid_tables = [t for t in required_tables_list if t not in allowed_table_set]
+    if invalid_tables:
+        violations.append("required_tables contains disallowed tables: " + ", ".join(invalid_tables[:10]))
+
+    tables_from_cols = _tables_from_columns(selected_columns_list)
+    missing_tbls = [t for t in tables_from_cols if t not in required_tables_list]
+    extra_tbls = [t for t in required_tables_list if t not in tables_from_cols]
+    if missing_tbls:
+        violations.append("required_tables missing tables from selected_columns: " + ", ".join(missing_tbls))
+    if extra_tbls:
+        violations.append("required_tables includes unused tables: " + ", ".join(extra_tbls))
+
+    join_needed = trace.get("join_needed")
+    if not isinstance(join_needed, bool):
+        violations.append("join_needed missing or not boolean")
+    else:
+        multi_table = len(set(tables_from_cols)) > 1
+        if multi_table and join_needed is False:
+            violations.append("multiple tables but join_needed=false")
+        if (not multi_table) and join_needed is True:
+            violations.append("single table but join_needed=true")
+
+    return violations
 
 
 def _format_step_trace_for_terminal(
@@ -801,24 +842,83 @@ def _build_reasoning_trace(
     {desc_block}
     """
 
-    raw = _stream_llm_text(
-        reasoning_prompt,
-        max_tokens=max_tokens,
-        repeat_penalty=1.1,
-        interrupt_message="\n[Interrupted] Memotong generasi LLM (reasoning trace).",
-    )
+    last_raw = ""
+    fix_prompt: Optional[str] = None
 
-    extracted = _extract_json_object(raw)
-    if extracted is None:
-        return None, raw
+    for attempt in range(2):
+        prompt = reasoning_prompt if attempt == 0 else (fix_prompt or reasoning_prompt)
+        raw = _stream_llm_text(
+            prompt,
+            max_tokens=max_tokens,
+            repeat_penalty=1.1,
+            interrupt_message="\n[Interrupted] Memotong generasi LLM (reasoning trace).",
+        )
+        last_raw = raw
 
-    sanitized = _sanitize_reasoning_trace(
-        extracted,
-        candidates=candidates,
-        candidate_tables=allowed_tables_clean,
-        limit=limit,
-    )
-    return sanitized, raw
+        extracted = _extract_json_object(raw)
+        if extracted is None:
+            fix_prompt = f"""
+Your previous output was not a valid JSON object wrapped in BEGIN_JSON/END_JSON.
+Return ONLY the corrected JSON in the required wrapper.
+
+QUERY:
+{query}
+
+ALLOWED TABLES:
+{allowed_tables_str}
+
+=== CANDIDATE COLUMNS ===
+{candidates_str}
+"""
+            continue
+
+        normalized = _normalize_reasoning_trace(
+            extracted,
+            candidates=candidates,
+            candidate_tables=allowed_tables_clean,
+            limit=limit,
+        )
+
+        violations = _validate_reasoning_trace(
+            normalized,
+            candidates=candidates,
+            allowed_tables=allowed_tables_clean,
+            limit=limit,
+        )
+        if not violations:
+            return normalized, raw
+
+        violations_txt = "\n".join([f"- {v}" for v in violations])
+        fix_prompt = f"""
+You produced JSON that violates constraints.
+
+Violations:
+{violations_txt}
+
+Fix it now.
+
+HARD CONSTRAINTS (repeat):
+1) Output MUST be ONLY: BEGIN_JSON\n{{...}}\nEND_JSON
+2) selected_columns MUST contain ONLY items from the candidate list (exact match).
+3) Select at most {limit} columns.
+4) required_tables MUST contain ONLY items from this allowed list: {allowed_tables_str}
+5) required_tables MUST match tables used in selected_columns
+6) join_needed MUST be consistent with number of tables
+
+QUERY:
+{query}
+
+=== TABLE DESCRIPTIONS (ALLOWED TABLES) ===
+{table_desc_block}
+
+=== CANDIDATE COLUMNS ===
+{candidates_str}
+
+=== COLUMN DESCRIPTIONS ===
+{desc_block}
+"""
+
+    return None, last_raw
 
 # ---------------------------------------
 # Schema Linking & Execution Utilities
@@ -1168,6 +1268,10 @@ def ask(
 
     def _emit_pipeline_step(message: str) -> None:
         _emit(message)
+
+    if use_static_rules:
+        _emit("[Info] use_static_rules/--static-rules is deprecated and ignored (rule-based disabled).")
+    use_static_rules = False
 
     if emit_step_trace:
         _emit("[Pipeline] Schema retrieval")
