@@ -21,6 +21,7 @@ from llama_cpp import Llama
 # =========================
 MODEL_PATH = Path(r"D:\Vann\TA (SKRIPSI)\Project\text2sql-cot\gguf-van\merged-llama3-instruct-sql.Q8_0.gguf")
 BASE = Path(__file__).resolve().parents[1]
+DB_SQL_PATH = BASE / "db.sql"
 TEXT_INDEXING_PATH = BASE / "pre-processing-model" / "04-text_indexing.py"
 SCHEMA_DESC_DIR = BASE / "pre-processing-model" / "03-schema-description"
 VECTOR_STORE_DIR = BASE / "pre-processing-model" / ".vector_store"
@@ -34,6 +35,8 @@ _llm_ctx = 1024  # default context size (can be overridden by CLI)
 _last_preselected_tables: Optional[List[str]] = None
 _splade_mod = None
 _schema_cache: Optional[Dict[str, Any]] = None
+_fk_cache: Optional[List[Dict[str, str]]] = None
+_key_cols_cache: Optional[Dict[str, Dict[str, List[str]]]] = None
 
 
 # ===============================================
@@ -222,6 +225,254 @@ def _rank_tables_by_candidate_frequency(candidates: Sequence[str], top_n: int) -
     ranked = sorted(order, key=lambda t: (counts.get(t, 0)), reverse=True)
     return ranked[: max(1, top_n)] if ranked else []
 
+
+def _load_fk_relations() -> List[Dict[str, str]]:
+    """Load FK relations from db.sql as joinable column pairs.
+
+    We intentionally read actual schema constraints (FOREIGN KEY) rather than
+    inventing joins heuristically.
+    """
+
+    global _fk_cache
+    if _fk_cache is not None:
+        return _fk_cache
+
+    if not DB_SQL_PATH.exists():
+        _fk_cache = []
+        return _fk_cache
+
+    text = DB_SQL_PATH.read_text(encoding="utf-8", errors="ignore")
+    relations: List[Dict[str, str]] = []
+
+    current_table: Optional[str] = None
+    in_create = False
+
+    create_re = re.compile(r"^\s*CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`(?P<table>\w+)`\s*\(", re.IGNORECASE)
+    fk_re = re.compile(
+        r"FOREIGN\s+KEY\s*\(`(?P<col>\w+)`\)\s+REFERENCES\s+`(?P<ref_table>\w+)`\s*\(`(?P<ref_col>\w+)`\)",
+        re.IGNORECASE,
+    )
+    end_re = re.compile(r"\)\s*ENGINE\s*=", re.IGNORECASE)
+
+    for line in text.splitlines():
+        m = create_re.match(line)
+        if m:
+            current_table = m.group("table")
+            in_create = True
+            continue
+
+        if in_create and current_table:
+            fk_m = fk_re.search(line)
+            if fk_m:
+                relations.append(
+                    {
+                        "table": current_table,
+                        "column": fk_m.group("col"),
+                        "ref_table": fk_m.group("ref_table"),
+                        "ref_column": fk_m.group("ref_col"),
+                    }
+                )
+
+            if end_re.search(line):
+                current_table = None
+                in_create = False
+
+    _fk_cache = relations
+    return _fk_cache
+
+
+def _load_table_key_columns() -> Dict[str, Dict[str, List[str]]]:
+    """Parse db.sql to obtain per-table PK columns and FK columns.
+
+    Output: {table: {"pk": [...], "fk": [...], "fk_ref": [...]}}
+    """
+
+    global _key_cols_cache
+    if _key_cols_cache is not None:
+        return _key_cols_cache
+
+    if not DB_SQL_PATH.exists():
+        _key_cols_cache = {}
+        return _key_cols_cache
+
+    text = DB_SQL_PATH.read_text(encoding="utf-8", errors="ignore")
+    create_re = re.compile(r"^\s*CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`(?P<table>\w+)`\s*\(", re.IGNORECASE)
+    end_re = re.compile(r"\)\s*ENGINE\s*=", re.IGNORECASE)
+    pk_re = re.compile(r"PRIMARY\s+KEY\s*\((?P<cols>[^\)]+)\)", re.IGNORECASE)
+    fk_re = re.compile(
+        r"FOREIGN\s+KEY\s*\(`(?P<col>\w+)`\)\s+REFERENCES\s+`(?P<ref_table>\w+)`\s*\(`(?P<ref_col>\w+)`\)",
+        re.IGNORECASE,
+    )
+
+    current_table: Optional[str] = None
+    in_create = False
+    out: Dict[str, Dict[str, List[str]]] = {}
+
+    def _ensure(table: str) -> Dict[str, List[str]]:
+        if table not in out:
+            out[table] = {"pk": [], "fk": [], "fk_ref": []}
+        return out[table]
+
+    for line in text.splitlines():
+        m = create_re.match(line)
+        if m:
+            current_table = m.group("table")
+            in_create = True
+            _ensure(current_table)
+            continue
+
+        if in_create and current_table:
+            pk_m = pk_re.search(line)
+            if pk_m:
+                cols_raw = pk_m.group("cols")
+                cols = re.findall(r"`(\w+)`", cols_raw)
+                bucket = _ensure(current_table)
+                for col in cols:
+                    if col not in bucket["pk"]:
+                        bucket["pk"].append(col)
+
+            fk_m = fk_re.search(line)
+            if fk_m:
+                bucket = _ensure(current_table)
+                col = fk_m.group("col")
+                ref_table = fk_m.group("ref_table")
+                ref_col = fk_m.group("ref_col")
+                if col and col not in bucket["fk"]:
+                    bucket["fk"].append(col)
+                if ref_table and ref_col:
+                    ref_bucket = _ensure(ref_table)
+                    if ref_col not in ref_bucket["fk_ref"]:
+                        ref_bucket["fk_ref"].append(ref_col)
+
+            if end_re.search(line):
+                current_table = None
+                in_create = False
+
+    _key_cols_cache = out
+    return _key_cols_cache
+
+
+def _augment_candidates_with_key_columns(
+    candidates: Sequence[str],
+    *,
+    allowed_tables: Sequence[str],
+    max_extra_per_table: int = 4,
+) -> List[str]:
+    """Add PK/FK key columns for allowed tables to the candidate list.
+
+    This reduces join failures when retrieval misses join keys.
+    Added columns must still exist in the schema (db.sql).
+    """
+
+    key_cols_map = _load_table_key_columns()
+    existing = set([str(c).strip() for c in candidates if str(c).strip()])
+    augmented = list(candidates)
+
+    for table in allowed_tables:
+        bucket = key_cols_map.get(table) or {}
+        cols: List[str] = []
+        for name in bucket.get("pk", [])[:max_extra_per_table]:
+            cols.append(f"{table}.{name}")
+        for name in bucket.get("fk", [])[:max_extra_per_table]:
+            cols.append(f"{table}.{name}")
+        for name in bucket.get("fk_ref", [])[:max_extra_per_table]:
+            cols.append(f"{table}.{name}")
+
+        for col in cols:
+            if col not in existing:
+                augmented.append(col)
+                existing.add(col)
+
+    return augmented
+
+
+def _join_pairs_for_tables(tables: Sequence[str]) -> List[tuple[str, str]]:
+    """Return joinable column pairs (lhs, rhs) for the selected tables."""
+
+    table_set = {str(t).strip() for t in tables if str(t).strip()}
+    pairs: List[tuple[str, str]] = []
+    for rel in _load_fk_relations():
+        child = rel.get("table")
+        parent = rel.get("ref_table")
+        if not child or not parent:
+            continue
+        if child in table_set and parent in table_set:
+            lhs = f"{child}.{rel.get('column')}"
+            rhs = f"{parent}.{rel.get('ref_column')}"
+            pairs.append((lhs, rhs))
+            pairs.append((rhs, lhs))
+    # de-dup preserve order
+    seen = set()
+    out: List[tuple[str, str]] = []
+    for lhs, rhs in pairs:
+        key = (lhs, rhs)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append((lhs, rhs))
+    return out
+
+
+def _join_relations_block(tables: Sequence[str]) -> str:
+    pairs = _join_pairs_for_tables(tables)
+    if not pairs:
+        return "(no foreign-key joins available)"
+    lines = [f"- {lhs} = {rhs}" for lhs, rhs in pairs]
+    return "\n".join(lines)
+
+
+def _columns_referenced_by_reasoning_trace(trace: Optional[Dict[str, Any]]) -> List[str]:
+    if not isinstance(trace, dict):
+        return []
+
+    referenced: List[str] = []
+
+    filters = trace.get("filters")
+    if isinstance(filters, list):
+        for item in filters:
+            if isinstance(item, dict):
+                col = str(item.get("column") or "").strip()
+                if col and "." in col:
+                    referenced.append(col)
+
+    aggs = trace.get("aggregations")
+    if isinstance(aggs, list):
+        for item in aggs:
+            if not isinstance(item, dict):
+                continue
+            col = str(item.get("column") or "").strip()
+            if col and col != "*" and "." in col:
+                referenced.append(col)
+
+    group_by = trace.get("group_by")
+    if isinstance(group_by, list):
+        for item in group_by:
+            col = str(item).strip()
+            if col and "." in col:
+                referenced.append(col)
+
+    order_by = trace.get("order_by")
+    if isinstance(order_by, list):
+        for item in order_by:
+            if isinstance(item, dict):
+                col = str(item.get("column") or "").strip()
+                if col and "." in col:
+                    referenced.append(col)
+            elif isinstance(item, str):
+                col = item.strip()
+                if col and "." in col:
+                    referenced.append(col)
+
+    # de-dup preserve order
+    seen = set()
+    out: List[str] = []
+    for col in referenced:
+        if col in seen:
+            continue
+        seen.add(col)
+        out.append(col)
+    return out
+
  
 
 # =========================
@@ -350,11 +601,27 @@ def get_splade_candidates(
     tables_doc, columns_doc = _load_schema_documents(mod, splade_use_desc, splade_include_table_desc_in_col)
     vector_store = _load_vector_store(mod) if use_vector_store else None
 
-    # Table preselection via LLM is deprecated/disabled.
-    # Table/column selection is handled in the reasoning trace stage.
+    # We still keep a retrieval-based table shortlist to reduce cross-table bleed.
     _last_preselected_tables = None
 
     if vector_store is not None:
+        # Also store top tables for later use as allowed_tables.
+        query_emb = mod.embed_text([query], mod.tokenizer, mod.model)[0]
+        table_index = {meta["table"]: idx for idx, meta in enumerate(vector_store.tables_meta)}
+
+        table_scores = []
+        for table in tables_doc:
+            idx = table_index.get(table["table"])
+            if idx is None:
+                continue
+            emb = vector_store.table_embeddings[idx]
+            score = _cosine_similarity(query_emb, emb)
+            table_scores.append({"table": table["table"], "score": score})
+        _last_preselected_tables = [
+            item["table"]
+            for item in sorted(table_scores, key=lambda x: x["score"], reverse=True)[:top_k_tables]
+        ]
+
         return _score_tables_with_vector_store(
             query,
             mod,
@@ -765,6 +1032,8 @@ def _build_reasoning_trace(
     allowed_tables_clean = [str(t).strip() for t in allowed_tables if str(t).strip()]
     allowed_tables_str = ", ".join(allowed_tables_clean) if allowed_tables_clean else ""
 
+    join_relations_block = _join_relations_block(allowed_tables_clean)
+
     reasoning_prompt = f"""
     You are a database query understanding system.
 
@@ -781,8 +1050,8 @@ def _build_reasoning_trace(
     STRICT REASONING RULES (VERY IMPORTANT):
     5) Select ONLY columns directly required to answer the query.
     - DO NOT include irrelevant columns.
-    6) Every selected column MUST be used in at least one of:
-    - filters, aggregations, group_by, or order_by
+    6) Every selected column MUST be used in the final SQL in at least one of:
+    - SELECT, WHERE, JOIN ON, aggregations, group_by, or order_by
     7) DO NOT select columns that are not used.
     8) If selected_columns come from MORE THAN ONE TABLE:
     - join_needed MUST be true
@@ -794,6 +1063,12 @@ def _build_reasoning_trace(
     13) Filters MUST reflect the meaning of the query (not arbitrary)
     14) If the query mentions "active", prefer explicit status columns over implicit logic
     15) Aggregations MUST match the query intent (e.g., "count" → COUNT)
+
+        EMPLOYEE QUERIES (DATASET CONSISTENCY RULE):
+        - If the USER QUERY asks about "employees" (list/show/count employees) and
+            employee_data is in ALLOWED TABLES, then required_tables MUST include employee_data.
+        - If you need engagement/training metrics per employee, include the corresponding table
+            AND join it to employee_data using the provided FOREIGN KEY join relationships.
 
     Return JSON with these keys (exact names):
     - steps
@@ -831,6 +1106,9 @@ def _build_reasoning_trace(
 
     QUERY:
     {query}
+
+    === JOIN RELATIONSHIPS (FOREIGN KEYS; use these for JOIN ON) ===
+    {join_relations_block}
 
     === TABLE DESCRIPTIONS (ALLOWED TABLES) ===
     {table_desc_block}
@@ -1090,6 +1368,8 @@ def _build_sql_prompt(
     selected_desc_block: str,
     join_needed: bool,
     violation_hint: str = "",
+    join_relations_block: str = "",
+    require_join: bool = False,
 ) -> str:
     """Create the SQL prompt with stricter join constraints.
 
@@ -1104,6 +1384,10 @@ def _build_sql_prompt(
         if join_needed
         else "JOIN_POLICY: join_needed=false -> SQL MUST NOT contain JOIN and MUST use exactly ONE table."
     )
+
+    join_required_block = ""
+    if require_join:
+        join_required_block = "\nJOIN_REQUIRED: The SQL MUST use JOIN (not a single-table query).\n"
 
     extra_hard = ""
     if not join_needed:
@@ -1134,6 +1418,8 @@ HARD CONSTRAINTS (MUST FOLLOW):
 2. Use ONLY tables from this allowed list: {tables_str}.
 3. Use ONLY columns from this allowed list: {cols_str}.
 4. NEVER invent table names, column names, or conditions not present in the allowed lists.
+4.1 ALWAYS qualify column references using table name or alias (e.g., employee_data.emp_id or ed.emp_id).
+4.2 Do NOT use bare columns like "employee_id" or "is_active" without a table/alias prefix.
 5. NEVER add JOIN unless data from multiple tables is explicitly required in the USER QUERY.
 6. When the query only asks to list/show/display fields, generate a simple SELECT with NO WHERE.
 7. Add WHERE/ORDER BY/GROUP BY/LIMIT ONLY when the USER QUERY explicitly describes a condition.
@@ -1142,8 +1428,12 @@ HARD CONSTRAINTS (MUST FOLLOW):
 10. If the USER QUERY clearly requires multiple tables, include only the minimal necessary JOINs.
 
 {join_policy}
+{join_required_block}
 {extra_hard}
 {violation_block}
+
+ALLOWED JOIN RELATIONSHIPS (use ONLY these keys for JOIN ON when joining these tables):
+{join_relations_block or '(none)'}
 
 REASONING TRACE (JSON):
 {reasoning_trace_json}
@@ -1176,6 +1466,86 @@ def _generate_sql_with_retry(
     violations: List[str] = []
     last_raw = ""
 
+    join_relations_block = _join_relations_block(selected_tables)
+    require_join = join_needed and len({t for t in selected_tables if str(t).strip()}) > 1
+
+    def _paren_balance_ok(sql: str) -> bool:
+        balance = 0
+        in_single = False
+        in_double = False
+        for ch in sql:
+            if ch == "'" and not in_double:
+                in_single = not in_single
+            elif ch == '"' and not in_single:
+                in_double = not in_double
+            if in_single or in_double:
+                continue
+            if ch == "(":
+                balance += 1
+            elif ch == ")":
+                balance -= 1
+                if balance < 0:
+                    return False
+        return balance == 0
+
+    def _extract_alias_map(sql: str) -> Dict[str, str]:
+        """Map aliases to tables from FROM/JOIN clauses."""
+        cleaned = re.sub(r"\s+", " ", sql.strip())
+        alias_map: Dict[str, str] = {}
+
+        # FROM table [AS] alias
+        for m in re.finditer(
+            r"\bfrom\s+([a-zA-Z_][\w]*)\s+(?:as\s+)?([a-zA-Z_][\w]*)",
+            cleaned,
+            flags=re.IGNORECASE,
+        ):
+            table, alias = m.group(1), m.group(2)
+            if table and alias and alias.lower() != table.lower():
+                alias_map[alias] = table
+
+        # JOIN table [AS] alias
+        for m in re.finditer(
+            r"\bjoin\s+([a-zA-Z_][\w]*)\s+(?:as\s+)?([a-zA-Z_][\w]*)",
+            cleaned,
+            flags=re.IGNORECASE,
+        ):
+            table, alias = m.group(1), m.group(2)
+            if table and alias and alias.lower() != table.lower():
+                alias_map[alias] = table
+
+        return alias_map
+
+    def _unknown_qualified_columns(sql: str, allowed_cols: Sequence[str]) -> List[str]:
+        """Return qualified columns (table.col) used in SQL but not in allowed_cols.
+
+        Supports alias.col by resolving alias->table when possible.
+        """
+
+        allowed = set([str(c).strip() for c in allowed_cols if str(c).strip()])
+        alias_map = _extract_alias_map(sql)
+        used: List[str] = []
+
+        # Find occurrences of X.Y
+        for m in re.finditer(r"\b([a-zA-Z_][\w]*)\.([a-zA-Z_][\w]*)\b", sql):
+            left, right = m.group(1), m.group(2)
+            table = alias_map.get(left, left)
+            used.append(f"{table}.{right}")
+
+        # de-dup preserve order
+        seen = set()
+        unknown: List[str] = []
+        for item in used:
+            if item in seen:
+                continue
+            seen.add(item)
+            if item not in allowed:
+                unknown.append(item)
+        return unknown
+
+    def _looks_dangling_in(sql: str) -> bool:
+        s = re.sub(r"\s+", " ", sql.strip()).lower()
+        return " in (" in s and not s.rstrip().endswith(");")
+
     for attempt in range(1, max(1, max_attempts) + 1):
         violation_hint = "" if attempt == 1 else "\n".join(violations[-5:])
         prompt = _build_sql_prompt(
@@ -1186,6 +1556,8 @@ def _generate_sql_with_retry(
             selected_desc_block=selected_desc_block,
             join_needed=join_needed,
             violation_hint=violation_hint,
+            join_relations_block=join_relations_block,
+            require_join=require_join,
         )
 
         last_raw = _stream_llm_text(
@@ -1197,8 +1569,22 @@ def _generate_sql_with_retry(
         sql_final = _dedup_boolean_conditions(_clean_sql(last_raw))
 
         attempt_violations: List[str] = []
+        if not _paren_balance_ok(sql_final):
+            attempt_violations.append("Unbalanced parentheses detected.")
+        if _looks_dangling_in(sql_final):
+            attempt_violations.append("Dangling IN (...) clause detected.")
+
         if not join_needed and _sql_contains_join(sql_final):
             attempt_violations.append("Found JOIN but join_needed=false.")
+
+        if require_join and not _sql_contains_join(sql_final):
+            attempt_violations.append("Missing JOIN but multiple tables are required.")
+
+        unknown_cols = _unknown_qualified_columns(sql_final, allowed_columns)
+        if unknown_cols:
+            attempt_violations.append(
+                "Referenced columns not in allowed list: " + ", ".join(unknown_cols[:12])
+            )
 
         referenced_tables = _extract_table_tokens_from_sql(sql_final)
         if referenced_tables and allowed_table_set:
@@ -1299,17 +1685,29 @@ def ask(
         suffix = " ..." if len(candidates) > preview_n else ""
         _emit(f"[Result] Candidate columns preview: {preview}{suffix}")
 
-    metadata = build_column_metadata(candidates) if include_desc else []
-
-    desc_block = _format_column_descriptions(metadata, include_desc)
-    candidates_str = "\n".join(candidates)
+    # First-pass table shortlist from retrieval.
     candidate_tables = _collect_candidate_tables(candidates)
-    allowed_tables = _rank_tables_by_candidate_frequency(candidates, top_k_tables)
+
+    # Prefer retrieval-based top tables (from vector store) when available.
+    allowed_tables = list(_last_preselected_tables or [])
+    if allowed_tables:
+        allowed_tables = [t for t in allowed_tables if t in set(candidate_tables)]
+    if not allowed_tables:
+        allowed_tables = _rank_tables_by_candidate_frequency(candidates, top_k_tables)
     # Ensure allowed tables are a subset of candidate tables.
     if allowed_tables:
         allowed_tables = [t for t in allowed_tables if t in set(candidate_tables)]
     if not allowed_tables:
         allowed_tables = candidate_tables
+
+    # Ensure join keys/PK columns are available during reasoning (selected_columns must be candidates).
+    candidates = _augment_candidates_with_key_columns(candidates, allowed_tables=allowed_tables)
+
+    metadata = build_column_metadata(candidates) if include_desc else []
+
+    desc_block = _format_column_descriptions(metadata, include_desc)
+    candidates_str = "\n".join(candidates)
+    candidate_tables = _collect_candidate_tables(candidates)
 
     candidate_tables_str = "\n".join(candidate_tables) if candidate_tables else "(none)"
     table_desc_block = _tables_block_from_description_for_tables(allowed_tables) if allowed_tables else "(tidak ada)"
@@ -1418,6 +1816,26 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
     )
     if not selected_tables:
         selected_tables = _tables_from_columns(columns)
+
+    # Expand allowed columns for SQL generation:
+    # - ensure any columns referenced in reasoning_trace (filters/group/order/aggs) are permitted
+    # - ensure FK join key columns are permitted when joining tables
+    columns_for_sql = list(columns)
+    referenced_cols = _columns_referenced_by_reasoning_trace(reasoning_trace)
+    fk_pairs = _join_pairs_for_tables(selected_tables)
+    join_key_cols = [c for pair in fk_pairs for c in pair]
+
+    candidate_set = set(candidates)
+    to_add = []
+    for col in (referenced_cols + join_key_cols):
+        if col in candidate_set:
+            to_add.append(col)
+
+    seen = set(columns_for_sql)
+    for col in to_add:
+        if col not in seen:
+            columns_for_sql.append(col)
+            seen.add(col)
     selected_desc_block = _build_selected_descriptions(columns, include_desc)
 
     if emit_step_trace:
@@ -1446,7 +1864,7 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
     sql_final = _generate_sql_with_retry(
         query=query,
         selected_tables=selected_tables,
-        allowed_columns=columns,
+        allowed_columns=columns_for_sql,
         reasoning_trace=reasoning_trace,
         reasoning_trace_json=reasoning_trace_json,
         selected_desc_block=selected_desc_block,
@@ -1465,6 +1883,7 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
         "reasoning_trace": reasoning_trace,
         "reasoning_trace_raw": reasoning_trace_raw.strip(),
         "columns": columns,
+        "columns_for_sql": columns_for_sql,
         "columns_csv": ", ".join(columns),
         "sql": sql_final,
     }

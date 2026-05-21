@@ -2,61 +2,57 @@
   "missing_by_kind": [
     [
       "SEL",
-      48
-    ],
-    [
-      "GROUP",
-      18
+      32
     ],
     [
       "JOINON",
       12
     ],
     [
-      "WHERE",
-      9
-    ],
-    [
       "TABLE",
       8
     ],
     [
-      "LIMIT",
-      3
-    ],
-    [
-      "ORDER",
-      2
-    ]
-  ],
-  "extra_by_kind": [
-    [
-      "SEL",
-      40
-    ],
-    [
-      "GROUP",
-      19
-    ],
-    [
       "WHERE",
-      17
-    ],
-    [
-      "JOINON",
-      16
-    ],
-    [
-      "TABLE",
-      9
+      5
     ],
     [
       "LIMIT",
       4
     ],
     [
+      "GROUP",
+      3
+    ],
+    [
       "ORDER",
+      1
+    ]
+  ],
+  "extra_by_kind": [
+    [
+      "SEL",
+      30
+    ],
+    [
+      "WHERE",
+      7
+    ],
+    [
+      "JOINON",
+      5
+    ],
+    [
+      "LIMIT",
       2
+    ],
+    [
+      "GROUP",
+      2
+    ],
+    [
+      "TABLE",
+      1
     ]
   ],
   "top_missing_components": [
@@ -66,6 +62,10 @@
     ],
     [
       "JOINON:employee_engagement.employee_id = employee_data.emp_id",
+      6
+    ],
+    [
+      "TABLE:employee_data",
       5
     ],
     [
@@ -74,14 +74,6 @@
     ],
     [
       "SEL:employee_engagement.engagement_score",
-      4
-    ],
-    [
-      "TABLE:employee_data",
-      4
-    ],
-    [
-      "TABLE:training_and_development",
       3
     ],
     [
@@ -93,31 +85,11 @@
       3
     ],
     [
-      "SEL:last_name",
-      2
-    ],
-    [
-      "SEL:count(*)",
-      2
-    ],
-    [
       "WHERE:employee_data.performance_score = 'fully meets'",
       2
     ],
     [
-      "JOINON:employee_data.emp_id = employee_engagement.employee_id",
-      2
-    ],
-    [
-      "GROUP:training_type",
-      2
-    ],
-    [
-      "GROUP:training_outcome",
-      2
-    ],
-    [
-      "LIMIT:10",
+      "LIMIT:20",
       2
     ],
     [
@@ -125,31 +97,23 @@
       2
     ],
     [
+      "SEL:training_and_development.training_date",
+      2
+    ],
+    [
       "SEL:training_and_development.training_cost",
       2
     ],
     [
-      "GROUP:business_unit;",
-      1
+      "LIMIT:10",
+      2
     ],
     [
-      "GROUP:division",
-      1
+      "TABLE:training_and_development",
+      2
     ],
     [
-      "SEL:exit_date",
-      1
-    ],
-    [
-      "GROUP:gender_code",
-      1
-    ],
-    [
-      "SEL:first_name",
-      1
-    ],
-    [
-      "WHERE:termination_type is not null;",
+      "TABLE:employee_engagement",
       1
     ],
     [
@@ -157,15 +121,23 @@
       1
     ],
     [
-      "SEL:max(employee_engagement.work_life_balance_score)",
-      1
-    ],
-    [
       "GROUP:employee_data.emp_id",
       1
     ],
     [
+      "SEL:max(employee_engagement.work_life_balance_score)",
+      1
+    ],
+    [
+      "SEL:employee_engagement.employee_id",
+      1
+    ],
+    [
       "WHERE:employee_data.employee_status = 'active'",
+      1
+    ],
+    [
+      "JOINON:employee_data.emp_id = employee_engagement.employee_id",
       1
     ],
     [
@@ -177,74 +149,6 @@
       1
     ],
     [
-      "SEL:employee_engagement.employee_id",
-      1
-    ],
-    [
-      "GROUP:engagement_score;",
-      1
-    ],
-    [
-      "SEL:engagement_score",
-      1
-    ],
-    [
-      "GROUP:survey_date",
-      1
-    ],
-    [
-      "WHERE:satisfaction_score = 5;",
-      1
-    ],
-    [
-      "GROUP:training_program_name",
-      1
-    ],
-    [
-      "GROUP:trainer",
-      1
-    ],
-    [
-      "SEL:employee_id",
-      1
-    ],
-    [
-      "ORDER:training_cost",
-      1
-    ],
-    [
-      "SEL:training_date",
-      1
-    ],
-    [
-      "GROUP:status",
-      1
-    ],
-    [
-      "GROUP:education_level",
-      1
-    ],
-    [
-      "SEL:applicant_id",
-      1
-    ],
-    [
-      "WHERE:years_of_experience >= 5;",
-      1
-    ],
-    [
-      "SEL:count(applicant_id)",
-      1
-    ],
-    [
-      "GROUP:country;",
-      1
-    ],
-    [
-      "LIMIT:20",
-      1
-    ],
-    [
       "SEL:employee_data.division",
       1
     ],
@@ -253,11 +157,31 @@
       1
     ],
     [
-      "SEL:distinct department_type",
+      "SEL:employee_engagement.survey_date",
       1
     ],
     [
-      "SEL:employee_engagement.survey_date",
+      "SEL:training_and_development.location",
+      1
+    ],
+    [
+      "SEL:training_and_development.trainer",
+      1
+    ],
+    [
+      "SEL:training_and_development.training_program_name",
+      1
+    ],
+    [
+      "SEL:distinct employee_data.emp_id",
+      1
+    ],
+    [
+      "ORDER:employee_data.emp_id",
+      1
+    ],
+    [
+      "SEL:employee_data.performance_score",
       1
     ]
   ],
@@ -267,31 +191,11 @@
       5
     ],
     [
-      "LIMIT:10",
-      4
+      "JOINON:employee_data.emp_id = employee_engagement.employee_id",
+      3
     ],
     [
       "SEL:engagement_score",
-      4
-    ],
-    [
-      "TABLE:employee_data",
-      4
-    ],
-    [
-      "TABLE:recruitment_data",
-      3
-    ],
-    [
-      "JOINON:employee_data.emp_id = training_and_development.emp_id",
-      3
-    ],
-    [
-      "JOINON:employee_data.employee_id = employee_engagement.employee_id",
-      3
-    ],
-    [
-      "SEL:training_cost",
       3
     ],
     [
@@ -299,19 +203,11 @@
       3
     ],
     [
-      "WHERE:employee_status = 'active'",
+      "SEL:employee_engagement.employee_id",
       2
     ],
     [
-      "TABLE:employee_engagement",
-      2
-    ],
-    [
-      "JOINON:employee_data.emp_id = employee_engagement.employee_id",
-      2
-    ],
-    [
-      "SEL:performance_score",
+      "LIMIT:10",
       2
     ],
     [
@@ -319,59 +215,23 @@
       2
     ],
     [
+      "SEL:emp_id",
+      2
+    ],
+    [
       "SEL:work_life_balance_score",
       2
     ],
     [
-      "JOINON:employee_engagement.employee_id = employee_data.emp_id",
+      "WHERE:employee_id in (;",
       2
     ],
     [
-      "GROUP:training_type;",
+      "JOINON:employee_data.emp_id = training_and_development.employee_id",
       2
     ],
     [
-      "GROUP:training_outcome;",
-      2
-    ],
-    [
-      "WHERE:'2020-12-31'",
-      2
-    ],
-    [
-      "SEL:trainer",
-      2
-    ],
-    [
-      "GROUP:business_unit",
-      1
-    ],
-    [
-      "GROUP:division;",
-      1
-    ],
-    [
-      "GROUP:business_unit;",
-      1
-    ],
-    [
-      "GROUP:gender_code;",
-      1
-    ],
-    [
-      "ORDER:count(employee_engagement.employee_id)",
-      1
-    ],
-    [
-      "SEL:exit_date",
-      1
-    ],
-    [
-      "JOINON:employee_data.termination_type = recruitment_data.job_title",
-      1
-    ],
-    [
-      "WHERE:employee_data.termination_type != ''",
+      "SEL:performance_score",
       1
     ],
     [
@@ -387,118 +247,111 @@
       1
     ],
     [
-      "SEL:count(*) as \"count of engagement surveys\"",
+      "WHERE:employee_engagement.survey_date >= '2020-01-01'",
       1
     ],
     [
-      "GROUP:employee_engagement.engagement_score;",
+      "SEL:division",
       1
     ],
     [
-      "GROUP:survey_date;",
+      "GROUP:division",
       1
     ],
     [
-      "JOINON:employee_engagement.employee_id = recruitment_data.desired_salary",
+      "SEL:survey_date",
       1
     ],
     [
-      "WHERE:employee_engagement.satisfaction_score = 5;",
+      "SEL:location",
       1
     ],
     [
-      "GROUP:training_program_name;",
+      "WHERE:employee_data.employee_status = 'active'",
       1
     ],
     [
-      "GROUP:trainer;",
+      "SEL:trainer",
       1
     ],
     [
-      "ORDER:highest_training_cost",
+      "SEL:training_cost",
       1
     ],
     [
-      "WHERE:desired_salary > 50000",
+      "SEL:training_program_name",
       1
     ],
     [
-      "JOINON:applicant_id = applicant_id",
+      "SEL:location_code",
       1
     ],
     [
-      "GROUP:status;",
+      "TABLE:employee_engagement",
       1
     ],
     [
-      "SEL:applicant_id",
+      "SEL:pay_zone",
       1
     ],
     [
-      "GROUP:education_level;",
+      "SEL:satisfaction_score",
       1
     ],
     [
-      "WHERE:years_of_experience > 5;",
+      "SEL:performance_training_cost",
       1
     ],
     [
-      "GROUP:country",
-      1
-    ],
-    [
-      "SEL:count(*)",
-      1
-    ],
-    [
-      "WHERE:employee_data.employee_id in (;",
-      1
-    ],
-    [
-      "GROUP:employee_data.division;",
-      1
-    ],
-    [
-      "SEL:department_type",
+      "SEL:last_name",
       1
     ]
   ],
   "worst_20": [
     {
-      "test_id": 62,
-      "f1": 0.0,
-      "missing_n": 2,
-      "extra_n": 3,
-      "question": "Count the number of distinct employees who have at least one engagement survey.",
-      "gold_sql": "SELECT COUNT(DISTINCT employee_engagement.employee_id) AS num_employees_with_survey FROM employee_engagement;",
-      "pred_sql": "SELECT COUNT(DISTINCT emp_id) AS num_distinct_employees FROM employee_data WHERE emp_id IN (;"
-    },
-    {
       "test_id": 68,
       "f1": 0.0,
       "missing_n": 8,
-      "extra_n": 7,
+      "extra_n": 8,
       "question": "Show 10 employees who have at least one training record.",
       "gold_sql": "SELECT DISTINCT ed.emp_id, ed.first_name, ed.last_name FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY ed.emp_id ASC LIMIT 10;",
-      "pred_sql": "SELECT employee_id, trainer, training_date, work_life_balance_score, pay_zone, engagement_score, satisfaction_score FROM (;"
-    },
-    {
-      "test_id": 70,
-      "f1": 0.2222,
-      "missing_n": 8,
-      "extra_n": 6,
-      "question": "Display a list of 20 employees with performance score 'Fully Meets' along with their training cost.",
-      "gold_sql": "SELECT ed.emp_id, ed.first_name, ed.last_name, ed.performance_score, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' ORDER BY td.training_cost DESC LIMIT 20;",
-      "pred_sql": "SELECT employee_data.emp_id, performance_score, last_name, employee_status, training_cost FROM employee_data WHERE performance_score = 'Fully Meets' ORDER BY emp_id ASC LIMIT 20;"
+      "pred_sql": "SELECT employee_id, location_code, pay_zone, work_life_balance_score, engagement_score, satisfaction_score FROM employee_engagement WHERE employee_id IN (;"
     },
     {
       "test_id": 17,
-      "f1": 0.2857,
-      "missing_n": 5,
+      "f1": 0.1538,
+      "missing_n": 6,
       "extra_n": 5,
       "question": "For employees with performance score 'Fully Meets', show their employee ID, current rating, and engagement score.",
       "gold_sql": "SELECT ed.emp_id, ed.current_employee_rating, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' ORDER BY ed.current_employee_rating DESC;",
-      "pred_sql": "SELECT employee_id, performance_score, engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE performance_score = 'Fully Meets' ORDER BY performance_score DESC;"
+      "pred_sql": "SELECT employee_data.emp_id, employee_data.performance_score AS current_rating, employee_engagement.employee_id AS engagement_score FROM employee_data WHERE employee_data.performance_score = 'Fully Meets' ORDER BY employee_data.emp_id LIMIT 10;"
+    },
+    {
+      "test_id": 55,
+      "f1": 0.1538,
+      "missing_n": 7,
+      "extra_n": 4,
+      "question": "For employees who are still active, show 20 engagement survey results (employee ID, survey date, and engagement score).",
+      "gold_sql": "SELECT ed.emp_id, ee.survey_date, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY ee.survey_date DESC LIMIT 20;",
+      "pred_sql": "SELECT employee_id, survey_date, engagement_score FROM employee_engagement WHERE employee_id IN (;"
+    },
+    {
+      "test_id": 56,
+      "f1": 0.1818,
+      "missing_n": 6,
+      "extra_n": 3,
+      "question": "Show 20 training records with the employee ID, training date, and training location.",
+      "gold_sql": "SELECT ed.emp_id, td.training_date, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;",
+      "pred_sql": "SELECT employee_id, training_date, location FROM training_and_development ORDER BY training_date DESC;"
+    },
+    {
+      "test_id": 70,
+      "f1": 0.25,
+      "missing_n": 8,
+      "extra_n": 4,
+      "question": "Display a list of 20 employees with performance score 'Fully Meets' along with their training cost.",
+      "gold_sql": "SELECT ed.emp_id, ed.first_name, ed.last_name, ed.performance_score, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' ORDER BY td.training_cost DESC LIMIT 20;",
+      "pred_sql": "SELECT employee_data.emp_id, performance_training_cost AS training_cost, employee_data.last_name FROM employee_data WHERE employee_data.performance_score = 'Fully Meets' ORDER BY employee_data.emp_id LIMIT 20;"
     },
     {
       "test_id": 24,
@@ -510,76 +363,22 @@
       "pred_sql": "SELECT employee_id, AVG(work_life_balance_score) AS avg_work_life_balance_score FROM employee_engagement WHERE is_active = 'Y' GROUP BY employee_id ORDER BY avg_work_life_balance_score DESC LIMIT 10;"
     },
     {
-      "test_id": 55,
+      "test_id": 61,
       "f1": 0.2857,
-      "missing_n": 6,
-      "extra_n": 4,
-      "question": "For employees who are still active, show 20 engagement survey results (employee ID, survey date, and engagement score).",
-      "gold_sql": "SELECT ed.emp_id, ee.survey_date, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY ee.survey_date DESC LIMIT 20;",
-      "pred_sql": "SELECT employee_id, survey_date, engagement_score FROM employee_engagement WHERE employee_status = 'Active' ORDER BY survey_date DESC LIMIT 20;"
-    },
-    {
-      "test_id": 66,
-      "f1": 0.2857,
-      "missing_n": 2,
+      "missing_n": 7,
       "extra_n": 3,
-      "question": "What is the average work-life balance score on 2022-01-01?",
-      "gold_sql": "SELECT AVG(employee_engagement.work_life_balance_score) AS avg_work_life_balance FROM employee_engagement WHERE employee_engagement.survey_date = '2022-01-01';",
-      "pred_sql": "SELECT AVG(employee_id) AS average_work_life_balance_score FROM employee_engagement WHERE date = '2022-01-01' ORDER BY employee_id LIMIT 10;"
+      "question": "Display 10 employees with their training program name and training date.",
+      "gold_sql": "SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_program_name, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;",
+      "pred_sql": "SELECT training_program_name, training_date FROM employee_data emp JOIN training_and_development tr ON emp.emp_id = tr.employee_id ORDER BY training_date ASC;"
     },
     {
       "test_id": 60,
-      "f1": 0.3529,
+      "f1": 0.375,
       "missing_n": 5,
-      "extra_n": 6,
+      "extra_n": 5,
       "question": "For active employees, show 20 training records with the trainer and training cost.",
       "gold_sql": "SELECT ed.emp_id, td.trainer, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_cost DESC LIMIT 20;",
-      "pred_sql": "SELECT trainer, training_date, training_cost FROM employee_data AS e JOIN training_and_development AS t ON e.employee_status = 'Active' AND t.trainer = e.trainer WHERE t.training_cost > 1000 ORDER BY training_date DESC LIMIT 20;"
-    },
-    {
-      "test_id": 61,
-      "f1": 0.3529,
-      "missing_n": 6,
-      "extra_n": 5,
-      "question": "Display 10 employees with their training program name and training date.",
-      "gold_sql": "SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_program_name, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;",
-      "pred_sql": "SELECT training_program_name, training_date FROM employee_data AS e JOIN training_and_development AS t ON e.emp_id = t.emp_id WHERE training_date BETWEEN '2020-01-01' AND '2020-12-31' ORDER BY training_date ASC LIMIT 10;"
-    },
-    {
-      "test_id": 58,
-      "f1": 0.4,
-      "missing_n": 2,
-      "extra_n": 4,
-      "question": "Count training records grouped by location.",
-      "gold_sql": "SELECT training_and_development.location, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.location ORDER BY training_count DESC;",
-      "pred_sql": "SELECT location_code, COUNT(*) AS num_training_records FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY location_code ORDER BY num_training_records DESC;"
-    },
-    {
-      "test_id": 27,
-      "f1": 0.4444,
-      "missing_n": 2,
-      "extra_n": 3,
-      "question": "Count how many engagement surveys there are for each engagement score.",
-      "gold_sql": "SELECT employee_engagement.engagement_score, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.engagement_score;",
-      "pred_sql": "SELECT COUNT(*) FROM employee_engagement AS e JOIN employee_data AS d ON e.employee_id = d.emp_id GROUP BY e.engagement_score;"
-    },
-    {
-      "test_id": 40,
-      "f1": 0.4444,
-      "missing_n": 2,
-      "extra_n": 3,
-      "question": "Calculate the average training cost for each training outcome.",
-      "gold_sql": "SELECT training_and_development.training_outcome, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_outcome ORDER BY avg_training_cost DESC;",
-      "pred_sql": "SELECT AVG(training_cost) AS average_training_cost, training_outcome FROM recruitment_data WHERE desired_salary > 50000 GROUP BY training_outcome;"
-    },
-    {
-      "test_id": 50,
-      "f1": 0.4444,
-      "missing_n": 2,
-      "extra_n": 3,
-      "question": "Count applicants for each country.",
-      "gold_sql": "SELECT country, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY country;",
-      "pred_sql": "SELECT country, COUNT(*) AS num_applicants_per_country FROM recruitment_data GROUP BY country ORDER BY num_applicants_per_country DESC LIMIT 10;"
+      "pred_sql": "SELECT trainer, training_date, training_cost FROM employee_data AS e JOIN training_and_development AS t ON e.emp_id = t.employee_id WHERE e.employee_status = 'Active' ORDER BY training_date DESC LIMIT 20;"
     },
     {
       "test_id": 20,
@@ -591,58 +390,40 @@
       "pred_sql": "SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;"
     },
     {
-      "test_id": 14,
-      "f1": 0.5,
-      "missing_n": 1,
-      "extra_n": 3,
-      "question": "Show a list of termination types that are available (not empty).",
-      "gold_sql": "SELECT employee_data.termination_type FROM employee_data WHERE employee_data.termination_type IS NOT NULL;",
-      "pred_sql": "SELECT termination_type FROM employee_data AS e JOIN recruitment_data AS r ON e.termination_type = r.job_title WHERE e.termination_type != '';"
-    },
-    {
-      "test_id": 29,
-      "f1": 0.5,
-      "missing_n": 1,
-      "extra_n": 3,
-      "question": "Count engagement surveys where the satisfaction score equals 5.",
-      "gold_sql": "SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_engagement.satisfaction_score = 5;",
-      "pred_sql": "SELECT COUNT(*) FROM employee_engagement AS e JOIN recruitment_data AS r ON e.employee_id = r.desired_salary WHERE e.satisfaction_score = 5;"
+      "test_id": 53,
+      "f1": 0.4615,
+      "missing_n": 3,
+      "extra_n": 4,
+      "question": "Count engagement surveys grouped by employee division.",
+      "gold_sql": "SELECT ed.division, COUNT(*) AS survey_count FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.division ORDER BY survey_count DESC;",
+      "pred_sql": "SELECT division, COUNT(*) as engagement_count FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY division ORDER BY engagement_count DESC LIMIT 10;"
     },
     {
       "test_id": 69,
-      "f1": 0.5714,
-      "missing_n": 3,
-      "extra_n": 3,
+      "f1": 0.7143,
+      "missing_n": 2,
+      "extra_n": 2,
       "question": "Show 20 engagement scores for employees with involuntary termination.",
       "gold_sql": "SELECT ed.emp_id, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ed.termination_type = 'Involuntary' ORDER BY ed.emp_id ASC LIMIT 20;",
-      "pred_sql": "SELECT employee_engagement.employee_id, engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.employee_id = ee.employee_id WHERE ed.termination_type = 'Involuntary' ORDER BY engagement_score DESC LIMIT 20;"
-    },
-    {
-      "test_id": 35,
-      "f1": 0.6,
-      "missing_n": 1,
-      "extra_n": 3,
-      "question": "Calculate the average training duration (in days) for each training type.",
-      "gold_sql": "SELECT training_and_development.training_type, AVG(training_and_development.training_duration_days) AS avg_duration_days FROM training_and_development GROUP BY training_and_development.training_type ORDER BY avg_duration_days DESC;",
-      "pred_sql": "SELECT AVG(training_duration_days) AS avg_training_duration, training_type FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.emp_id GROUP BY training_type;"
-    },
-    {
-      "test_id": 38,
-      "f1": 0.6,
-      "missing_n": 3,
-      "extra_n": 1,
-      "question": "Show 10 training sessions with the highest training cost.",
-      "gold_sql": "SELECT training_and_development.employee_id, training_and_development.training_date, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;",
-      "pred_sql": "SELECT training_cost FROM training_and_development ORDER BY highest_training_cost DESC LIMIT 10;"
+      "pred_sql": "SELECT employee_engagement.employee_id, engagement_score FROM employee_data AS data JOIN employee_engagement AS engagement ON data.emp_id = engagement.employee_id WHERE data.termination_type = 'Involuntary' ORDER BY engagement_score DESC LIMIT 20;"
     },
     {
       "test_id": 52,
-      "f1": 0.6154,
-      "missing_n": 3,
+      "f1": 0.8,
+      "missing_n": 1,
       "extra_n": 2,
       "question": "Display a list of 10 employees along with their business unit and engagement survey date.",
       "gold_sql": "SELECT ed.emp_id, ed.business_unit, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;",
-      "pred_sql": "SELECT employee_data.business_unit, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.employee_id = employee_engagement.employee_id WHERE employee_data.employee_id IN (;"
+      "pred_sql": "SELECT employee_data.emp_id, employee_engagement.survey_date, employee_data.business_unit FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.survey_date >= '2020-01-01' ORDER BY employee_data.emp_id ASC LIMIT 10;"
+    },
+    {
+      "test_id": 65,
+      "f1": 0.8333,
+      "missing_n": 1,
+      "extra_n": 1,
+      "question": "Display 10 engagement surveys including the employee first name and engagement score.",
+      "gold_sql": "SELECT ed.first_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;",
+      "pred_sql": "SELECT employee_data.first_name, employee_engagement.engagement_score FROM employee_data AS data JOIN employee_engagement AS engagement ON data.emp_id = engagement.employee_id ORDER BY engagement.score DESC LIMIT 10;"
     }
   ]
 }

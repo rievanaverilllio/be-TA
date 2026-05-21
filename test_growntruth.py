@@ -167,6 +167,11 @@ def main() -> int:
     parser.add_argument("--growntruth", type=str, default=str(DEFAULT_GROUNDTRUTH), help="Path to growntruth.txt")
     parser.add_argument("--out", type=str, default=str(DEFAULT_OUTPUT), help="Output file (JSON Lines)")
     parser.add_argument("--resume", action="store_true", help="Skip tests already present in output")
+    parser.add_argument(
+        "--join-only",
+        action="store_true",
+        help="Run only tests whose gold_sql contains JOIN",
+    )
 
     # Pass-through options (match inference CLI)
     parser.add_argument("--top_k", type=int, default=20)
@@ -189,6 +194,9 @@ def main() -> int:
     out_path = Path(args.out)
 
     items = parse_growntruth(growntruth_path)
+
+    if args.join_only:
+        items = [item for item in items if re.search(r"\bjoin\b", item.gold_sql, flags=re.IGNORECASE)]
 
     done_ids = _read_existing_test_ids(out_path) if args.resume else set()
 
