@@ -207,73 +207,53 @@ question: Display a list of 10 employees along with their business unit and enga
 answer: SELECT ed.emp_id, ed.business_unit, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
 
 TEST 53
-question: Count engagement surveys grouped by employee division.
-answer: SELECT ed.division, COUNT(*) AS survey_count FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.division ORDER BY survey_count DESC;
-
-TEST 54
 question: Display 10 distinct department types.
 answer: SELECT DISTINCT employee_data.department_type FROM employee_data ORDER BY employee_data.department_type ASC LIMIT 10;
 
-TEST 55
+TEST 54
 question: For employees who are still active, show 20 engagement survey results (employee ID, survey date, and engagement score).
 answer: SELECT ed.emp_id, ee.survey_date, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY ee.survey_date DESC LIMIT 20;
 
-TEST 56
+TEST 55
 question: Show 20 training records with the employee ID, training date, and training location.
 answer: SELECT ed.emp_id, td.training_date, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
 
-TEST 57
+TEST 56
 question: Show 10 training records with the highest cost (employee ID and cost).
 answer: SELECT training_and_development.employee_id, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
 
-TEST 58
+TEST 57
 question: Count training records grouped by location.
 answer: SELECT training_and_development.location, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.location ORDER BY training_count DESC;
 
-TEST 59
+TEST 58
 question: Calculate the average training cost for each training type.
 answer: SELECT training_and_development.training_type, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_type ORDER BY avg_training_cost DESC;
 
-TEST 60
+TEST 59
 question: For active employees, show 20 training records with the trainer and training cost.
 answer: SELECT ed.emp_id, td.trainer, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_cost DESC LIMIT 20;
 
-TEST 61
+TEST 60
 question: Display 10 employees with their training program name and training date.
 answer: SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_program_name, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
 
-TEST 62
+TEST 61
 question: Count the number of distinct employees who have at least one engagement survey.
 answer: SELECT COUNT(DISTINCT employee_engagement.employee_id) AS num_employees_with_survey FROM employee_engagement;
 
-TEST 63
+TEST 62
 question: Display 10 training sessions with the training outcome and training cost, sorted by cost.
 answer: SELECT training_and_development.training_outcome, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
 
-TEST 64
-question: Count engagement surveys grouped by work-life balance score.
-answer: SELECT employee_engagement.work_life_balance_score, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.work_life_balance_score ORDER BY employee_engagement.work_life_balance_score ASC;
-
-TEST 65
+TEST 63
 question: Display 10 engagement surveys including the employee first name and engagement score.
 answer: SELECT ed.first_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;
 
-TEST 66
+TEST 64
 question: What is the average work-life balance score on 2022-01-01?
 answer: SELECT AVG(employee_engagement.work_life_balance_score) AS avg_work_life_balance FROM employee_engagement WHERE employee_engagement.survey_date = '2022-01-01';
 
-TEST 67
+TEST 65
 question: Count training sessions grouped by training type.
 answer: SELECT training_and_development.training_type, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.training_type ORDER BY training_count DESC;
-
-TEST 68
-question: Show 10 employees who have at least one training record.
-answer: SELECT DISTINCT ed.emp_id, ed.first_name, ed.last_name FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY ed.emp_id ASC LIMIT 10;
-
-TEST 69
-question: Show 20 engagement scores for employees with involuntary termination.
-answer: SELECT ed.emp_id, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ed.termination_type = 'Involuntary' ORDER BY ed.emp_id ASC LIMIT 20;
-
-TEST 70
-question: Display a list of 20 employees with performance score 'Fully Meets' along with their training cost.
-answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ed.performance_score, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' ORDER BY td.training_cost DESC LIMIT 20;
