@@ -66,8 +66,8 @@ def get_llm() -> Llama:
         _llm = Llama(
             model_path=str(MODEL_PATH),
             n_ctx=_llm_ctx,
-            n_threads=16,
-            n_batch=512,
+            n_threads=8,
+            n_batch=1024,
             use_mlock=True,
             n_gpu_layers=0,
             verbose=False,
