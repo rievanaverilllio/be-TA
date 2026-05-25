@@ -40,7 +40,7 @@
     ],
     [
       "WHERE",
-      11
+      12
     ],
     [
       "TABLE",
@@ -69,11 +69,11 @@
       3
     ],
     [
-      "TABLE:employee_data",
+      "SEL:employee_data.emp_id",
       2
     ],
     [
-      "SEL:employee_data.emp_id",
+      "TABLE:employee_data",
       2
     ],
     [
@@ -97,11 +97,11 @@
       2
     ],
     [
-      "SEL:first_name",
+      "SEL:last_name",
       2
     ],
     [
-      "SEL:last_name",
+      "SEL:first_name",
       2
     ],
     [
@@ -125,6 +125,10 @@
       1
     ],
     [
+      "SEL:employee_data.last_name",
+      1
+    ],
+    [
       "SEL:training_and_development.training_program_name",
       1
     ],
@@ -133,7 +137,7 @@
       1
     ],
     [
-      "SEL:employee_data.last_name",
+      "SEL:max(employee_engagement.work_life_balance_score)",
       1
     ],
     [
@@ -141,7 +145,7 @@
       1
     ],
     [
-      "SEL:max(employee_engagement.work_life_balance_score)",
+      "SEL:employee_engagement.employee_id",
       1
     ],
     [
@@ -149,19 +153,7 @@
       1
     ],
     [
-      "SEL:employee_engagement.employee_id",
-      1
-    ],
-    [
       "GROUP:training_program_name",
-      1
-    ],
-    [
-      "SEL:desired_salary",
-      1
-    ],
-    [
-      "SEL:applicant_id",
       1
     ],
     [
@@ -169,11 +161,19 @@
       1
     ],
     [
-      "SEL:training_cost",
+      "SEL:applicant_id",
+      1
+    ],
+    [
+      "SEL:desired_salary",
       1
     ],
     [
       "ORDER:training_cost",
+      1
+    ],
+    [
+      "SEL:training_cost",
       1
     ],
     [
@@ -213,11 +213,11 @@
       1
     ],
     [
-      "LIMIT:20",
+      "SEL:exit_date",
       1
     ],
     [
-      "SEL:exit_date",
+      "LIMIT:20",
       1
     ],
     [
@@ -225,19 +225,19 @@
       1
     ],
     [
-      "SEL:avg(training_cost)",
-      1
-    ],
-    [
       "GROUP:training_outcome",
       1
     ],
     [
-      "GROUP:engagement_score;",
+      "SEL:avg(training_cost)",
       1
     ],
     [
       "SEL:engagement_score",
+      1
+    ],
+    [
+      "GROUP:engagement_score;",
       1
     ],
     [
@@ -275,11 +275,11 @@
       2
     ],
     [
-      "TABLE:employee_engagement",
+      "SEL:employee_data.pay_zone",
       2
     ],
     [
-      "SEL:employee_data.pay_zone",
+      "TABLE:employee_engagement",
       2
     ],
     [
@@ -299,11 +299,11 @@
       1
     ],
     [
-      "SEL:training_location",
+      "SEL:training_date",
       1
     ],
     [
-      "SEL:training_date",
+      "SEL:training_location",
       1
     ],
     [
@@ -311,27 +311,7 @@
       1
     ],
     [
-      "SEL:employee_data.training_cost",
-      1
-    ],
-    [
-      "WHERE:employee_data.is_active = 'y'",
-      1
-    ],
-    [
-      "SEL:employee_data.employee_id",
-      1
-    ],
-    [
-      "SEL:employee_data.training_date",
-      1
-    ],
-    [
       "SEL:employee_data.location",
-      1
-    ],
-    [
-      "SEL:employee_engagement.engagement_score",
       1
     ],
     [
@@ -339,7 +319,27 @@
       1
     ],
     [
+      "WHERE:employee_data.is_active = 'y'",
+      1
+    ],
+    [
+      "SEL:employee_data.training_cost",
+      1
+    ],
+    [
+      "SEL:employee_data.employee_id",
+      1
+    ],
+    [
       "SEL:employee_engagement.work_life_balance_score",
+      1
+    ],
+    [
+      "SEL:employee_data.training_date",
+      1
+    ],
+    [
+      "SEL:employee_engagement.engagement_score",
       1
     ],
     [
@@ -351,11 +351,11 @@
       1
     ],
     [
-      "SEL:training.t_name",
+      "JOINON:training_and_development.trainer = training.t_name",
       1
     ],
     [
-      "JOINON:training_and_development.trainer = training.t_name",
+      "SEL:training.t_name",
       1
     ],
     [
@@ -363,11 +363,15 @@
       1
     ],
     [
+      "GROUP:employee_data.employee_status",
+      1
+    ],
+    [
       "SEL:employee_data.employee_status",
       1
     ],
     [
-      "GROUP:employee_data.employee_status",
+      "WHERE:exit_date is null;",
       1
     ],
     [
@@ -383,11 +387,11 @@
       1
     ],
     [
-      "JOINON:recruitment_data.recruitment_id = employee_data.employee_id",
+      "SEL:recruitment_data.desired_salary",
       1
     ],
     [
-      "SEL:recruitment_data.desired_salary",
+      "JOINON:recruitment_data.recruitment_id = employee_data.employee_id",
       1
     ],
     [
@@ -399,11 +403,11 @@
       1
     ],
     [
-      "WHERE:employee_id = ?",
+      "WHERE:is_active = ?",
       1
     ],
     [
-      "WHERE:is_active = ?",
+      "WHERE:employee_id = ?",
       1
     ],
     [
@@ -448,10 +452,6 @@
     ],
     [
       "WHERE:pay_zone = 'zone 1'",
-      1
-    ],
-    [
-      "SEL:name",
       1
     ]
   ],

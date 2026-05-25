@@ -1,13 +1,13 @@
 Evaluation Report (growntruth)
 ===========================
 
-Records: 24
-Component Matching (micro) Precision: 0.6765
-Component Matching (micro) Recall:    0.7419
-Component Matching (micro) F1:        0.7077
+Records: 50
+Component Matching (micro) Precision: 0.6506
+Component Matching (micro) Recall:    0.7265
+Component Matching (micro) F1:        0.6864
 
 Component Matching Breakdown (by JOIN usage in gold_sql):
-- No JOIN:  n=14 | P=0.7358 | R=0.7959 | F1=0.7647 (TP=39, FP=14, FN=10)
+- No JOIN:  n=40 | P=0.6566 | R=0.7365 | F1=0.6943 (TP=109, FP=57, FN=39)
 - JOIN:     n=10 | P=0.6386 | R=0.7067 | F1=0.6709 (TP=53, FP=30, FN=22)
 
 Execution Accuracy: N/A (provide MySQL params or --db for SQLite)
@@ -157,4 +157,160 @@ question: Calculate the average training cost.
 gold_answer: SELECT AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development;
 pred_answer: SELECT AVG(training_cost) AS average_training_cost FROM training_and_development WHERE employee_id = ? AND is_active = ?;
 score: EX=N/A | F1=0.6667 | P=0.5000 | R=1.0000 (TP=2, FP=2, FN=0)
+
+TEST 25
+question: Calculate the overall average desired salary.
+gold_answer: SELECT AVG(recruitment_data.desired_salary) AS avg_desired_salary FROM recruitment_data;
+pred_answer: SELECT avg(desired_salary) FROM employee_data AS ed WHERE ed.emp_id IN (;
+score: EX=N/A | F1=0.4000 | P=0.3333 | R=0.5000 (TP=1, FP=2, FN=1)
+
+TEST 26
+question: Show a list of termination types that are available (not empty).
+gold_answer: SELECT employee_data.termination_type FROM employee_data WHERE employee_data.termination_type IS NOT NULL;
+pred_answer: SELECT termination_type FROM employee_data AS ed WHERE ed.termination_type != '' AND ed.termination_type IS NOT NULL;
+score: EX=N/A | F1=0.8571 | P=0.7500 | R=1.0000 (TP=3, FP=1, FN=0)
+
+TEST 27
+question: For each survey date, calculate the average engagement score.
+gold_answer: SELECT employee_engagement.survey_date, AVG(employee_engagement.engagement_score) AS avg_engagement_score FROM employee_engagement GROUP BY employee_engagement.survey_date;
+pred_answer: SELECT survey_date, AVG(engagement_score) FROM employee_engagement GROUP BY survey_date ORDER BY avg(engagement_score) DESC LIMIT 10;
+score: EX=N/A | F1=0.6667 | P=0.6000 | R=0.7500 (TP=3, FP=2, FN=1)
+
+TEST 28
+question: Count training records grouped by location.
+gold_answer: SELECT training_and_development.location, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.location ORDER BY training_count DESC;
+pred_answer: SELECT ed.location, COUNT(*) as num_training_records FROM employee_data ed ON training_and_development.employee_id = ed.emp_id GROUP BY ed.location ORDER BY ed.location ASC LIMIT 10;
+score: EX=N/A | F1=0.6000 | P=0.5000 | R=0.7500 (TP=3, FP=3, FN=1)
+
+TEST 29
+question: Count the total number of applicants in the recruitment.
+gold_answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data;
+pred_answer: SELECT COUNT(*) FROM recruitment_data AS rd;
+score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+
+TEST 30
+question: Calculate the average training cost for each training type.
+gold_answer: SELECT training_and_development.training_type, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_type ORDER BY avg_training_cost DESC;
+pred_answer: SELECT training_type, AVG(training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_type;
+score: EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
+
+TEST 31
+question: Count the number of employees in each division.
+gold_answer: SELECT division, COUNT(*) AS employee_count FROM employee_data GROUP BY division ORDER BY employee_count DESC;
+pred_answer: SELECT division, COUNT(*) as num_employees FROM employee_data GROUP BY division;
+score: EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
+
+TEST 32
+question: Calculate the average current employee rating grouped by gender code.
+gold_answer: SELECT employee_data.gender_code, AVG(employee_data.current_employee_rating) AS avg_rating FROM employee_data GROUP BY employee_data.gender_code ORDER BY avg_rating DESC;
+pred_answer: SELECT ed.gender_code, AVG(ed.current_employee_rating) AS avg_rating FROM employee_data ed GROUP BY ed.gender_code;
+score: EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
+
+TEST 33
+question: Count the number of employees for each performance score.
+gold_answer: SELECT employee_data.performance_score, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.performance_score;
+pred_answer: SELECT ed.performance_score, COUNT(ed.emp_id) AS num_employees FROM employee_data ed GROUP BY ed.performance_score;
+score: EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
+
+TEST 34
+question: Count engagement surveys where the satisfaction score equals 5.
+gold_answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_engagement.satisfaction_score = 5;
+pred_answer: SELECT COUNT(*) AS num_engagement_surveys_with_satisfaction_score_5 FROM employee_engagement WHERE satisfaction_score = 5;
+score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=3, FP=0, FN=0)
+
+TEST 35
+question: Count training sessions grouped by training outcome.
+gold_answer: SELECT training_and_development.training_outcome, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.training_outcome ORDER BY training_count DESC;
+pred_answer: SELECT training_outcome, COUNT(*) as count FROM training_and_development GROUP BY training_outcome ORDER BY count DESC LIMIT 10;
+score: EX=N/A | F1=0.8889 | P=0.8000 | R=1.0000 (TP=4, FP=1, FN=0)
+
+TEST 36
+question: Count applicants for each country.
+gold_answer: SELECT country, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY country;
+pred_answer: SELECT country, COUNT(applicant_id) AS num_applicants_per_country FROM recruitment_data GROUP BY country ORDER BY num_applicants_per_country DESC LIMIT 10;
+score: EX=N/A | F1=0.6667 | P=0.6000 | R=0.7500 (TP=3, FP=2, FN=1)
+
+TEST 37
+question: Display employees who have an involuntary termination type.
+gold_answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.termination_type FROM employee_data WHERE employee_data.termination_type = 'Involuntary' ORDER BY employee_data.emp_id ASC;
+pred_answer: SELECT ed.termination_type, ed.emp_id, ed.exit_date FROM employee_data ed WHERE ed.termination_type = 'Involuntary' ORDER BY ed.exit_date DESC;
+score: EX=N/A | F1=0.7273 | P=0.8000 | R=0.6667 (TP=4, FP=1, FN=2)
+
+TEST 38
+question: Display the top 10 job titles with the highest number of employees.
+gold_answer: SELECT employee_data.title, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.title LIMIT 10;
+pred_answer: SELECT title FROM employee_data AS ed ORDER BY COUNT(*) DESC LIMIT 10;
+score: EX=N/A | F1=0.6667 | P=0.7500 | R=0.6000 (TP=3, FP=1, FN=2)
+
+TEST 39
+question: Count engagement surveys where the engagement score equals 1.
+gold_answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_engagement.engagement_score = 1;
+pred_answer: SELECT COUNT(*) AS engagement_survey_count FROM employee_engagement WHERE engagement_score = 1;
+score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=3, FP=0, FN=0)
+
+TEST 40
+question: Calculate the average training duration (in days) for each training type.
+gold_answer: SELECT training_and_development.training_type, AVG(training_and_development.training_duration_days) AS avg_duration_days FROM training_and_development GROUP BY training_and_development.training_type ORDER BY avg_duration_days DESC;
+pred_answer: SELECT AVG(training_duration_days) AS avg_training_duration FROM training_and_development WHERE training_type = 'Internal' GROUP BY training_type;
+score: EX=N/A | F1=0.5000 | P=0.5000 | R=0.5000 (TP=2, FP=2, FN=2)
+
+TEST 41
+question: Show 10 training sessions with the highest training cost.
+gold_answer: SELECT training_and_development.employee_id, training_and_development.training_date, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
+pred_answer: SELECT training_cost FROM employee_data AS ed JOIN training_and_development AS td ON ed.emp_id = td.employee_id ORDER BY training_cost DESC LIMIT 10;
+score: EX=N/A | F1=0.6667 | P=0.6667 | R=0.6667 (TP=4, FP=2, FN=2)
+
+TEST 42
+question: Count applicants for each education level.
+gold_answer: SELECT education_level, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY education_level;
+pred_answer: SELECT education_level, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY education_level;
+score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+
+TEST 43
+question: Display a list of 20 active employees (where exit_date is NULL), including their IDs and names.
+gold_answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.exit_date FROM employee_data WHERE employee_data.exit_date IS NULL ORDER BY employee_data.emp_id ASC LIMIT 20;
+pred_answer: SELECT ed.emp_id, ed.name FROM employee_data ed WHERE ed.exit_date IS NULL AND ed.pay_zone = 'Zone 1' ORDER BY ed.start_date DESC;
+score: EX=N/A | F1=0.5000 | P=0.6000 | R=0.4286 (TP=3, FP=2, FN=4)
+
+TEST 44
+question: Calculate the average training cost for each training outcome.
+gold_answer: SELECT training_and_development.training_outcome, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_outcome ORDER BY avg_training_cost DESC;
+pred_answer: SELECT ed.emp_id, AVG(td.training_cost) AS avg_training_cost FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id GROUP BY ed.emp_id;
+score: EX=N/A | F1=0.2000 | P=0.1667 | R=0.2500 (TP=1, FP=5, FN=3)
+
+TEST 45
+question: Count the number of applicants who have at least 5 years of experience.
+gold_answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data WHERE recruitment_data.years_of_experience >= 5;
+pred_answer: SELECT COUNT(*) FROM recruitment_data AS ed WHERE years_of_experience >= 5;
+score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=3, FP=0, FN=0)
+
+TEST 46
+question: Display 10 engagement surveys including the employee ID and engagement score.
+gold_answer: SELECT employee_engagement.employee_id, employee_engagement.engagement_score FROM employee_engagement LIMIT 10;
+pred_answer: SELECT employee_id, engagement_score FROM employee_engagement;
+score: EX=N/A | F1=0.8571 | P=1.0000 | R=0.7500 (TP=3, FP=0, FN=1)
+
+TEST 47
+question: Count how many engagement surveys there are for each engagement score.
+gold_answer: SELECT employee_engagement.engagement_score, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.engagement_score;
+pred_answer: SELECT ed.engagement_score, COUNT(*) AS num_surveys FROM employee_engagement ae ON ae.employee_id = ed.emp_id JOIN employee_data ed ON ed.emp_id = ae.employee_id GROUP BY ed.engagement_score ORDER BY ed.engagement_score;
+score: EX=N/A | F1=0.3636 | P=0.2857 | R=0.5000 (TP=2, FP=5, FN=2)
+
+TEST 48
+question: Count the number of distinct employees who have at least one engagement survey.
+gold_answer: SELECT COUNT(DISTINCT employee_engagement.employee_id) AS num_employees_with_survey FROM employee_engagement;
+pred_answer: SELECT COUNT(DISTINCT ed.employee_id) AS num_distinct_employees FROM employee_data ed WHERE ed.emp_id IN (;
+score: EX=N/A | F1=0.4000 | P=0.3333 | R=0.5000 (TP=1, FP=2, FN=1)
+
+TEST 49
+question: Display 10 distinct states from the recruitment data.
+gold_answer: SELECT DISTINCT recruitment_data.state FROM recruitment_data ORDER BY recruitment_data.state ASC LIMIT 10;
+pred_answer: SELECT state FROM recruitment_data WHERE status = 'Applied' LIMIT 10;
+score: EX=N/A | F1=0.5714 | P=0.5000 | R=0.6667 (TP=2, FP=2, FN=1)
+
+TEST 50
+question: Calculate the total training cost.
+gold_answer: SELECT SUM(training_and_development.training_cost) AS total_training_cost FROM training_and_development;
+pred_answer: SELECT ed.emp_id, SUM(td.training_cost) AS total_training_cost FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id GROUP BY ed.emp_id ORDER BY total_training_cost DESC LIMIT 10;
+score: EX=N/A | F1=0.2222 | P=0.1429 | R=0.5000 (TP=1, FP=6, FN=1)
 

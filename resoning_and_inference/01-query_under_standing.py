@@ -31,7 +31,7 @@ VECTOR_STORE_DIR = BASE / "pre-processing-model" / ".vector_store"
 # Training Dataset → LLM Fine Tuned → Runtime Loader
 # ====================================
 _llm: Optional[Llama] = None
-_llm_ctx = 1024  # default context size (can be overridden by CLI)
+_llm_ctx = 4096  # default context size (can be overridden by CLI)
 _last_preselected_tables: Optional[List[str]] = None
 _splade_mod = None
 _schema_cache: Optional[Dict[str, Any]] = None
@@ -67,7 +67,7 @@ def get_llm() -> Llama:
             model_path=str(MODEL_PATH),
             n_ctx=_llm_ctx,
             n_threads=8,
-            n_batch=1024,
+            n_batch=2048,
             use_mlock=True,
             n_gpu_layers=0,
             verbose=False,

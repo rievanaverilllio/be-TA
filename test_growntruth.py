@@ -123,6 +123,59 @@ def _read_existing_test_ids(out_path: Path) -> set[int]:
     return test_ids
 
 
+def _read_existing_records(out_path: Path) -> Tuple[Dict[int, Dict[str, Any]], List[str]]:
+    """Read existing JSONL records.
+
+    Returns:
+        - records_by_id: best-effort mapping test_id -> record dict
+        - passthrough_lines: lines that couldn't be parsed / don't have test_id
+          (preserved when sorting)
+    """
+    if not out_path.exists():
+        return {}, []
+
+    records_by_id: Dict[int, Dict[str, Any]] = {}
+    passthrough_lines: List[str] = []
+    for raw_line in out_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            if raw_line:
+                passthrough_lines.append(raw_line)
+            continue
+        try:
+            obj = json.loads(line)
+        except Exception:
+            passthrough_lines.append(raw_line)
+            continue
+        if not isinstance(obj, dict) or not isinstance(obj.get("test_id"), int):
+            passthrough_lines.append(raw_line)
+            continue
+
+        test_id = int(obj["test_id"])
+        # If duplicates exist, keep the last occurrence (most recent run)
+        records_by_id[test_id] = obj
+
+    return records_by_id, passthrough_lines
+
+
+def _rewrite_sorted_jsonl(out_path: Path) -> None:
+    records_by_id, passthrough_lines = _read_existing_records(out_path)
+    if not records_by_id and not passthrough_lines:
+        return
+
+    tmp_path = out_path.with_suffix(out_path.suffix + ".tmp")
+    sorted_ids = sorted(records_by_id.keys())
+
+    with tmp_path.open("w", encoding="utf-8") as f:
+        for test_id in sorted_ids:
+            f.write(json.dumps(records_by_id[test_id], ensure_ascii=False) + "\n")
+        for raw_line in passthrough_lines:
+            # Preserve any non-JSONL/comment lines (placed after sorted records)
+            f.write(raw_line.rstrip("\n") + "\n")
+
+    tmp_path.replace(out_path)
+
+
 def run_inference_import(
     mod,
     question: str,
@@ -168,6 +221,11 @@ def main() -> int:
     parser.add_argument("--out", type=str, default=str(DEFAULT_OUTPUT), help="Output file (JSON Lines)")
     parser.add_argument("--resume", action="store_true", help="Skip tests already present in output")
     parser.add_argument(
+        "--fresh",
+        action="store_true",
+        help="Overwrite output file first (disables auto-resume).",
+    )
+    parser.add_argument(
         "--join-only",
         action="store_true",
         help="Run only tests whose gold_sql contains JOIN",
@@ -198,7 +256,38 @@ def main() -> int:
     if args.join_only:
         items = [item for item in items if re.search(r"\bjoin\b", item.gold_sql, flags=re.IGNORECASE)]
 
-    done_ids = _read_existing_test_ids(out_path) if args.resume else set()
+    # If output already exists, default behavior is to auto-resume (never re-run done test_ids).
+    # Use --fresh if you want to overwrite and re-run everything.
+    if args.fresh:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text("", encoding="utf-8")
+
+    done_ids = _read_existing_test_ids(out_path) if out_path.exists() else set()
+    expected_ids = sorted({item.test_id for item in items})
+    expected_set = set(expected_ids)
+    done_relevant = sorted(done_ids & expected_set)
+    last_done = max(done_relevant) if done_relevant else 0
+
+    remaining_ids = sorted(expected_set - done_ids)
+    missed_before_last = [tid for tid in remaining_ids if tid < last_done]
+    after_last = [tid for tid in remaining_ids if tid > last_done]
+    to_run_ids = missed_before_last + after_last
+
+    if out_path.exists() and not args.fresh:
+        if done_relevant:
+            print(f"[RESUME] Found {len(done_relevant)} done tests; last done TEST {last_done:02d}.")
+        else:
+            print("[RESUME] Output exists but no matching test_ids found for this run.")
+        if missed_before_last:
+            preview = ", ".join(f"{tid:02d}" for tid in missed_before_last[:30])
+            more = " ..." if len(missed_before_last) > 30 else ""
+            print(f"[RESUME] Missed tests before last: {preview}{more}")
+        if not args.resume:
+            print("[INFO] Auto-resume is enabled by default when output exists. Use --fresh to overwrite.")
+
+    # Map test_id -> item for stable scheduling
+    items_by_id: Dict[int, GroundTruthItem] = {item.test_id: item for item in items}
+    scheduled_items: List[GroundTruthItem] = [items_by_id[tid] for tid in to_run_ids if tid in items_by_id]
 
     # Ensure project root CWD for relative assets used by inference module
     import os
@@ -212,8 +301,9 @@ def main() -> int:
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
+    wrote_any = False
     with out_path.open("a", encoding="utf-8") as f:
-        for item in items:
+        for item in scheduled_items:
             if item.test_id in done_ids:
                 print(f"[SKIP] TEST {item.test_id:02d} (already in output)")
                 continue
@@ -261,8 +351,13 @@ def main() -> int:
 
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
             f.flush()
+            wrote_any = True
 
     print(f"Done. Wrote: {out_path}")
+
+    # Ensure output ordering by test_id (useful when missed tests are run first)
+    _rewrite_sorted_jsonl(out_path)
+    print(f"Sorted output by test_id: {out_path}")
     return 0
 
 
