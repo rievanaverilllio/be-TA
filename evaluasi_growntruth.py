@@ -11,6 +11,239 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_TEST_OUTPUT = PROJECT_ROOT / "test_growntruth.txt"
 DEFAULT_EVAL_OUTPUT = PROJECT_ROOT / "evaluasi_growntruth.txt"
+DB_SQL_PATH = PROJECT_ROOT / "db.sql"
+
+
+_DB_SCHEMA_CACHE: Optional[Dict[str, Set[str]]] = None
+
+
+def _load_db_schema_from_sql(db_sql_path: Path = DB_SQL_PATH) -> Dict[str, Set[str]]:
+    """Load table->columns map by parsing CREATE TABLE blocks from db.sql.
+
+    This intentionally references the ground-truth schema directly from db.sql.
+    """
+
+    global _DB_SCHEMA_CACHE
+    if _DB_SCHEMA_CACHE is not None:
+        return _DB_SCHEMA_CACHE
+
+    if not db_sql_path.exists():
+        _DB_SCHEMA_CACHE = {}
+        return _DB_SCHEMA_CACHE
+
+    text = db_sql_path.read_text(encoding="utf-8", errors="ignore")
+
+    create_re = re.compile(
+        r"^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`(?P<table>\w+)`\s*\(",
+        re.IGNORECASE,
+    )
+    col_re = re.compile(r"^\s*`(?P<col>[^`]+)`\s+", re.IGNORECASE)
+    end_re = re.compile(r"^\s*\)\s*ENGINE\b", re.IGNORECASE)
+
+    schema: Dict[str, Set[str]] = {}
+    current_table: Optional[str] = None
+    in_create = False
+
+    for line in text.splitlines():
+        m = create_re.match(line)
+        if m:
+            current_table = m.group("table")
+            in_create = True
+            schema.setdefault(current_table.lower(), set())
+            continue
+
+        if in_create and end_re.search(line):
+            current_table = None
+            in_create = False
+            continue
+
+        if not in_create or not current_table:
+            continue
+
+        cm = col_re.match(line)
+        if cm:
+            col = cm.group("col").strip()
+            if col:
+                schema[current_table.lower()].add(col.lower())
+
+    _DB_SCHEMA_CACHE = schema
+    return schema
+
+
+_SQL_KEYWORDS = {
+    "select",
+    "from",
+    "where",
+    "join",
+    "inner",
+    "left",
+    "right",
+    "full",
+    "outer",
+    "on",
+    "as",
+    "group",
+    "by",
+    "order",
+    "limit",
+    "distinct",
+    "and",
+    "or",
+    "not",
+    "in",
+    "is",
+    "null",
+    "like",
+    "between",
+    "having",
+    "union",
+    "all",
+    "case",
+    "when",
+    "then",
+    "else",
+    "end",
+    "asc",
+    "desc",
+    "count",
+    "sum",
+    "avg",
+    "min",
+    "max",
+}
+
+
+def _strip_sql_string_literals(sql: str) -> str:
+    # Remove quoted strings to avoid treating values as identifiers.
+    sql = re.sub(r"'([^']|'')*'", " ", sql)
+    sql = re.sub(r'"([^"]|\\")*"', " ", sql)
+    return sql
+
+
+def _extract_tables_and_aliases(sql: str) -> Tuple[Set[str], Dict[str, str]]:
+    """Return (tables, alias->table) best-effort from FROM/JOIN."""
+
+    cleaned = _normalize_sql_text(_clean_sql(sql))
+    tables: Set[str] = set()
+    alias_map: Dict[str, str] = {}
+
+    for m in re.finditer(
+        r"\b(from|join)\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\s*(?:as\s+)?([A-Za-z_][\w]*)?",
+        cleaned,
+        flags=re.IGNORECASE,
+    ):
+        table_raw = (m.group(2) or "").strip()
+        alias = (m.group(3) or "").strip()
+        if not table_raw:
+            continue
+        # strip schema prefix if any (db.table)
+        table = table_raw.split(".", 1)[-1]
+        tables.add(table.lower())
+        if alias and alias.lower() != table.lower():
+            alias_map[alias.lower()] = table.lower()
+
+    return tables, alias_map
+
+
+def validate_sql_schema(sql: str, schema: Dict[str, Set[str]]) -> Tuple[bool, List[str]]:
+    """Validate SQL against db.sql-derived schema.
+
+    Returns (is_valid, violations).
+    """
+
+    violations: List[str] = []
+    if not (sql or "").strip():
+        return False, ["Empty SQL"]
+
+    cleaned_sql = _normalize_sql_text(_clean_sql(sql))
+    if "?" in cleaned_sql:
+        violations.append("Found parameter placeholder '?' (parameterized SQL)")
+
+    if re.search(r"\bin\s*\(\s*;", cleaned_sql, flags=re.IGNORECASE):
+        violations.append("Found broken IN list 'IN (;' (invalid SQL)")
+
+    referenced_tables, alias_map = _extract_tables_and_aliases(cleaned_sql)
+    # Identifiers that are aliases (SELECT ... AS alias, FROM ... AS alias).
+    # These should not be treated as column names.
+    alias_identifiers: Set[str] = set(alias_map.keys())
+    for m in re.finditer(r"\bas\s+([A-Za-z_][\w]*)\b", cleaned_sql, flags=re.IGNORECASE):
+        alias_identifiers.add(m.group(1).lower())
+    if referenced_tables:
+        bad_tables = sorted([t for t in referenced_tables if t not in schema])
+        if bad_tables:
+            violations.append("Unknown tables: " + ", ".join(bad_tables))
+
+    # Qualified columns: X.Y where X is alias or table
+    unknown_qualified: List[str] = []
+    for m in re.finditer(r"\b([A-Za-z_][\w]*)\.([A-Za-z_][\w]*|\*)\b", cleaned_sql):
+        left = (m.group(1) or "").lower()
+        right = (m.group(2) or "").lower()
+        if right == "*":
+            continue
+        table = alias_map.get(left, left)
+        if table in schema:
+            if right not in schema.get(table, set()):
+                unknown_qualified.append(f"{table}.{right}")
+        else:
+            # If the table itself is referenced (FROM/JOIN) but doesn't exist in schema,
+            # still report the qualified column for debugging parity with growntruth report.
+            if table in referenced_tables:
+                unknown_qualified.append(f"{table}.{right}")
+
+    if unknown_qualified:
+        # de-dup preserve order
+        seen = set()
+        uniq = []
+        for c in unknown_qualified:
+            if c in seen:
+                continue
+            seen.add(c)
+            uniq.append(c)
+        violations.append("Unknown qualified columns: " + ", ".join(uniq))
+
+    # Unqualified columns: best-effort check against union of referenced tables
+    union_cols: Set[str] = set()
+    for t in referenced_tables:
+        union_cols |= schema.get(t, set())
+
+    if union_cols:
+        stripped = _strip_sql_string_literals(cleaned_sql)
+
+        # Remove qualified refs to reduce false positives.
+        stripped = re.sub(r"\b[A-Za-z_][\w]*\.[A-Za-z_][\w]*\b", " ", stripped)
+
+        # Remove numeric literals
+        stripped = re.sub(r"\b\d+(?:\.\d+)?\b", " ", stripped)
+
+        tokens = re.findall(r"\b[A-Za-z_][\w]*\b", stripped)
+        unknown_unqualified: List[str] = []
+        for tok in tokens:
+            tl = tok.lower()
+            if tl in _SQL_KEYWORDS:
+                continue
+            if tl in referenced_tables:
+                continue
+            if tl in alias_map:
+                continue
+            if tl in alias_identifiers:
+                continue
+            # function call like foo(
+            if re.search(rf"\b{re.escape(tok)}\s*\(", stripped, flags=re.IGNORECASE):
+                continue
+            if tl not in union_cols:
+                unknown_unqualified.append(tl)
+
+        if unknown_unqualified:
+            seen = set()
+            uniq = []
+            for c in unknown_unqualified:
+                if c in seen:
+                    continue
+                seen.add(c)
+                uniq.append(c)
+            violations.append("Unknown unqualified columns: " + ", ".join(uniq))
+
+    return (len(violations) == 0), violations
 
 
 def _safe_lower(s: str) -> str:
@@ -576,6 +809,8 @@ def main() -> int:
     if not records:
         raise SystemExit(f"No JSONL records found in {inp_path}")
 
+    db_schema = _load_db_schema_from_sql(DB_SQL_PATH)
+
     mysql_password = args.mysql_password or os.environ.get("MYSQL_PASSWORD", "")
     use_mysql_ex = bool(args.mysql_host and args.mysql_user and args.mysql_database)
     sqlite_ex_available = db_path is not None and db_path.exists()
@@ -595,6 +830,9 @@ def main() -> int:
     join_ex_total = 0
     nojoin_ex_hits = 0
     nojoin_ex_total = 0
+
+    schema_valid_hits = 0
+    schema_invalid_preview: List[Tuple[str, str]] = []
 
     for rec in records:
         test_id = rec.get("test_id")
@@ -657,6 +895,18 @@ def main() -> int:
                     if ex_value:
                         nojoin_ex_hits += 1
 
+        schema_valid = 0
+        schema_violations: List[str] = []
+        if pred_sql:
+            ok, viols = validate_sql_schema(pred_sql, db_schema)
+            schema_valid = 1 if ok else 0
+            schema_violations = viols
+        if schema_valid:
+            schema_valid_hits += 1
+        else:
+            if schema_violations:
+                schema_invalid_preview.append((_format_test_id(test_id), " | ".join(schema_violations)))
+
         per_test.append(
             {
                 "test_id": test_id,
@@ -672,6 +922,8 @@ def main() -> int:
                 "question": question,
                 "gold_sql": gold_sql,
                 "pred_sql": pred_sql,
+                "schema_valid": schema_valid,
+                "schema_violations": schema_violations,
             }
         )
 
@@ -706,6 +958,9 @@ def main() -> int:
         f.write(f"Component Matching (micro) Precision: {micro_precision:.4f}\n")
         f.write(f"Component Matching (micro) Recall:    {micro_recall:.4f}\n")
         f.write(f"Component Matching (micro) F1:        {micro_f1:.4f}\n")
+
+        schema_rate = (schema_valid_hits / len(records)) if records else 0.0
+        f.write(f"Schema Validity: {schema_rate:.4f}  (valid {schema_valid_hits}/{len(records)})\n")
         f.write("\n")
 
         f.write("Component Matching Breakdown (by JOIN usage in gold_sql):\n")
@@ -752,6 +1007,12 @@ def main() -> int:
 
             f.write(f"TEST {test_id_txt}\n")
             f.write(f"question: {_one_line(row.get('question', ''))}\n")
+
+            f.write(f"schema_valid: {int(row.get('schema_valid') or 0)}\n")
+            viols = row.get("schema_violations") or []
+            if viols:
+                f.write(f"schema_violations: {_one_line(' | '.join([str(v) for v in viols]))}\n")
+
             gold_sql = _clean_sql(row.get("gold_sql", ""))
             pred_sql = _clean_sql(row.get("pred_sql", ""))
             if gold_sql:
@@ -772,6 +1033,12 @@ def main() -> int:
                 f.write(f"runner_error: {_one_line(str(row['runner_error']))}\n")
             if row.get("execution_error"):
                 f.write(f"execution_error: {_one_line(str(row['execution_error']))}\n")
+            f.write("\n")
+
+        if schema_invalid_preview:
+            f.write("Schema-invalid tests (preview):\n")
+            for test_id_txt, msg in schema_invalid_preview:
+                f.write(f"- TEST {test_id_txt}: {msg}\n")
             f.write("\n")
 
     print(f"Done. Wrote: {out_path}")

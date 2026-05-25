@@ -37,6 +37,7 @@ _splade_mod = None
 _schema_cache: Optional[Dict[str, Any]] = None
 _fk_cache: Optional[List[Dict[str, str]]] = None
 _key_cols_cache: Optional[Dict[str, Dict[str, List[str]]]] = None
+_db_sql_schema_cache: Optional[Dict[str, set[str]]] = None
 
 
 # ===============================================
@@ -279,6 +280,218 @@ def _load_fk_relations() -> List[Dict[str, str]]:
 
     _fk_cache = relations
     return _fk_cache
+
+
+_SQL_KEYWORDS = {
+    "select",
+    "from",
+    "where",
+    "join",
+    "inner",
+    "left",
+    "right",
+    "full",
+    "outer",
+    "on",
+    "as",
+    "group",
+    "by",
+    "order",
+    "limit",
+    "distinct",
+    "and",
+    "or",
+    "not",
+    "in",
+    "is",
+    "null",
+    "like",
+    "between",
+    "having",
+    "union",
+    "all",
+    "case",
+    "when",
+    "then",
+    "else",
+    "end",
+    "asc",
+    "desc",
+    "count",
+    "sum",
+    "avg",
+    "min",
+    "max",
+}
+
+
+def _load_db_schema_from_db_sql() -> Dict[str, set[str]]:
+    """Parse db.sql CREATE TABLE blocks to get table->columns.
+
+    This is used for schema validity checks and intentionally references db.sql directly.
+    """
+
+    global _db_sql_schema_cache
+    if _db_sql_schema_cache is not None:
+        return _db_sql_schema_cache
+
+    if not DB_SQL_PATH.exists():
+        _db_sql_schema_cache = {}
+        return _db_sql_schema_cache
+
+    text = DB_SQL_PATH.read_text(encoding="utf-8", errors="ignore")
+    create_re = re.compile(
+        r"^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`(?P<table>\w+)`\s*\(",
+        re.IGNORECASE,
+    )
+    col_re = re.compile(r"^\s*`(?P<col>[^`]+)`\s+", re.IGNORECASE)
+    end_re = re.compile(r"\)\s*ENGINE\s*=", re.IGNORECASE)
+
+    schema: Dict[str, set[str]] = {}
+    current_table: Optional[str] = None
+    in_create = False
+
+    for line in text.splitlines():
+        m = create_re.match(line)
+        if m:
+            current_table = m.group("table")
+            in_create = True
+            schema.setdefault(current_table.lower(), set())
+            continue
+
+        if in_create and current_table:
+            cm = col_re.match(line)
+            if cm:
+                col = cm.group("col").strip()
+                if col:
+                    schema[current_table.lower()].add(col.lower())
+
+            if end_re.search(line):
+                current_table = None
+                in_create = False
+
+    _db_sql_schema_cache = schema
+    return _db_sql_schema_cache
+
+
+def _strip_sql_string_literals(sql: str) -> str:
+    sql = re.sub(r"'([^']|'')*'", " ", sql)
+    sql = re.sub(r'"([^"]|\\")*"', " ", sql)
+    return sql
+
+
+def _extract_tables_and_aliases(sql: str) -> tuple[set[str], Dict[str, str]]:
+    cleaned = re.sub(r"\s+", " ", sql.strip())
+    tables: set[str] = set()
+    alias_map: Dict[str, str] = {}
+
+    for m in re.finditer(
+        r"\b(from|join)\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\s*(?:as\s+)?([A-Za-z_][\w]*)?",
+        cleaned,
+        flags=re.IGNORECASE,
+    ):
+        table_raw = (m.group(2) or "").strip()
+        alias = (m.group(3) or "").strip()
+        if not table_raw:
+            continue
+        table = table_raw.split(".", 1)[-1]
+        tables.add(table.lower())
+        if alias and alias.lower() != table.lower():
+            alias_map[alias.lower()] = table.lower()
+
+    return tables, alias_map
+
+
+def validate_sql_schema_against_db_sql(sql: str) -> tuple[bool, List[str]]:
+    """Validate SQL against db.sql-derived schema.
+
+    Returns (is_valid, violations).
+    """
+
+    violations: List[str] = []
+    if not (sql or "").strip():
+        return False, ["Empty SQL"]
+
+    schema = _load_db_schema_from_db_sql()
+    cleaned_sql = re.sub(r"\s+", " ", _clean_sql(sql).replace("`", "").strip())
+
+    if "?" in cleaned_sql:
+        violations.append("Found parameter placeholder '?' (parameterized SQL)")
+    if re.search(r"\bin\s*\(\s*;", cleaned_sql, flags=re.IGNORECASE):
+        violations.append("Found broken IN list 'IN (;' (invalid SQL)")
+
+    referenced_tables, alias_map = _extract_tables_and_aliases(cleaned_sql)
+    alias_identifiers = set(alias_map.keys())
+    for m in re.finditer(r"\bas\s+([A-Za-z_][\w]*)\b", cleaned_sql, flags=re.IGNORECASE):
+        alias_identifiers.add(m.group(1).lower())
+    if referenced_tables:
+        bad_tables = sorted([t for t in referenced_tables if t not in schema])
+        if bad_tables:
+            violations.append("Unknown tables: " + ", ".join(bad_tables))
+
+    unknown_qualified: List[str] = []
+    for m in re.finditer(r"\b([A-Za-z_][\w]*)\.([A-Za-z_][\w]*|\*)\b", cleaned_sql):
+        left = (m.group(1) or "").lower()
+        right = (m.group(2) or "").lower()
+        if right == "*":
+            continue
+        table = alias_map.get(left, left)
+        if table in schema:
+            if right not in schema.get(table, set()):
+                unknown_qualified.append(f"{table}.{right}")
+        else:
+            # If a FROM/JOIN table is unknown, still report its qualified columns.
+            if table in referenced_tables:
+                unknown_qualified.append(f"{table}.{right}")
+
+    if unknown_qualified:
+        seen = set()
+        uniq: List[str] = []
+        for item in unknown_qualified:
+            if item in seen:
+                continue
+            seen.add(item)
+            uniq.append(item)
+        violations.append("Unknown qualified columns: " + ", ".join(uniq))
+
+    # best-effort unqualified columns check
+    union_cols: set[str] = set()
+    for t in referenced_tables:
+        union_cols |= schema.get(t, set())
+
+    if union_cols:
+        stripped = _strip_sql_string_literals(cleaned_sql)
+        stripped = re.sub(r"\b[A-Za-z_][\w]*\.[A-Za-z_][\w]*\b", " ", stripped)
+        stripped = re.sub(r"\b\d+(?:\.\d+)?\b", " ", stripped)
+
+        tokens = re.findall(r"\b[A-Za-z_][\w]*\b", stripped)
+        unknown_unqualified: List[str] = []
+        for tok in tokens:
+            tl = tok.lower()
+            if tl in _SQL_KEYWORDS:
+                continue
+            if tl in referenced_tables:
+                continue
+            if tl in alias_map:
+                continue
+            if tl in alias_identifiers:
+                continue
+            if re.search(rf"\b{re.escape(tok)}\s*\(", stripped, flags=re.IGNORECASE):
+                continue
+            if tl not in union_cols:
+                unknown_unqualified.append(tl)
+
+        if unknown_unqualified:
+            seen = set()
+            uniq: List[str] = []
+            for item in unknown_unqualified:
+                if item in seen:
+                    continue
+                seen.add(item)
+                uniq.append(item)
+            violations.append("Unknown unqualified columns: " + ", ".join(uniq))
+
+    return (len(violations) == 0), violations
 
 
 def _load_table_key_columns() -> Dict[str, Dict[str, List[str]]]:
@@ -1872,6 +2085,45 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
         join_needed=join_needed,
         max_attempts=3,
     )
+
+    schema_ok, schema_violations = validate_sql_schema_against_db_sql(sql_final)
+    if not schema_ok:
+        msg = " | ".join(schema_violations) if schema_violations else "(unknown schema violation)"
+        print(f"[Schema Invalid] {msg}")
+        print("[Schema Invalid] LLM sedang mengulang membuat query (retry 1x)...")
+
+        join_relations_block = _join_relations_block(selected_tables)
+        require_join = join_needed and len({t for t in selected_tables if str(t).strip()}) > 1
+        violation_hint = (
+            "Schema validity check (from db.sql) failed:\n"
+            + "\n".join([f"- {v}" for v in (schema_violations or [])])
+            + f"\nPrevious SQL:\n{sql_final}"
+        )
+        prompt_retry = _build_sql_prompt(
+            query=query,
+            selected_tables=selected_tables,
+            allowed_columns=columns_for_sql,
+            reasoning_trace_json=reasoning_trace_json,
+            selected_desc_block=selected_desc_block,
+            join_needed=join_needed,
+            violation_hint=violation_hint,
+            join_relations_block=join_relations_block,
+            require_join=require_join,
+        )
+        raw_retry = _stream_llm_text(
+            prompt_retry,
+            max_tokens=sql_max_tokens,
+            repeat_penalty=1.1,
+            interrupt_message="\n[Interrupted] Memotong generasi LLM untuk perbaikan schema validity.",
+        )
+        sql_retry = _dedup_boolean_conditions(_clean_sql(raw_retry))
+        if sql_retry.strip():
+            sql_final = sql_retry
+            schema_ok, schema_violations = validate_sql_schema_against_db_sql(sql_final)
+            if not schema_ok:
+                msg2 = " | ".join(schema_violations) if schema_violations else "(unknown schema violation)"
+                print(f"[Schema Invalid] Masih tidak valid setelah retry 1x: {msg2}")
+
     _append_sql_to_latest_log(sql_final)
 
     if emit_step_trace:
@@ -1886,6 +2138,8 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
         "columns_for_sql": columns_for_sql,
         "columns_csv": ", ".join(columns),
         "sql": sql_final,
+        "schema_valid": bool(schema_ok),
+        "schema_violations": schema_violations,
     }
 
 
