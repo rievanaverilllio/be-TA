@@ -494,6 +494,244 @@ def validate_sql_schema_against_db_sql(sql: str) -> tuple[bool, List[str]]:
     return (len(violations) == 0), violations
 
 
+def _filter_allowed_columns_by_db_sql_schema(allowed_columns: Sequence[str]) -> List[str]:
+    """Filter allowed columns to only those that exist in db.sql-derived schema.
+
+    This prevents the SQL generator (and the 1x retry) from being allowed to
+    use hallucinated columns like employee_data.survey_date.
+    """
+
+    schema = _load_db_schema_from_db_sql()
+    filtered: List[str] = []
+    seen: set[str] = set()
+
+    for item in allowed_columns or []:
+        col = (item or "").strip()
+        if not col or "." not in col:
+            continue
+        table_raw, col_raw = col.split(".", 1)
+        table = table_raw.strip().lower()
+        column = col_raw.strip().lower()
+        if not table or not column:
+            continue
+        if table in schema and column in schema.get(table, set()):
+            key = f"{table}.{column}"
+            if key not in seen:
+                filtered.append(key)
+                seen.add(key)
+
+    return filtered
+
+
+def _schema_guidance_for_unknown_qualified_columns(
+    schema_violations: Sequence[str],
+    *,
+    selected_tables: Sequence[str],
+) -> str:
+    """Build a short hint for retry: where a missing column actually exists.
+
+    Example: Unknown qualified columns: employee_data.survey_date
+    -> hint that 'survey_date' exists in employee_engagement (if true).
+    """
+
+    schema = _load_db_schema_from_db_sql()
+    selected = [str(t).strip().lower() for t in (selected_tables or []) if str(t).strip()]
+    selected_set = set(selected)
+
+    missing_cols: List[tuple[str, str]] = []
+    for v in schema_violations or []:
+        if not isinstance(v, str):
+            continue
+        m = re.search(r"unknown\s+qualified\s+columns\s*:\s*(.+)$", v, flags=re.IGNORECASE)
+        if not m:
+            continue
+        tail = m.group(1).strip()
+        for part in [p.strip() for p in tail.split(",") if p.strip()]:
+            if "." not in part:
+                continue
+            bad_table_raw, bad_col_raw = part.split(".", 1)
+            bad_table = bad_table_raw.strip().lower()
+            bad_col = bad_col_raw.strip().lower()
+            if bad_table and bad_col:
+                missing_cols.append((bad_table, bad_col))
+
+    hints: List[str] = []
+    seen: set[tuple[str, str]] = set()
+    for bad_table, bad_col in missing_cols:
+        key = (bad_table, bad_col)
+        if key in seen:
+            continue
+        seen.add(key)
+
+        candidate_tables = [t for t in selected if t != bad_table and bad_col in schema.get(t, set())]
+        # If it isn't in the selected tables, fall back to any schema table.
+        if not candidate_tables:
+            candidate_tables = [t for t, cols in schema.items() if bad_col in cols and t != bad_table]
+
+        if candidate_tables:
+            preview = ", ".join(candidate_tables[:5])
+            suffix = " ..." if len(candidate_tables) > 5 else ""
+            scope = "selected tables" if all(t in selected_set for t in candidate_tables[:1]) else "schema"
+            hints.append(
+                f"- Column '{bad_col}' is not in '{bad_table}'. It exists in {scope}: {preview}{suffix}."
+            )
+
+    return "\n".join(hints).strip()
+
+
+def _schema_guidance_for_violations(
+    schema_violations: Sequence[str],
+    *,
+    selected_tables: Sequence[str],
+) -> str:
+    """Build retry hints from violations using db.sql facts.
+
+    Includes:
+    - Unknown qualified columns: where the column actually exists (if any) + valid cols for table.
+    - Unknown unqualified columns: list identifiers that must be removed/replaced.
+    """
+
+    schema = _load_db_schema_from_db_sql()
+    selected = [str(t).strip().lower() for t in (selected_tables or []) if str(t).strip()]
+    selected_set = set(selected)
+
+    unknown_qualified: List[tuple[str, str]] = []
+    unknown_unqualified: List[str] = []
+
+    for v in schema_violations or []:
+        if not isinstance(v, str):
+            continue
+
+        mq = re.search(r"unknown\s+qualified\s+columns\s*:\s*(.+)$", v, flags=re.IGNORECASE)
+        if mq:
+            tail = mq.group(1).strip()
+            for part in [p.strip() for p in tail.split(",") if p.strip()]:
+                if "." not in part:
+                    continue
+                bad_table_raw, bad_col_raw = part.split(".", 1)
+                bad_table = bad_table_raw.strip().lower()
+                bad_col = bad_col_raw.strip().lower()
+                if bad_table and bad_col:
+                    unknown_qualified.append((bad_table, bad_col))
+            continue
+
+        mu = re.search(r"unknown\s+unqualified\s+columns\s*:\s*(.+)$", v, flags=re.IGNORECASE)
+        if mu:
+            tail = mu.group(1).strip()
+            for part in [p.strip() for p in tail.split(",") if p.strip()]:
+                bad = part.strip().lower()
+                if bad:
+                    unknown_unqualified.append(bad)
+
+    lines: List[str] = []
+
+    # Qualified: show where the column exists + show valid cols for that table.
+    seen_q: set[tuple[str, str]] = set()
+    for bad_table, bad_col in unknown_qualified:
+        key = (bad_table, bad_col)
+        if key in seen_q:
+            continue
+        seen_q.add(key)
+
+        if bad_table in schema:
+            # Prefer tables in selected_tables.
+            candidate_tables = [t for t in selected if t != bad_table and bad_col in schema.get(t, set())]
+            if not candidate_tables:
+                candidate_tables = [t for t, cols in schema.items() if bad_col in cols and t != bad_table]
+            if candidate_tables:
+                preview = ", ".join(candidate_tables[:5])
+                suffix = " ..." if len(candidate_tables) > 5 else ""
+                scope = "selected tables" if (candidate_tables[0] in selected_set) else "schema"
+                lines.append(
+                    f"- '{bad_table}.{bad_col}' is invalid. Column '{bad_col}' exists in {scope}: {preview}{suffix}."
+                )
+
+            valid_cols = sorted(list(schema.get(bad_table, set())))
+            if valid_cols:
+                col_preview = ", ".join(valid_cols[:30])
+                col_suffix = " ..." if len(valid_cols) > 30 else ""
+                lines.append(f"- Valid columns for table '{bad_table}' are: {col_preview}{col_suffix}.")
+        else:
+            # Unknown table already handled elsewhere; keep hint minimal.
+            lines.append(f"- '{bad_table}.{bad_col}' is invalid (unknown table '{bad_table}').")
+
+    # Unqualified: must remove/replace.
+    if unknown_unqualified:
+        uniq = []
+        seen_u: set[str] = set()
+        for x in unknown_unqualified:
+            if x in seen_u:
+                continue
+            seen_u.add(x)
+            uniq.append(x)
+        lines.append(
+            "- These identifiers are NOT valid columns (remove them or replace with valid table.column): "
+            + ", ".join(uniq)
+            + "."
+        )
+
+    return "\n".join(lines).strip()
+
+
+def _canonical_alias_for_table(table: str) -> str:
+    t = (table or "").strip().lower()
+    if t == "employee_data":
+        return "ed"
+    if t == "employee_engagement":
+        return "ee"
+    if t == "training_and_development":
+        return "td"
+    if t == "recruitment_data":
+        return "rd"
+    # Fallback: first letters (stable, simple)
+    parts = [p for p in re.split(r"[^a-zA-Z0-9]+", t) if p]
+    if not parts:
+        return "t"
+    if len(parts) == 1:
+        return parts[0][:2] if len(parts[0]) >= 2 else parts[0][0]
+    return (parts[0][0] + parts[-1][0])[:2]
+
+
+def _allowed_columns_by_table_block(allowed_columns: Sequence[str], selected_tables: Sequence[str]) -> str:
+    """Format allowed columns grouped by table to reduce LLM table/column mixups."""
+
+    selected = [str(t).strip().lower() for t in (selected_tables or []) if str(t).strip()]
+    selected_set = set(selected)
+    by_table: Dict[str, List[str]] = {t: [] for t in selected}
+    seen: Dict[str, set[str]] = {t: set() for t in selected}
+
+    for item in allowed_columns or []:
+        col = (item or "").strip()
+        if not col or "." not in col:
+            continue
+        table_raw, col_raw = col.split(".", 1)
+        table = table_raw.strip().lower()
+        column = col_raw.strip().lower()
+        if not table or not column:
+            continue
+        if selected_set and table not in selected_set:
+            continue
+        if table not in by_table:
+            by_table[table] = []
+            seen[table] = set()
+        if column not in seen[table]:
+            by_table[table].append(column)
+            seen[table].add(column)
+
+    lines: List[str] = []
+    for table in selected:
+        cols = by_table.get(table, [])
+        alias = _canonical_alias_for_table(table)
+        if cols:
+            preview = ", ".join(cols[:40])
+            suffix = " ..." if len(cols) > 40 else ""
+            lines.append(f"- {table} (use alias {alias}): {preview}{suffix}")
+        else:
+            lines.append(f"- {table} (use alias {alias}): (no allowed columns listed)")
+
+    return "\n".join(lines).strip()
+
+
 def _load_table_key_columns() -> Dict[str, Dict[str, List[str]]]:
     """Parse db.sql to obtain per-table PK columns and FK columns.
 
@@ -1592,6 +1830,16 @@ def _build_sql_prompt(
     selected_tables_list = list(selected_tables)
     tables_str = ", ".join(selected_tables_list) if selected_tables_list else "(none)"
     cols_str = ", ".join(list(allowed_columns)) if allowed_columns else "(none)"
+
+    cols_by_table = _allowed_columns_by_table_block(allowed_columns, selected_tables_list)
+    canonical_alias_lines = []
+    for t in selected_tables_list:
+        tt = str(t).strip().lower()
+        if not tt:
+            continue
+        canonical_alias_lines.append(f"- {tt} AS {_canonical_alias_for_table(tt)}")
+    canonical_alias_block = "\n".join(canonical_alias_lines).strip() if canonical_alias_lines else "(none)"
+
     join_policy = (
         "JOIN_POLICY: join_needed=true -> JOIN is allowed ONLY if required by the query."
         if join_needed
@@ -1633,6 +1881,8 @@ HARD CONSTRAINTS (MUST FOLLOW):
 4. NEVER invent table names, column names, or conditions not present in the allowed lists.
 4.1 ALWAYS qualify column references using table name or alias (e.g., employee_data.emp_id or ed.emp_id).
 4.2 Do NOT use bare columns like "employee_id" or "is_active" without a table/alias prefix.
+4.3 Use canonical aliases exactly as follows (to avoid mixing columns across tables):
+{canonical_alias_block}
 5. NEVER add JOIN unless data from multiple tables is explicitly required in the USER QUERY.
 6. When the query only asks to list/show/display fields, generate a simple SELECT with NO WHERE.
 7. Add WHERE/ORDER BY/GROUP BY/LIMIT ONLY when the USER QUERY explicitly describes a condition.
@@ -1647,6 +1897,9 @@ HARD CONSTRAINTS (MUST FOLLOW):
 
 ALLOWED JOIN RELATIONSHIPS (use ONLY these keys for JOIN ON when joining these tables):
 {join_relations_block or '(none)'}
+
+ALLOWED COLUMNS BY TABLE (from db.sql; use these to avoid wrong table prefixes):
+{cols_by_table or '(none)'}
 
 REASONING TRACE (JSON):
 {reasoning_trace_json}
@@ -2049,7 +2302,11 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
         if col not in seen:
             columns_for_sql.append(col)
             seen.add(col)
-    selected_desc_block = _build_selected_descriptions(columns, include_desc)
+
+    # Never allow hallucinated columns (not present in db.sql) to reach SQL prompt.
+    columns_for_sql = _filter_allowed_columns_by_db_sql_schema(columns_for_sql)
+    columns_valid_for_desc = _filter_allowed_columns_by_db_sql_schema(columns)
+    selected_desc_block = _build_selected_descriptions(columns_valid_for_desc, include_desc)
 
     if emit_step_trace:
         preview_n = 10
@@ -2094,9 +2351,19 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
 
         join_relations_block = _join_relations_block(selected_tables)
         require_join = join_needed and len({t for t in selected_tables if str(t).strip()}) > 1
+        schema_guidance = _schema_guidance_for_violations(
+            schema_violations or [],
+            selected_tables=selected_tables,
+        )
+        guidance_block = ("\n\nSchema hints (from db.sql):\n" + schema_guidance) if schema_guidance else ""
+
         violation_hint = (
             "Schema validity check (from db.sql) failed:\n"
             + "\n".join([f"- {v}" for v in (schema_violations or [])])
+            + guidance_block
+            + "\n\nRules for the fix:\n"
+            + "- Remove/replace the exact invalid table.column references reported above.\n"
+            + "- Use ONLY columns from the Allowed Columns list in this prompt (it is derived from db.sql).\n"
             + f"\nPrevious SQL:\n{sql_final}"
         )
         prompt_retry = _build_sql_prompt(
