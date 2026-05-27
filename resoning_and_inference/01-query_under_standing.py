@@ -1691,6 +1691,118 @@ def _tables_from_columns(columns: Sequence[str]) -> List[str]:
     return tables
 
 
+def _all_schema_columns_for_table(table: str) -> List[str]:
+    schema = _load_db_schema_from_db_sql()
+    t = (table or "").strip().lower()
+    if not t or t not in schema:
+        return []
+    cols = sorted(list(schema.get(t, set())))
+    return [f"{t}.{c}" for c in cols]
+
+
+def _normalize_no_join_context(
+    *,
+    selected_tables: Sequence[str],
+    allowed_tables: Sequence[str],
+    columns: Sequence[str],
+    columns_for_sql: Sequence[str],
+) -> tuple[List[str], List[str], List[str]]:
+    """Force a single-table context for the NO-JOIN pipeline.
+
+    Returns: (selected_tables_1, columns_1, columns_for_sql_1)
+    """
+
+    schema = _load_db_schema_from_db_sql()
+    selected = [str(t).strip().lower() for t in (selected_tables or []) if str(t).strip()]
+    allowed = [str(t).strip().lower() for t in (allowed_tables or []) if str(t).strip()]
+
+    # Pick a primary table (prefer selected_tables, then allowed_tables, then any schema table).
+    primary = ""
+    for t in selected:
+        if t in schema:
+            primary = t
+            break
+    if not primary:
+        for t in allowed:
+            if t in schema:
+                primary = t
+                break
+    if not primary and schema:
+        primary = next(iter(schema.keys()))
+
+    selected_1 = [primary] if primary else []
+
+    def _keep_only_table(cols: Sequence[str]) -> List[str]:
+        out: List[str] = []
+        seen: set[str] = set()
+        for c in cols or []:
+            cc = (c or "").strip().lower()
+            if not cc or "." not in cc:
+                continue
+            if primary and not cc.startswith(primary + "."):
+                continue
+            if cc not in seen:
+                out.append(cc)
+                seen.add(cc)
+        return out
+
+    columns_1 = _keep_only_table(columns)
+    columns_for_sql_1 = _keep_only_table(columns_for_sql)
+
+    # Ensure we still have a usable allowed list.
+    if primary and not columns_for_sql_1:
+        # Fall back to full schema columns for this table.
+        columns_for_sql_1 = _all_schema_columns_for_table(primary)
+
+    return selected_1, columns_1, columns_for_sql_1
+
+
+def _normalize_join_context(
+    *,
+    selected_tables: Sequence[str],
+    allowed_tables: Sequence[str],
+    columns: Sequence[str],
+    columns_for_sql: Sequence[str],
+) -> tuple[List[str], List[str], List[str]]:
+    """Restrict JOIN pipeline context to selected/allowed tables and schema-valid columns."""
+
+    schema = _load_db_schema_from_db_sql()
+    selected = [str(t).strip().lower() for t in (selected_tables or []) if str(t).strip()]
+    allowed = [str(t).strip().lower() for t in (allowed_tables or []) if str(t).strip()]
+
+    # Keep only schema-known tables.
+    selected_keep = [t for t in selected if t in schema]
+    if not selected_keep:
+        selected_keep = [t for t in allowed if t in schema]
+
+    selected_set = set(selected_keep)
+
+    def _keep_only_selected_tables(cols: Sequence[str]) -> List[str]:
+        out: List[str] = []
+        seen: set[str] = set()
+        for c in cols or []:
+            cc = (c or "").strip().lower()
+            if not cc or "." not in cc:
+                continue
+            t = cc.split(".", 1)[0]
+            if selected_set and t not in selected_set:
+                continue
+            if cc not in seen:
+                out.append(cc)
+                seen.add(cc)
+        return out
+
+    columns_1 = _keep_only_selected_tables(columns)
+    columns_for_sql_1 = _keep_only_selected_tables(columns_for_sql)
+
+    # If allowed list got empty, fall back to schema cols for selected tables.
+    if selected_keep and not columns_for_sql_1:
+        for t in selected_keep:
+            columns_for_sql_1.extend(_all_schema_columns_for_table(t))
+
+    return selected_keep, columns_1, columns_for_sql_1
+
+
 def _clean_sql(sql_text: str) -> str:
     sql_text = sql_text.strip().strip("`")
     lines = [line.strip() for line in sql_text.splitlines() if line.strip()]
@@ -2101,7 +2213,7 @@ def ask(
     use_vector_store: bool = True,
     *,
     step_printer: Optional[Callable[[str], None]] = None,
-    emit_step_trace: bool = False,
+    emit_step_trace: bool = True,
 ):
     def _emit(message: str) -> None:
         if step_printer is not None:
@@ -2303,6 +2415,30 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
             columns_for_sql.append(col)
             seen.add(col)
 
+    join_needed = bool(reasoning_trace.get("join_needed")) if isinstance(reasoning_trace, dict) else False
+
+    # =========================
+    # Pipeline split: NO-JOIN vs JOIN
+    # =========================
+    if join_needed:
+        if emit_step_trace:
+            _emit("[Pipeline Mode] JOIN")
+        selected_tables, columns, columns_for_sql = _normalize_join_context(
+            selected_tables=selected_tables,
+            allowed_tables=allowed_tables,
+            columns=columns,
+            columns_for_sql=columns_for_sql,
+        )
+    else:
+        if emit_step_trace:
+            _emit("[Pipeline Mode] NO-JOIN")
+        selected_tables, columns, columns_for_sql = _normalize_no_join_context(
+            selected_tables=selected_tables,
+            allowed_tables=allowed_tables,
+            columns=columns,
+            columns_for_sql=columns_for_sql,
+        )
+
     # Never allow hallucinated columns (not present in db.sql) to reach SQL prompt.
     columns_for_sql = _filter_allowed_columns_by_db_sql_schema(columns_for_sql)
     columns_valid_for_desc = _filter_allowed_columns_by_db_sql_schema(columns)
@@ -2330,7 +2466,6 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
         _emit("[Thinking...] Building SQL query...")
         _emit("[Step 5] Generate a single valid SQL statement")
 
-    join_needed = bool(reasoning_trace.get("join_needed")) if isinstance(reasoning_trace, dict) else False
     sql_final = _generate_sql_with_retry(
         query=query,
         selected_tables=selected_tables,
