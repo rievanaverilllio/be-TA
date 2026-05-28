@@ -230,6 +230,12 @@ def main() -> int:
         action="store_true",
         help="Run only tests whose gold_sql contains JOIN",
     )
+    parser.add_argument(
+        "--test",
+        type=int,
+        default=0,
+        help="Run only a single test_id (e.g. --test 2). Use 0 to run all tests.",
+    )
 
     # Pass-through options (match inference CLI)
     parser.add_argument("--top_k", type=int, default=20)
@@ -252,6 +258,11 @@ def main() -> int:
     out_path = Path(args.out)
 
     items = parse_growntruth(growntruth_path)
+
+    if args.test:
+        items = [item for item in items if item.test_id == int(args.test)]
+        if not items:
+            raise SystemExit(f"No TEST {args.test:02d} found in {growntruth_path}")
 
     if args.join_only:
         items = [item for item in items if re.search(r"\bjoin\b", item.gold_sql, flags=re.IGNORECASE)]

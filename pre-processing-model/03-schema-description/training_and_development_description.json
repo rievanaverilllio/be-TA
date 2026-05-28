@@ -1,16 +1,16 @@
 {
   "table_name": "training_and_development",
-  "description": "Semantic: Represents 'Professional Development' events, detailing the training programs undertaken by employees. It quantifies skill acquisition efforts, costs, and outcomes associated with workforce development.",
+  "description": "Semantic: Employee training and development table. Use this table for questions about training records, training dates, training location, trainer, program name, training type, outcome, duration, and cost. Each row is one training event linked to an employee through employee_id.",
   "primary_key": ["id"],
   "columns": [
-    {"name": "employee_id", "description": "FK to employee_data.emp_id.", "example": 1001},
-    {"name": "training_date", "description": "Training date (YYYY-MM-DD).", "example": "2022-09-21"},
-    {"name": "training_program_name", "description": "Program name.", "example": "Customer Service"},
-    {"name": "training_type", "description": "Type (Internal/External/Online/Onsite).", "example": "Internal"},
-    {"name": "training_outcome", "description": "Outcome (Passed/Failed/Completed).", "example": "Failed"},
+    {"name": "employee_id", "description": "Foreign key to employee_data.emp_id.", "example": 1001},
+    {"name": "training_date", "description": "Date of the training event.", "example": "2022-09-21"},
+    {"name": "training_program_name", "description": "Training program name.", "example": "Customer Service"},
+    {"name": "training_type", "description": "Training type such as Internal, External, Online, or Onsite.", "example": "Internal"},
+    {"name": "training_outcome", "description": "Training outcome such as Passed, Failed, or Completed.", "example": "Failed"},
     {"name": "location", "description": "Training location.", "example": "Port Greg"},
-    {"name": "trainer", "description": "Trainer name.", "example": "Amanda Daniels"},
-    {"name": "training_duration_days", "description": "Duration (days).", "example": 4},
-    {"name": "training_cost", "description": "Cost.", "example": 510.83}
+    {"name": "trainer", "description": "Trainer or instructor name.", "example": "Amanda Daniels"},
+    {"name": "training_duration_days", "description": "Training duration in days.", "example": 4},
+    {"name": "training_cost", "description": "Training cost.", "example": 510.83}
   ]
 }

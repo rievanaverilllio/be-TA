@@ -1700,8 +1700,80 @@ def _all_schema_columns_for_table(table: str) -> List[str]:
     return [f"{t}.{c}" for c in cols]
 
 
+def _rank_columns_for_no_join(query: str, table: str, columns: Sequence[str]) -> List[str]:
+    """Rank single-table columns by how likely they answer the query.
+
+    Uses table/column names plus English descriptions from schema JSON.
+    This only applies to the NO-JOIN pipeline.
+    """
+
+    schema = _load_schema_description()
+    t = (table or "").strip().lower()
+    q = re.sub(r"[^a-z0-9_\s]", " ", (query or "").lower())
+    q_tokens = [tok for tok in q.split() if tok]
+    q_text = " ".join(q_tokens)
+
+    def score_column(col: str) -> tuple[int, int, str]:
+        cc = (col or "").strip().lower()
+        if "." not in cc:
+            return (0, 0, cc)
+        table_name, column_name = cc.split(".", 1)
+        if table_name != t:
+            return (-999, 0, cc)
+
+        meta = schema.get(table_name, {}).get("columns", {}).get(column_name, {}) if schema else {}
+        desc = str(meta.get("description") or "").lower()
+        table_desc = str(schema.get(table_name, {}).get("table_description") or "").lower() if schema else ""
+
+        col_tokens = [tok for tok in re.split(r"[_\W]+", column_name) if tok]
+
+        score = 0
+        # Strong signal: exact column token overlap with query.
+        for tok in col_tokens:
+            if tok in q_tokens:
+                score += 6
+            elif tok in q_text:
+                score += 3
+
+        # Descriptions provide semantic hints for ambiguous columns.
+        for tok in q_tokens:
+            if tok in desc:
+                score += 2
+            if tok in table_desc:
+                score += 1
+
+        # Common query cues.
+        if "id" in col_tokens and any(tok in q_tokens for tok in ["id", "employee", "applicant"]):
+            score += 3
+        if "name" in col_tokens and any(tok in q_tokens for tok in ["name", "first", "last"]):
+            score += 3
+        if "date" in column_name and any(tok in q_tokens for tok in ["date", "when", "time"]):
+            score += 3
+        if any(tok in q_tokens for tok in ["active", "status", "terminated", "termination"]) and "status" in column_name:
+            score += 3
+
+        # Prefer primary identifiers and direct measures to appear early.
+        if column_name == "emp_id" or column_name == "employee_id" or column_name.endswith("_id"):
+            score += 2
+
+        # Stable deterministic tiebreaker: shorter column names first.
+        return (score, -len(column_name), cc)
+
+    ranked = sorted(list(columns or []), key=score_column, reverse=True)
+    # Remove duplicates while preserving order.
+    seen: set[str] = set()
+    out: List[str] = []
+    for col in ranked:
+        cc = (col or "").strip().lower()
+        if cc and cc not in seen:
+            out.append(cc)
+            seen.add(cc)
+    return out
+
+
 def _normalize_no_join_context(
     *,
+    query: str,
     selected_tables: Sequence[str],
     allowed_tables: Sequence[str],
     columns: Sequence[str],
@@ -1746,13 +1818,11 @@ def _normalize_no_join_context(
                 seen.add(cc)
         return out
 
-    columns_1 = _keep_only_table(columns)
-    columns_for_sql_1 = _keep_only_table(columns_for_sql)
-
-    # Ensure we still have a usable allowed list.
-    if primary and not columns_for_sql_1:
-        # Fall back to full schema columns for this table.
-        columns_for_sql_1 = _all_schema_columns_for_table(primary)
+    # For NO-JOIN, give the model the full schema of the primary table.
+    # This improves exact column choice without allowing cross-table leakage.
+    primary_schema_cols = _all_schema_columns_for_table(primary) if primary else []
+    columns_1 = _rank_columns_for_no_join(query, primary, primary_schema_cols or _keep_only_table(columns))
+    columns_for_sql_1 = _rank_columns_for_no_join(query, primary, primary_schema_cols or _keep_only_table(columns_for_sql))
 
     return selected_1, columns_1, columns_for_sql_1
 
@@ -2433,6 +2503,7 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
         if emit_step_trace:
             _emit("[Pipeline Mode] NO-JOIN")
         selected_tables, columns, columns_for_sql = _normalize_no_join_context(
+            query=query,
             selected_tables=selected_tables,
             allowed_tables=allowed_tables,
             columns=columns,
