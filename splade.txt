@@ -1,0 +1,563 @@
+[RUN] TEST 47 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.engagement_score
+- employee_engagement.satisfaction_score
+- employee_engagement.work_life_balance_score
+- employee_engagement.survey_date
+- employee_engagement.employee_id
+- employee_data.current_employee_rating
+- recruitment_data.desired_salary
+- recruitment_data.country
+- employee_data.pay_zone
+- employee_data.gender_code
+- employee_data.state
+- employee_data.marital_desc
+- employee_data.department_type
+- employee_data.race_desc
+- recruitment_data.city
+- employee_data.business_unit
+- employee_data.division
+- recruitment_data.address
+- employee_data.performance_score
+- employee_data.dob
+[RUN] TEST 48 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.engagement_score
+- employee_engagement.survey_date
+- employee_engagement.satisfaction_score
+- employee_engagement.work_life_balance_score
+- employee_engagement.employee_id
+- employee_data.employee_classification_type
+- employee_data.current_employee_rating
+- employee_data.exit_date
+- employee_data.start_date
+- employee_data.title
+- employee_data.employee_status
+- employee_data.last_name
+- employee_data.first_name
+- employee_data.emp_id
+- employee_data.location_code
+- employee_data.employee_type
+- employee_data.termination_description
+- employee_data.pay_zone
+- employee_data.gender_code
+- employee_data.supervisor
+[RUN] TEST 49 ...
+
+=== SPLADE - Top Columns ===
+- recruitment_data.status
+- recruitment_data.state
+- recruitment_data.country
+- recruitment_data.city
+- recruitment_data.gender
+- recruitment_data.phone_number
+- recruitment_data.address
+- recruitment_data.applicant_id
+- recruitment_data.zip_code
+- recruitment_data.date_of_birth
+- recruitment_data.education_level
+- employee_engagement.employee_id
+- recruitment_data.desired_salary
+- recruitment_data.last_name
+- recruitment_data.years_of_experience
+- recruitment_data.first_name
+- recruitment_data.application_date
+- recruitment_data.job_title
+- recruitment_data.email
+- employee_engagement.survey_date
+[RUN] TEST 50 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_cost
+- training_and_development.training_program_name
+- training_and_development.training_type
+- training_and_development.training_duration_days
+- training_and_development.location
+- training_and_development.training_date
+- training_and_development.training_outcome
+- training_and_development.trainer
+- training_and_development.employee_id
+- recruitment_data.desired_salary
+- recruitment_data.education_level
+- employee_engagement.work_life_balance_score
+- employee_engagement.survey_date
+- employee_engagement.satisfaction_score
+- employee_engagement.engagement_score
+- recruitment_data.years_of_experience
+- employee_data.current_employee_rating
+- employee_data.pay_zone
+- employee_engagement.employee_id
+- recruitment_data.application_date
+[RUN] TEST 03 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.engagement_score
+- employee_engagement.survey_date
+- employee_engagement.satisfaction_score
+- employee_engagement.work_life_balance_score
+- employee_engagement.employee_id
+- employee_data.employee_classification_type
+- employee_data.exit_date
+- employee_data.start_date
+- employee_data.current_employee_rating
+- employee_data.title
+- employee_data.employee_status
+- employee_data.employee_type
+- employee_data.last_name
+- employee_data.emp_id
+- employee_data.first_name
+- employee_data.termination_description
+- employee_data.location_code
+- employee_data.pay_zone
+- employee_data.gender_code
+- employee_data.ad_email
+[RUN] TEST 10 ...
+
+=== SPLADE - Top Columns ===
+- employee_data.employee_classification_type
+- employee_data.exit_date
+- employee_engagement.work_life_balance_score
+- employee_data.employee_status
+- employee_data.title
+- employee_engagement.satisfaction_score
+- employee_engagement.engagement_score
+- employee_data.start_date
+- employee_data.current_employee_rating
+- employee_engagement.survey_date
+- employee_data.last_name
+- employee_data.employee_type
+- employee_data.emp_id
+- employee_data.first_name
+- employee_engagement.employee_id
+- employee_data.termination_description
+- employee_data.location_code
+- recruitment_data.desired_salary
+- employee_data.ad_email
+- employee_data.pay_zone
+[RUN] TEST 33 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.work_life_balance_score
+- employee_engagement.satisfaction_score
+- employee_engagement.engagement_score
+- employee_data.employee_classification_type
+- employee_data.current_employee_rating
+- employee_engagement.survey_date
+- employee_data.exit_date
+- employee_data.start_date
+- employee_data.title
+- employee_data.performance_score
+- employee_data.employee_status
+- employee_data.last_name
+- employee_engagement.employee_id
+- employee_data.emp_id
+- employee_data.first_name
+- employee_data.location_code
+- employee_data.employee_type
+- employee_data.termination_description
+- employee_data.ad_email
+- employee_data.supervisor
+[RUN] TEST 05 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_cost
+- training_and_development.training_duration_days
+- training_and_development.trainer
+- training_and_development.location
+- training_and_development.training_program_name
+- training_and_development.training_date
+- training_and_development.training_outcome
+- training_and_development.training_type
+- training_and_development.employee_id
+- recruitment_data.desired_salary
+- employee_data.employee_classification_type
+- employee_data.exit_date
+- employee_data.title
+- employee_data.start_date
+- employee_data.employee_status
+- employee_data.last_name
+- employee_data.employee_type
+- employee_data.current_employee_rating
+- employee_engagement.survey_date
+- employee_data.first_name
+[RUN] TEST 06 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_date
+- training_and_development.location
+- training_and_development.training_program_name
+- training_and_development.trainer
+- training_and_development.training_duration_days
+- training_and_development.training_cost
+- training_and_development.training_outcome
+- training_and_development.employee_id
+- training_and_development.training_type
+- employee_data.start_date
+- employee_data.last_name
+- employee_data.emp_id
+- employee_data.employee_classification_type
+- employee_data.title
+- employee_data.first_name
+- employee_data.employee_status
+- employee_data.ad_email
+- employee_data.exit_date
+- employee_data.employee_type
+- employee_data.supervisor
+[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!
+[RUN] TEST 51 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.engagement_score
+- employee_engagement.survey_date
+- employee_engagement.satisfaction_score
+- employee_engagement.work_life_balance_score
+- employee_engagement.employee_id
+- employee_data.current_employee_rating
+- employee_data.employee_classification_type
+- employee_data.last_name
+- employee_data.start_date
+- employee_data.first_name
+- employee_data.title
+- employee_data.exit_date
+- employee_data.employee_status
+- employee_data.supervisor
+- employee_data.employee_type
+- employee_data.location_code
+- employee_data.emp_id
+- employee_data.gender_code
+- employee_data.division
+- employee_data.pay_zone
+[RUN] TEST 52 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_program_name
+- training_and_development.training_date
+- training_and_development.trainer
+- training_and_development.location
+- training_and_development.training_duration_days
+- training_and_development.training_cost
+- training_and_development.training_outcome
+- training_and_development.training_type
+- training_and_development.employee_id
+- employee_data.last_name
+- employee_data.employee_classification_type
+- employee_data.first_name
+- employee_data.start_date
+- employee_data.title
+- employee_data.employee_status
+- employee_data.exit_date
+- employee_data.emp_id
+- employee_data.supervisor
+- employee_data.employee_type
+- employee_data.termination_description
+[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!
+[RUN] TEST 53 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.survey_date
+- employee_engagement.employee_id
+- employee_data.employee_classification_type
+- employee_data.start_date
+- employee_data.exit_date
+- employee_engagement.engagement_score
+- employee_engagement.satisfaction_score
+- employee_data.title
+- employee_data.employee_status
+- employee_data.current_employee_rating
+- employee_data.last_name
+- employee_data.emp_id
+- employee_data.first_name
+- employee_data.employee_type
+- employee_data.location_code
+- employee_data.termination_description
+- employee_engagement.work_life_balance_score
+- employee_data.supervisor
+- employee_data.pay_zone
+- employee_data.gender_code
+[RUN] TEST 54 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_date
+- training_and_development.location
+- training_and_development.training_duration_days
+- training_and_development.training_program_name
+- training_and_development.training_cost
+- training_and_development.trainer
+- training_and_development.training_outcome
+- training_and_development.training_type
+- training_and_development.employee_id
+- employee_data.emp_id
+- employee_data.start_date
+- employee_data.employee_classification_type
+- employee_data.exit_date
+- employee_data.title
+- employee_data.employee_status
+- employee_data.last_name
+- employee_data.current_employee_rating
+- employee_data.first_name
+- employee_data.ad_email
+- employee_data.employee_type
+[RUN] TEST 55 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.trainer
+- training_and_development.training_date
+- training_and_development.training_program_name
+- training_and_development.location
+- training_and_development.training_duration_days
+- training_and_development.training_cost
+- training_and_development.training_outcome
+- training_and_development.training_type
+- training_and_development.employee_id
+- employee_data.employee_classification_type
+- employee_data.last_name
+- employee_data.first_name
+- employee_data.start_date
+- employee_data.title
+- employee_data.employee_status
+- employee_data.exit_date
+- employee_data.employee_type
+- employee_data.emp_id
+- employee_data.supervisor
+- employee_data.current_employee_rating
+[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!
+[RUN] TEST 56 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.satisfaction_score
+- employee_engagement.engagement_score
+- employee_engagement.work_life_balance_score
+- employee_engagement.survey_date
+- employee_data.employee_classification_type
+- employee_data.current_employee_rating
+- employee_data.start_date
+- employee_data.title
+- employee_data.exit_date
+- employee_engagement.employee_id
+- employee_data.employee_status
+- employee_data.last_name
+- employee_data.first_name
+- employee_data.employee_type
+- employee_data.emp_id
+- employee_data.termination_description
+- employee_data.supervisor
+- employee_data.location_code
+- employee_data.ad_email
+- employee_data.gender_code
+[RUN] TEST 57 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_date
+- training_and_development.location
+- training_and_development.training_cost
+- training_and_development.trainer
+- training_and_development.training_program_name
+- training_and_development.training_duration_days
+- training_and_development.training_outcome
+- training_and_development.training_type
+- training_and_development.employee_id
+- employee_data.employee_classification_type
+- employee_data.last_name
+- employee_data.start_date
+- employee_data.title
+- employee_data.employee_status
+- employee_data.first_name
+- employee_data.exit_date
+- employee_data.employee_type
+- employee_data.emp_id
+- employee_data.supervisor
+- employee_data.current_employee_rating
+[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!
+[RUN] TEST 58 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_date
+- training_and_development.location
+- training_and_development.training_program_name
+- training_and_development.training_duration_days
+- training_and_development.training_cost
+- training_and_development.trainer
+- training_and_development.training_outcome
+- training_and_development.training_type
+- training_and_development.employee_id
+- employee_data.employee_classification_type
+- employee_data.title
+- employee_data.emp_id
+- employee_data.start_date
+- employee_data.exit_date
+- employee_data.employee_status
+- employee_data.last_name
+- employee_data.current_employee_rating
+- employee_data.employee_type
+- employee_data.first_name
+- employee_engagement.employee_id
+[RUN] TEST 59 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.work_life_balance_score
+- employee_engagement.engagement_score
+- employee_engagement.satisfaction_score
+- employee_engagement.survey_date
+- employee_data.employee_classification_type
+- employee_engagement.employee_id
+- employee_data.current_employee_rating
+- employee_data.title
+- employee_data.start_date
+- employee_data.last_name
+- employee_data.employee_status
+- employee_data.exit_date
+- employee_data.first_name
+- employee_data.employee_type
+- employee_data.supervisor
+- employee_data.termination_description
+- employee_data.location_code
+- employee_data.emp_id
+- employee_data.ad_email
+- employee_data.division
+[RUN] TEST 60 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.engagement_score
+- employee_engagement.work_life_balance_score
+- employee_engagement.satisfaction_score
+- employee_engagement.survey_date
+- employee_engagement.employee_id
+- employee_data.current_employee_rating
+- employee_data.business_unit
+- recruitment_data.desired_salary
+- employee_data.employee_classification_type
+- employee_data.pay_zone
+- employee_data.start_date
+- employee_data.title
+- employee_data.employee_status
+- employee_data.exit_date
+- employee_data.gender_code
+- employee_data.employee_type
+- employee_data.state
+- employee_data.department_type
+- employee_data.termination_description
+- employee_data.location_code
+[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!
+[RUN] TEST 61 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.survey_date
+- employee_engagement.engagement_score
+- employee_engagement.satisfaction_score
+- employee_engagement.employee_id
+- employee_engagement.work_life_balance_score
+- employee_data.current_employee_rating
+- employee_data.start_date
+- training_and_development.employee_id
+- employee_data.employee_classification_type
+- employee_data.title
+- employee_data.emp_id
+- employee_data.pay_zone
+- employee_data.exit_date
+- employee_data.division
+- employee_data.location_code
+- employee_data.employee_status
+- employee_data.gender_code
+- employee_data.last_name
+- employee_data.first_name
+- employee_data.state
+[RUN] TEST 62 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_duration_days
+- training_and_development.training_date
+- training_and_development.location
+- training_and_development.training_program_name
+- training_and_development.training_cost
+- training_and_development.trainer
+- training_and_development.training_outcome
+- training_and_development.training_type
+- training_and_development.employee_id
+- employee_data.employee_classification_type
+- employee_data.start_date
+- employee_data.employee_status
+- employee_data.title
+- employee_data.exit_date
+- employee_data.emp_id
+- employee_data.last_name
+- employee_data.first_name
+- employee_data.employee_type
+- employee_data.current_employee_rating
+- employee_data.termination_description
+[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!
+[RUN] TEST 63 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_date
+- training_and_development.location
+- training_and_development.training_duration_days
+- training_and_development.trainer
+- training_and_development.training_program_name
+- training_and_development.training_cost
+- training_and_development.training_outcome
+- employee_data.employee_classification_type
+- employee_data.employee_status
+- training_and_development.employee_id
+- employee_data.start_date
+- employee_data.exit_date
+- employee_data.title
+- employee_data.employee_type
+- employee_data.last_name
+- training_and_development.training_type
+- employee_data.first_name
+- employee_data.termination_description
+- employee_data.emp_id
+- employee_data.current_employee_rating
+[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!
+[RUN] TEST 64 ...
+
+=== SPLADE - Top Columns ===
+- employee_engagement.satisfaction_score
+- employee_engagement.engagement_score
+- employee_engagement.work_life_balance_score
+- employee_data.employee_classification_type
+- employee_data.exit_date
+- employee_data.start_date
+- employee_engagement.survey_date
+- employee_data.title
+- employee_data.current_employee_rating
+- employee_data.employee_status
+- employee_data.employee_type
+- employee_data.performance_score
+- employee_data.last_name
+- employee_data.emp_id
+- employee_data.first_name
+- employee_data.termination_description
+- employee_engagement.employee_id
+- employee_data.location_code
+- employee_data.supervisor
+- employee_data.ad_email
+[RUN] TEST 65 ...
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_date
+- training_and_development.location
+- training_and_development.training_program_name
+- training_and_development.trainer
+- training_and_development.training_duration_days
+- training_and_development.training_cost
+- training_and_development.training_outcome
+- training_and_development.training_type
+- training_and_development.employee_id
+- employee_data.employee_classification_type
+- employee_data.emp_id
+- employee_data.start_date
+- employee_data.title
+- employee_data.employee_status
+- employee_data.last_name
+- employee_data.first_name
+- employee_data.exit_date
+- employee_data.employee_type
+- employee_data.current_employee_rating
+- employee_data.termination_description
+[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!
+Done. Wrote: D:\Vann\TA (SKRIPSI)\Project\text2sql-cot\test_growntruth.txt
+Sorted output by test_id: D:\Vann\TA (SKRIPSI)\Project\text2sql-cot\test_growntruth.txt
+PS D:\Vann\TA (SKRIPSI)\Project\text2sql-cot> 

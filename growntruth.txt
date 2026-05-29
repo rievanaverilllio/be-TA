@@ -15,11 +15,11 @@ question: Show 20 training records with the employee ID, training date, and trai
 answer: SELECT ed.emp_id, td.training_date, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
 
 TEST 05
-question: For active employees, show 20 training records with the trainer and training cost.
+question: For employees who are still working, show 20 training records with the trainer and training cost.
 answer: SELECT ed.emp_id, td.trainer, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_cost DESC LIMIT 20;
 
 TEST 06
-question: Display 10 employees with their training program name and training date.
+question: Show 10 training records with employee ID, first name, last name, training program name, and training date.
 answer: SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_program_name, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
 
 TEST 07
@@ -197,3 +197,63 @@ answer: SELECT DISTINCT recruitment_data.state FROM recruitment_data ORDER BY re
 TEST 50
 question: Calculate the total training cost.
 answer: SELECT SUM(training_and_development.training_cost) AS total_training_cost FROM training_and_development;
+
+TEST 51
+question: Show 10 engagement survey records with employee first name, last name, and engagement score.
+answer: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
+
+TEST 52
+question: Show 10 training records with employee first name, last name, and training program name.
+answer: SELECT ed.first_name, ed.last_name, td.training_program_name FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+
+TEST 53
+question: Show 10 active employees with their employee ID, first name, and survey date.
+answer: SELECT ed.emp_id, ed.first_name, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.survey_date DESC LIMIT 10;
+
+TEST 54
+question: Show 20 training records with employee ID, business unit, and training date.
+answer: SELECT ed.emp_id, ed.business_unit, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
+
+TEST 55
+question: Show 10 training records with employee first name, last name, and trainer.
+answer: SELECT ed.first_name, ed.last_name, td.trainer FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+
+TEST 56
+question: Show employees with satisfaction score 5 and include their employee ID, first name, last name, and engagement score.
+answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.satisfaction_score = 5 ORDER BY ee.engagement_score DESC LIMIT 10;
+
+TEST 57
+question: Show 10 training records with employee first name, last name, and training cost.
+answer: SELECT ed.first_name, ed.last_name, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_cost DESC LIMIT 10;
+
+TEST 58
+question: Show 20 training records with employee ID, title, and training outcome.
+answer: SELECT ed.emp_id, ed.title, td.training_outcome FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
+
+TEST 59
+question: Show employees with engagement score 1 and include their first name, last name, and work life balance score.
+answer: SELECT ed.first_name, ed.last_name, ee.work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 1 ORDER BY ee.work_life_balance_score DESC;
+
+TEST 60
+question: Show the average engagement score for each business unit.
+answer: SELECT ed.business_unit, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY avg_engagement_score DESC;
+
+TEST 61
+question: Show 10 survey records with employee ID, division, and survey date.
+answer: SELECT ed.emp_id, ed.division, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;
+
+TEST 62
+question: Show 10 training records with employee ID, first name, and training duration in days.
+answer: SELECT ed.emp_id, ed.first_name, td.training_duration_days FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_duration_days DESC LIMIT 10;
+
+TEST 63
+question: Show 10 training records for employees who are still working, including their first name, last name, and training location.
+answer: SELECT ed.first_name, ed.last_name, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_date DESC LIMIT 10;
+
+TEST 64
+question: Show employees with performance score Fully Meets and include their employee ID, current rating, and satisfaction score.
+answer: SELECT ed.emp_id, ed.current_employee_rating, ee.satisfaction_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' ORDER BY ed.current_employee_rating DESC LIMIT 10;
+
+TEST 65
+question: Show 10 training records with employee ID, first name, and training type.
+answer: SELECT ed.emp_id, ed.first_name, td.training_type FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
