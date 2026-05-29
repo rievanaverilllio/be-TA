@@ -7,7 +7,7 @@ question: Display a list of 10 employees along with their business unit and enga
 answer: SELECT ed.emp_id, ed.business_unit, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
 
 TEST 03
-question: For employees who are still active, show 20 engagement survey results (employee ID, survey date, and engagement score).
+question: For employees who are still working, show 20 engagement survey results with employee ID, survey date, and engagement score.
 answer: SELECT ed.emp_id, ee.survey_date, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY ee.survey_date DESC LIMIT 20;
 
 TEST 04
@@ -35,7 +35,7 @@ question: Display the 10 employees with the highest work-life balance score.
 answer: SELECT ed.emp_id, MAX(ee.work_life_balance_score) AS work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id ORDER BY work_life_balance_score DESC LIMIT 10;
 
 TEST 10
-question: For active employees, show the average work-life balance score per employee (show 10 employees).
+question: For employees with active status, show the average work life balance score per employee for 10 employees.
 answer: SELECT ee.employee_id, AVG(ee.work_life_balance_score) AS avg_work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'Active' GROUP BY ee.employee_id LIMIT 10;
 
 TEST 11

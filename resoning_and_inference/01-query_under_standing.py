@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import atexit
-import ast
 import importlib.util
 import json
 import re
@@ -14,7 +13,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
 import numpy as np
-from llama_cpp import Llama
+from llama_cpp import Llama, LlamaGrammar
 
 # =========================
 # 1. Paths & configuration
@@ -34,10 +33,46 @@ _llm: Optional[Llama] = None
 _llm_ctx = 4096  # default context size (can be overridden by CLI)
 _last_preselected_tables: Optional[List[str]] = None
 _splade_mod = None
+_reasoning_grammar_cache: Dict[str, LlamaGrammar] = {}
 _schema_cache: Optional[Dict[str, Any]] = None
 _fk_cache: Optional[List[Dict[str, str]]] = None
 _key_cols_cache: Optional[Dict[str, Dict[str, List[str]]]] = None
 _db_sql_schema_cache: Optional[Dict[str, set[str]]] = None
+_sqlglot_cache: Optional[Dict[str, Any]] = None
+
+
+def _build_reasoning_trace_json_schema(
+    *,
+    candidates: Sequence[str],
+    allowed_tables: Sequence[str],
+    limit: int,
+) -> Dict[str, Any]:
+    allowed_table_values = list(dict.fromkeys([str(t).strip() for t in (allowed_tables or []) if str(t).strip()]))
+    candidate_values = list(dict.fromkeys([str(c).strip() for c in (candidates or []) if str(c).strip()]))
+
+    selected_col_item_schema = {"type": "string", "enum": candidate_values} if candidate_values else {"type": "string"}
+    required_table_item_schema = {"type": "string", "enum": allowed_table_values} if allowed_table_values else {"type": "string"}
+
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["intent", "required_tables", "selected_columns", "join_needed"],
+        "properties": {
+            "intent": {"type": "string"},
+            "required_tables": {
+                "type": "array",
+                "items": required_table_item_schema,
+                "minItems": 1,
+            },
+            "selected_columns": {
+                "type": "array",
+                "items": selected_col_item_schema,
+                "minItems": 1,
+                "maxItems": max(1, int(limit)),
+            },
+            "join_needed": {"type": "boolean"}
+        }
+    }
 
 
 # ===============================================
@@ -95,6 +130,7 @@ def _stream_llm_text(
     prompt: str,
     max_tokens: int,
     *,
+    grammar: Optional[LlamaGrammar] = None,
     temperature: float = 0.0,
     top_p: float = 0.9,
     repeat_penalty: float = 1.05,
@@ -109,6 +145,7 @@ def _stream_llm_text(
             prompt,
             max_tokens=max_tokens,
             stream=True,
+            grammar=grammar,
             temperature=temperature,
             top_p=top_p,
             repeat_penalty=repeat_penalty,
@@ -118,6 +155,52 @@ def _stream_llm_text(
         if interrupt_message:
             print(interrupt_message)
     return "".join(output_chunks)
+
+
+def _get_reasoning_grammar(
+    *,
+    candidates: Sequence[str],
+    allowed_tables: Sequence[str],
+    limit: int,
+) -> LlamaGrammar:
+    """Build and cache dynamic grammar for constrained reasoning JSON output."""
+
+    schema = _build_reasoning_trace_json_schema(
+        candidates=candidates,
+        allowed_tables=allowed_tables,
+        limit=limit,
+    )
+    schema_json = json.dumps(schema, ensure_ascii=False, sort_keys=True)
+    cached = _reasoning_grammar_cache.get(schema_json)
+    if cached is not None:
+        return cached
+
+    grammar = LlamaGrammar.from_json_schema(schema_json, verbose=False)
+    _reasoning_grammar_cache[schema_json] = grammar
+    return grammar
+
+
+def _get_sqlglot() -> Dict[str, Any]:
+    """Lazily import sqlglot to keep startup resilient across environments."""
+
+    global _sqlglot_cache
+    if _sqlglot_cache is not None:
+        return _sqlglot_cache
+
+    try:
+        sqlglot_mod = importlib.import_module("sqlglot")
+        errors_mod = importlib.import_module("sqlglot.errors")
+    except Exception as exc:
+        raise RuntimeError(
+            "sqlglot is required for AST-based SQL validation. Install it with: pip install sqlglot"
+        ) from exc
+
+    _sqlglot_cache = {
+        "exp": sqlglot_mod.exp,
+        "parse_one": sqlglot_mod.parse_one,
+        "ParseError": errors_mod.ParseError,
+    }
+    return _sqlglot_cache
 
 
 # =========================
@@ -282,49 +365,6 @@ def _load_fk_relations() -> List[Dict[str, str]]:
     return _fk_cache
 
 
-_SQL_KEYWORDS = {
-    "select",
-    "from",
-    "where",
-    "join",
-    "inner",
-    "left",
-    "right",
-    "full",
-    "outer",
-    "on",
-    "as",
-    "group",
-    "by",
-    "order",
-    "limit",
-    "distinct",
-    "and",
-    "or",
-    "not",
-    "in",
-    "is",
-    "null",
-    "like",
-    "between",
-    "having",
-    "union",
-    "all",
-    "case",
-    "when",
-    "then",
-    "else",
-    "end",
-    "asc",
-    "desc",
-    "count",
-    "sum",
-    "avg",
-    "min",
-    "max",
-}
-
-
 def _load_db_schema_from_db_sql() -> Dict[str, set[str]]:
     """Parse db.sql CREATE TABLE blocks to get table->columns.
 
@@ -374,32 +414,106 @@ def _load_db_schema_from_db_sql() -> Dict[str, set[str]]:
     return _db_sql_schema_cache
 
 
-def _strip_sql_string_literals(sql: str) -> str:
-    sql = re.sub(r"'([^']|'')*'", " ", sql)
-    sql = re.sub(r'"([^"]|\\")*"', " ", sql)
-    return sql
+def _parse_sql_ast(sql: str) -> tuple[Optional[Any], Optional[str]]:
+    """Parse SQL into AST using sqlglot (MySQL dialect)."""
+
+    candidate = _clean_sql(sql or "")
+    if not candidate.strip():
+        return None, "Empty SQL"
+
+    sqlglot_parts = _get_sqlglot()
+    parse_one_fn = sqlglot_parts["parse_one"]
+    parse_error_type = sqlglot_parts["ParseError"]
+
+    try:
+        parsed = parse_one_fn(candidate, read="mysql")
+    except parse_error_type as exc:
+        return None, str(exc)
+    except Exception as exc:
+        return None, str(exc)
+    return parsed, None
 
 
-def _extract_tables_and_aliases(sql: str) -> tuple[set[str], Dict[str, str]]:
-    cleaned = re.sub(r"\s+", " ", sql.strip())
+def _extract_tables_and_aliases_ast(expression: Any) -> tuple[set[str], Dict[str, str]]:
+    """Extract table names and aliases from a sqlglot AST."""
+
+    exp_mod = _get_sqlglot()["exp"]
+
     tables: set[str] = set()
     alias_map: Dict[str, str] = {}
 
-    for m in re.finditer(
-        r"\b(from|join)\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\s*(?:as\s+)?([A-Za-z_][\w]*)?",
-        cleaned,
-        flags=re.IGNORECASE,
-    ):
-        table_raw = (m.group(2) or "").strip()
-        alias = (m.group(3) or "").strip()
-        if not table_raw:
+    for table_expr in expression.find_all(exp_mod.Table):
+        table_name = (table_expr.name or "").strip().lower()
+        if not table_name:
             continue
-        table = table_raw.split(".", 1)[-1]
-        tables.add(table.lower())
-        if alias and alias.lower() != table.lower():
-            alias_map[alias.lower()] = table.lower()
+        tables.add(table_name)
+
+        alias_name = ""
+        alias_expr = table_expr.args.get("alias")
+        if isinstance(alias_expr, exp_mod.TableAlias):
+            alias_name = (alias_expr.name or "").strip().lower()
+        elif isinstance(alias_expr, exp_mod.Identifier):
+            alias_name = (alias_expr.name or "").strip().lower()
+
+        if alias_name and alias_name != table_name:
+            alias_map[alias_name] = table_name
 
     return tables, alias_map
+
+
+def _extract_unknown_columns_from_ast(
+    expression: Any,
+    *,
+    schema: Dict[str, set[str]],
+) -> tuple[List[str], List[str]]:
+    """Return (unknown_qualified, unknown_unqualified) from sqlglot AST."""
+
+    exp_mod = _get_sqlglot()["exp"]
+
+    referenced_tables, alias_map = _extract_tables_and_aliases_ast(expression)
+    union_cols: set[str] = set()
+    for table in referenced_tables:
+        union_cols |= schema.get(table, set())
+
+    unknown_qualified: List[str] = []
+    unknown_unqualified: List[str] = []
+
+    for col_expr in expression.find_all(exp_mod.Column):
+        col_name = (col_expr.name or "").strip().lower()
+        if not col_name or col_name == "*":
+            continue
+
+        table_qualifier = (col_expr.table or "").strip().lower()
+        if table_qualifier:
+            table_name = alias_map.get(table_qualifier, table_qualifier)
+            if table_name in schema:
+                if col_name not in schema.get(table_name, set()):
+                    unknown_qualified.append(f"{table_name}.{col_name}")
+            else:
+                unknown_qualified.append(f"{table_name}.{col_name}")
+            continue
+
+        if referenced_tables and col_name not in union_cols:
+            unknown_unqualified.append(col_name)
+
+    # de-dup preserve order
+    uq_seen: set[str] = set()
+    uq: List[str] = []
+    for item in unknown_qualified:
+        if item in uq_seen:
+            continue
+        uq_seen.add(item)
+        uq.append(item)
+
+    uu_seen: set[str] = set()
+    uu: List[str] = []
+    for item in unknown_unqualified:
+        if item in uu_seen:
+            continue
+        uu_seen.add(item)
+        uu.append(item)
+
+    return uq, uu
 
 
 def validate_sql_schema_against_db_sql(sql: str) -> tuple[bool, List[str]]:
@@ -413,83 +527,34 @@ def validate_sql_schema_against_db_sql(sql: str) -> tuple[bool, List[str]]:
         return False, ["Empty SQL"]
 
     schema = _load_db_schema_from_db_sql()
-    cleaned_sql = re.sub(r"\s+", " ", _clean_sql(sql).replace("`", "").strip())
+    cleaned_sql = _clean_sql(sql).replace("`", "").strip()
 
     if "?" in cleaned_sql:
         violations.append("Found parameter placeholder '?' (parameterized SQL)")
-    if re.search(r"\bin\s*\(\s*;", cleaned_sql, flags=re.IGNORECASE):
+    if "in (;" in cleaned_sql.lower().replace("\n", " "):
         violations.append("Found broken IN list 'IN (;' (invalid SQL)")
 
-    referenced_tables, alias_map = _extract_tables_and_aliases(cleaned_sql)
-    alias_identifiers = set(alias_map.keys())
-    for m in re.finditer(r"\bas\s+([A-Za-z_][\w]*)\b", cleaned_sql, flags=re.IGNORECASE):
-        alias_identifiers.add(m.group(1).lower())
+    expression, parse_error = _parse_sql_ast(cleaned_sql)
+    if expression is None:
+        violations.append("SQL parse error (sqlglot): " + (parse_error or "unknown"))
+        return False, violations
+
+    referenced_tables, _ = _extract_tables_and_aliases_ast(expression)
     if referenced_tables:
         bad_tables = sorted([t for t in referenced_tables if t not in schema])
         if bad_tables:
             violations.append("Unknown tables: " + ", ".join(bad_tables))
 
-    unknown_qualified: List[str] = []
-    for m in re.finditer(r"\b([A-Za-z_][\w]*)\.([A-Za-z_][\w]*|\*)\b", cleaned_sql):
-        left = (m.group(1) or "").lower()
-        right = (m.group(2) or "").lower()
-        if right == "*":
-            continue
-        table = alias_map.get(left, left)
-        if table in schema:
-            if right not in schema.get(table, set()):
-                unknown_qualified.append(f"{table}.{right}")
-        else:
-            # If a FROM/JOIN table is unknown, still report its qualified columns.
-            if table in referenced_tables:
-                unknown_qualified.append(f"{table}.{right}")
+    unknown_qualified, unknown_unqualified = _extract_unknown_columns_from_ast(
+        expression,
+        schema=schema,
+    )
 
     if unknown_qualified:
-        seen = set()
-        uniq: List[str] = []
-        for item in unknown_qualified:
-            if item in seen:
-                continue
-            seen.add(item)
-            uniq.append(item)
-        violations.append("Unknown qualified columns: " + ", ".join(uniq))
+        violations.append("Unknown qualified columns: " + ", ".join(unknown_qualified))
 
-    # best-effort unqualified columns check
-    union_cols: set[str] = set()
-    for t in referenced_tables:
-        union_cols |= schema.get(t, set())
-
-    if union_cols:
-        stripped = _strip_sql_string_literals(cleaned_sql)
-        stripped = re.sub(r"\b[A-Za-z_][\w]*\.[A-Za-z_][\w]*\b", " ", stripped)
-        stripped = re.sub(r"\b\d+(?:\.\d+)?\b", " ", stripped)
-
-        tokens = re.findall(r"\b[A-Za-z_][\w]*\b", stripped)
-        unknown_unqualified: List[str] = []
-        for tok in tokens:
-            tl = tok.lower()
-            if tl in _SQL_KEYWORDS:
-                continue
-            if tl in referenced_tables:
-                continue
-            if tl in alias_map:
-                continue
-            if tl in alias_identifiers:
-                continue
-            if re.search(rf"\b{re.escape(tok)}\s*\(", stripped, flags=re.IGNORECASE):
-                continue
-            if tl not in union_cols:
-                unknown_unqualified.append(tl)
-
-        if unknown_unqualified:
-            seen = set()
-            uniq: List[str] = []
-            for item in unknown_unqualified:
-                if item in seen:
-                    continue
-                seen.add(item)
-                uniq.append(item)
-            violations.append("Unknown unqualified columns: " + ", ".join(uniq))
+    if unknown_unqualified:
+        violations.append("Unknown unqualified columns: " + ", ".join(unknown_unqualified))
 
     return (len(violations) == 0), violations
 
@@ -1151,85 +1216,63 @@ def _log_prompt_context(payload: Dict[str, Any]) -> None:
     return
 
 
-def _extract_columns(output: str, candidates: List[str], limit: int) -> List[str]:
-    raw_columns = []
-    for line in output.splitlines():
-        stripped = line.strip().lstrip("-").strip()
-        if not stripped:
-            continue
-        parts = [part.strip() for part in stripped.split(",") if part.strip()]
-        for part in parts:
-            if "." in part:
-                raw_columns.append(part)
+def _build_reasoning_prompt(
+    *,
+    query: str,
+    limit: int,
+    allowed_tables: Sequence[str],
+    candidates_str: str,
+    desc_block: str,
+    table_desc_block: str,
+    join_relations_block: str,
+    feedback: str = "",
+) -> str:
+    allowed_tables_str = ", ".join([str(t).strip() for t in allowed_tables if str(t).strip()])
+    feedback_block = f"\nFeedback for correction:\n{feedback}\n" if feedback.strip() else ""
 
-    seen = set()
-    filtered: List[str] = []
-    for column in raw_columns:
-        if column in candidates and column not in seen:
-            filtered.append(column)
-            seen.add(column)
-        if len(filtered) >= limit:
-            break
-    if not filtered:
-        filtered = candidates[:limit]
-    return filtered
+    return f"""
+You are a Text-to-SQL planner.
+Produce exactly one JSON object.
 
+Planning rules:
+- Select up to {limit} columns in selected_columns.
+- Keep selected_columns as exact items from CANDIDATE COLUMNS.
+- Keep required_tables as exact items from ALLOWED TABLES.
+- CRITICAL: Set join_needed=false if all selected_columns belong to the EXACT SAME table.
+- CRITICAL: Set join_needed=true ONLY if selected_columns come from DIFFERENT tables.
 
-def _extract_json_object(text: str) -> Optional[Dict[str, Any]]:
-    """Best-effort extraction of a single JSON object from model output."""
+Few-shot example 1:
+Query: Count active users per city.
+Output:
+{{
+  "intent": "Count active users by city",
+  "required_tables": ["users"],
+  "selected_columns": ["users.city", "users.status"],
+  "join_needed": false
+}}
 
-    cleaned = text.strip()
-    if not cleaned:
-        return None
+Few-shot example 2:
+Query: Show book titles and author names.
+Output:
+{{
+  "intent": "List books with author names",
+  "required_tables": ["books", "authors"],
+  "selected_columns": ["books.title", "authors.author_name", "books.author_id", "authors.id"],
+  "join_needed": true
+}}
 
-    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"```\s*$", "", cleaned, flags=re.IGNORECASE)
+USER QUERY:
+{query}
 
-    marker_match = re.search(
-        r"BEGIN_JSON\s*(\{.*?\})\s*END_JSON",
-        cleaned,
-        flags=re.IGNORECASE | re.DOTALL,
-    )
-    if marker_match:
-        cleaned = marker_match.group(1).strip()
+ALLOWED TABLES:
+{allowed_tables_str}
 
-    start = cleaned.find("{")
-    end = cleaned.rfind("}")
-    if start == -1 or end == -1 or end <= start:
-        return None
+CANDIDATE COLUMNS:
+{candidates_str}
 
-    candidate = cleaned[start : end + 1]
-
-    def _try_load(s: str) -> Optional[Dict[str, Any]]:
-        try:
-            loaded_any = json.loads(s)
-            return loaded_any if isinstance(loaded_any, dict) else None
-        except Exception:
-            return None
-
-    loaded = _try_load(candidate)
-    if isinstance(loaded, dict):
-        return loaded
-
-    # Heuristic repairs for common LLM JSON mistakes.
-    repaired = re.sub(r",\s*([}\]])", r"\1", candidate)
-    repaired = re.sub(r"\bTrue\b", "true", repaired)
-    repaired = re.sub(r"\bFalse\b", "false", repaired)
-    repaired = re.sub(r"\bNone\b", "null", repaired)
-
-    loaded = _try_load(repaired)
-    if isinstance(loaded, dict):
-        return loaded
-
-    # Last resort: Python-literal dict style.
-    try:
-        loaded_any = ast.literal_eval(candidate)
-        if isinstance(loaded_any, dict):
-            return loaded_any
-    except Exception:
-        pass
-    return None
-
+{feedback_block}
+Return one JSON object only.
+"""
 
 def _normalize_reasoning_trace(
     trace: Dict[str, Any],
@@ -1238,55 +1281,47 @@ def _normalize_reasoning_trace(
     candidate_tables: Sequence[str],
     limit: int,
 ) -> Dict[str, Any]:
-    # Intentionally do not apply rule-based filtering/repairs here.
-    # We only normalize basic types; strict validation happens upstream.
+    candidate_map = {str(c).strip().lower(): str(c).strip() for c in (candidates or []) if str(c).strip()}
+    table_map = {str(t).strip().lower(): str(t).strip() for t in (candidate_tables or []) if str(t).strip()}
 
-    steps = trace.get("steps")
-    if not isinstance(steps, list):
-        steps = []
-    steps = [str(step).strip() for step in steps if str(step).strip()]
+    selected_columns = [candidate_map.get(str(col).strip().lower(), "") for col in trace.get("selected_columns", [])]
+    selected_columns = [c for c in selected_columns if c]
 
-    selected_columns_raw = trace.get("selected_columns")
-    if not isinstance(selected_columns_raw, list):
-        selected_columns_raw = []
-    selected_columns: List[str] = [str(col).strip() for col in selected_columns_raw if str(col).strip()]
+    required_tables = [table_map.get(str(tbl).strip().lower(), "") for tbl in trace.get("required_tables", [])]
+    required_tables = [t for t in required_tables if t]
 
-    required_tables_raw = trace.get("required_tables")
-    if not isinstance(required_tables_raw, list):
-        required_tables_raw = []
-    required_tables: List[str] = [str(tbl).strip() for tbl in required_tables_raw if str(tbl).strip()]
-
-    join_needed = trace.get("join_needed")
-    join_needed_value = join_needed if isinstance(join_needed, bool) else None
-
-    def _sanitize_list_of_strings(key: str) -> List[str]:
-        raw = trace.get(key)
-        if not isinstance(raw, list):
-            return []
-        result: List[str] = []
-        for item in raw:
-            s = str(item).strip()
-            if not s:
-                continue
-            result.append(s)
-        return result
-
-    sanitized: Dict[str, Any] = {
-        "steps": steps,
+    sanitized = {
         "intent": str(trace.get("intent") or "").strip(),
         "required_tables": required_tables,
         "selected_columns": selected_columns,
-        "join_needed": join_needed_value,
-        "filters": trace.get("filters") if isinstance(trace.get("filters"), list) else [],
-        "aggregations": trace.get("aggregations") if isinstance(trace.get("aggregations"), list) else [],
-        "group_by": _sanitize_list_of_strings("group_by"),
-        "order_by": trace.get("order_by") if isinstance(trace.get("order_by"), list) else [],
-        "limit": trace.get("limit") if isinstance(trace.get("limit"), int) else None,
-        "notes": str(trace.get("notes") or "").strip(),
+        "join_needed": trace.get("join_needed"),
+        "filters": [],
+        "aggregations": [],
+        "group_by": [],
+        "order_by": [],
+        "notes": ""
     }
 
-    return sanitized
+    if not sanitized["selected_columns"] and candidates:
+        sanitized["selected_columns"] = list(candidates[: max(1, min(limit, len(candidates)))])
 
+    selected_tables = _tables_from_columns(sanitized["selected_columns"])
+    if not sanitized["required_tables"]:
+        sanitized["required_tables"] = selected_tables
+
+    # ==========================================
+    # SILENT OVERRIDE: Mencegah Halusinasi JOIN
+    # ==========================================
+    actual_table_count = len(set(selected_tables))
+    if actual_table_count <= 1:
+        # Jika kolom yang dipilih hanya dari 1 tabel, PAKSA no-join, abaikan tebakan LLM.
+        sanitized["join_needed"] = False
+        sanitized["required_tables"] = list(set(selected_tables))
+    else:
+        if sanitized["join_needed"] is None:
+            sanitized["join_needed"] = True
+
+    return sanitized
 
 def _validate_reasoning_trace(
     trace: Dict[str, Any],
@@ -1299,7 +1334,6 @@ def _validate_reasoning_trace(
 
     violations: List[str] = []
     candidate_set = set(candidates)
-    allowed_table_set = set(allowed_tables)
 
     selected_columns = trace.get("selected_columns")
     if not isinstance(selected_columns, list) or not selected_columns:
@@ -1307,9 +1341,6 @@ def _validate_reasoning_trace(
         selected_columns_list: List[str] = []
     else:
         selected_columns_list = [str(c).strip() for c in selected_columns if str(c).strip()]
-
-    if len(selected_columns_list) > limit:
-        violations.append(f"selected_columns exceeds limit ({len(selected_columns_list)} > {limit})")
 
     invalid_cols = [c for c in selected_columns_list if c not in candidate_set]
     if invalid_cols:
@@ -1321,10 +1352,6 @@ def _validate_reasoning_trace(
         required_tables_list: List[str] = []
     else:
         required_tables_list = [str(t).strip() for t in required_tables if str(t).strip()]
-
-    invalid_tables = [t for t in required_tables_list if t not in allowed_table_set]
-    if invalid_tables:
-        violations.append("required_tables contains disallowed tables: " + ", ".join(invalid_tables[:10]))
 
     tables_from_cols = _tables_from_columns(selected_columns_list)
     missing_tbls = [t for t in tables_from_cols if t not in required_tables_list]
@@ -1357,8 +1384,8 @@ def _format_step_trace_for_terminal(
     Note: This is a structured trace derived from explicit intermediate representation
     (reasoning_trace JSON), not a raw internal chain-of-thought.
     """
-
     trace = reasoning_trace if isinstance(reasoning_trace, dict) else {}
+
     intent = str(trace.get("intent") or "").strip()
     if not intent:
         intent = query.strip()
@@ -1481,128 +1508,57 @@ def _build_reasoning_trace(
 ) -> tuple[Optional[Dict[str, Any]], str]:
     candidates_str = "\n".join(candidates)
     allowed_tables_clean = [str(t).strip() for t in allowed_tables if str(t).strip()]
-    allowed_tables_str = ", ".join(allowed_tables_clean) if allowed_tables_clean else ""
-
     join_relations_block = _join_relations_block(allowed_tables_clean)
 
-    reasoning_prompt = f"""
-    You are a database query understanding system.
-
-    Goal:
-    Create a precise reasoning trace as JSON to generate a correct SQL query.
-
-    HARD CONSTRAINTS:
-    1) Output MUST be ONLY:
-    BEGIN_JSON\n{{...}}\nEND_JSON
-    2) selected_columns MUST contain ONLY items from the candidate list (exact match).
-    3) Select at most {limit} columns.
-    4) required_tables MUST contain ONLY items from this allowed list: {allowed_tables_str}
-
-    STRICT REASONING RULES (VERY IMPORTANT):
-    5) Select ONLY columns directly required to answer the query.
-    - DO NOT include irrelevant columns.
-    6) Every selected column MUST be used in the final SQL in at least one of:
-    - SELECT, WHERE, JOIN ON, aggregations, group_by, or order_by
-    7) DO NOT select columns that are not used.
-    8) If selected_columns come from MORE THAN ONE TABLE:
-    - join_needed MUST be true
-    9) If all selected_columns come from ONE table:
-    - join_needed MUST be false
-    10) required_tables MUST match the tables used in selected_columns
-    11) DO NOT include tables that are not used by selected_columns
-    12) Prefer the MINIMAL number of tables and columns
-    13) Filters MUST reflect the meaning of the query (not arbitrary)
-    14) If the query mentions "active", prefer explicit status columns over implicit logic
-    15) Aggregations MUST match the query intent (e.g., "count" → COUNT)
-
-        EMPLOYEE QUERIES (DATASET CONSISTENCY RULE):
-        - If the USER QUERY asks about "employees" (list/show/count employees) and
-            employee_data is in ALLOWED TABLES, then required_tables MUST include employee_data.
-        - If you need engagement/training metrics per employee, include the corresponding table
-            AND join it to employee_data using the provided FOREIGN KEY join relationships.
-
-    Return JSON with these keys (exact names):
-    - steps
-    - intent
-    - required_tables
-    - selected_columns
-    - join_needed
-    - filters
-    - aggregations
-    - group_by
-    - order_by
-    - limit
-    - notes
-
-    Additional requirements:
-    - steps MUST contain 3 to 7 concise items (<= 12 words each)
-    - Be logically consistent across all fields
-
-    Example:
-    BEGIN_JSON
-    {{
-        "steps": ["Identify intent", "Choose table", "Apply filter", "Aggregate results"],
-        "intent": "Count active employees per business unit",
-        "required_tables": ["employee_data"],
-        "selected_columns": ["employee_data.business_unit", "employee_data.employee_status"],
-        "join_needed": false,
-        "filters": [{{"column":"employee_data.employee_status","op":"=","value":"Active","value_type":"string"}}],
-        "aggregations": [{{"func":"count","column":"*","alias":"num_active_employees"}}],
-        "group_by": ["employee_data.business_unit"],
-        "order_by": [],
-        "limit": null,
-        "notes": ""
-    }}
-    END_JSON
-
-    QUERY:
-    {query}
-
-    === JOIN RELATIONSHIPS (FOREIGN KEYS; use these for JOIN ON) ===
-    {join_relations_block}
-
-    === TABLE DESCRIPTIONS (ALLOWED TABLES) ===
-    {table_desc_block}
-
-    === CANDIDATE COLUMNS ===
-    {candidates_str}
-
-    === COLUMN DESCRIPTIONS ===
-    {desc_block}
-    """
+    reasoning_prompt = _build_reasoning_prompt(
+        query=query,
+        limit=limit,
+        allowed_tables=allowed_tables_clean,
+        candidates_str=candidates_str,
+        desc_block=desc_block,
+        table_desc_block=table_desc_block,
+        join_relations_block=join_relations_block,
+    )
 
     last_raw = ""
-    fix_prompt: Optional[str] = None
+    feedback = ""
+    grammar = _get_reasoning_grammar(
+        candidates=candidates,
+        allowed_tables=allowed_tables_clean,
+        limit=limit,
+    )
 
-    for attempt in range(2):
-        prompt = reasoning_prompt if attempt == 0 else (fix_prompt or reasoning_prompt)
+    for attempt in range(3):
+        prompt = reasoning_prompt if attempt == 0 else _build_reasoning_prompt(
+            query=query,
+            limit=limit,
+            allowed_tables=allowed_tables_clean,
+            candidates_str=candidates_str,
+            desc_block=desc_block,
+            table_desc_block=table_desc_block,
+            join_relations_block=join_relations_block,
+            feedback=feedback,
+        )
         raw = _stream_llm_text(
             prompt,
             max_tokens=max_tokens,
+            grammar=grammar,
             repeat_penalty=1.1,
             interrupt_message="\n[Interrupted] Memotong generasi LLM (reasoning trace).",
         )
         last_raw = raw
 
-        extracted = _extract_json_object(raw)
-        if extracted is None:
-            fix_prompt = f"""
-Your previous output was not a valid JSON object wrapped in BEGIN_JSON/END_JSON.
-Return ONLY the corrected JSON in the required wrapper.
-
-QUERY:
-{query}
-
-ALLOWED TABLES:
-{allowed_tables_str}
-
-=== CANDIDATE COLUMNS ===
-{candidates_str}
-"""
+        try:
+            loaded = json.loads(raw.strip())
+        except Exception as exc:
+            feedback = "JSON parser could not load the output: " + str(exc)
+            continue
+        if not isinstance(loaded, dict):
+            feedback = "Output must be a JSON object at the root level."
             continue
 
         normalized = _normalize_reasoning_trace(
-            extracted,
+            loaded,
             candidates=candidates,
             candidate_tables=allowed_tables_clean,
             limit=limit,
@@ -1617,35 +1573,7 @@ ALLOWED TABLES:
         if not violations:
             return normalized, raw
 
-        violations_txt = "\n".join([f"- {v}" for v in violations])
-        fix_prompt = f"""
-You produced JSON that violates constraints.
-
-Violations:
-{violations_txt}
-
-Fix it now.
-
-HARD CONSTRAINTS (repeat):
-1) Output MUST be ONLY: BEGIN_JSON\n{{...}}\nEND_JSON
-2) selected_columns MUST contain ONLY items from the candidate list (exact match).
-3) Select at most {limit} columns.
-4) required_tables MUST contain ONLY items from this allowed list: {allowed_tables_str}
-5) required_tables MUST match tables used in selected_columns
-6) join_needed MUST be consistent with number of tables
-
-QUERY:
-{query}
-
-=== TABLE DESCRIPTIONS (ALLOWED TABLES) ===
-{table_desc_block}
-
-=== CANDIDATE COLUMNS ===
-{candidates_str}
-
-=== COLUMN DESCRIPTIONS ===
-{desc_block}
-"""
+        feedback = "Constraint corrections needed:\n" + "\n".join([f"- {v}" for v in violations])
 
     return None, last_raw
 
@@ -1961,34 +1889,26 @@ def _dedup_boolean_conditions(sql: str) -> str:
 
 
 def _sql_contains_join(sql: str) -> bool:
-    return bool(re.search(r"\bjoin\b", sql, flags=re.IGNORECASE))
+    expression, _ = _parse_sql_ast(sql)
+    if expression is None:
+        return False
+    exp_mod = _get_sqlglot()["exp"]
+    return any(True for _ in expression.find_all(exp_mod.Join))
 
 
 def _extract_table_tokens_from_sql(sql: str) -> List[str]:
-    """Best-effort extraction of table identifiers used in FROM/JOIN.
+    """Extract table names used in SQL via sqlglot AST."""
 
-    This is intentionally lightweight (string-based) to support simple validation.
-    """
+    expression, _ = _parse_sql_ast(sql)
+    if expression is None:
+        return []
 
-    cleaned = re.sub(r"\s+", " ", sql.strip())
+    exp_mod = _get_sqlglot()["exp"]
     tokens: List[str] = []
-
-    # FROM <table> [AS] <alias>
-    for match in re.finditer(
-        r"\bfrom\s+([a-zA-Z_][\w]*)",
-        cleaned,
-        flags=re.IGNORECASE,
-    ):
-        tokens.append(match.group(1))
-
-    # JOIN <table> [AS] <alias>
-    for match in re.finditer(
-        r"\bjoin\s+([a-zA-Z_][\w]*)",
-        cleaned,
-        flags=re.IGNORECASE,
-    ):
-        tokens.append(match.group(1))
-
+    for table_expr in expression.find_all(exp_mod.Table):
+        table_name = (table_expr.name or "").strip()
+        if table_name:
+            tokens.append(table_name)
     return tokens
 
 
@@ -2023,9 +1943,9 @@ def _build_sql_prompt(
     canonical_alias_block = "\n".join(canonical_alias_lines).strip() if canonical_alias_lines else "(none)"
 
     join_policy = (
-        "JOIN_POLICY: join_needed=true -> JOIN is allowed ONLY if required by the query."
+        "JOIN_POLICY: Use JOIN when join_needed=true and keep joins aligned with the listed foreign keys."
         if join_needed
-        else "JOIN_POLICY: join_needed=false -> SQL MUST NOT contain JOIN and MUST use exactly ONE table."
+        else "JOIN_POLICY: Use one-table SQL when join_needed=false."
     )
 
     join_required_block = ""
@@ -2036,10 +1956,10 @@ def _build_sql_prompt(
     if not join_needed:
         only_table = selected_tables_list[0] if selected_tables_list else ""
         extra_hard = f"""
-    EXTRA HARD CONSTRAINTS (because join_needed=false):
-    - SQL MUST NOT contain the keyword JOIN.
-    - SQL MUST have exactly one FROM table (no comma joins).
-    - SQL MUST reference ONLY this table in FROM: {only_table or '(unspecified)'}
+    SINGLE-TABLE TARGET:
+    - Use exactly one FROM table.
+    - Keep FROM on this table: {only_table or '(unspecified)'}
+    - Keep all selected columns from that table.
     """
 
     violation_block = ""
@@ -2051,36 +1971,38 @@ def _build_sql_prompt(
     """
 
     return f"""
-You are a strict text-to-SQL generator for a schema-limited database.
+You are a Text-to-SQL generator for a constrained schema.
 
-Your job:
-Produce EXACTLY ONE valid SQL statement.
+Produce one SQL statement that answers the user query.
 
-HARD CONSTRAINTS (MUST FOLLOW):
-1. Output ONLY the SQL statement (no explanations, no markdown, no comments).
-2. Use ONLY tables from this allowed list: {tables_str}.
-3. Use ONLY columns from this allowed list: {cols_str}.
-4. NEVER invent table names, column names, or conditions not present in the allowed lists.
-4.1 ALWAYS qualify column references using table name or alias (e.g., employee_data.emp_id or ed.emp_id).
-4.2 Do NOT use bare columns like "employee_id" or "is_active" without a table/alias prefix.
-4.3 Use canonical aliases exactly as follows (to avoid mixing columns across tables):
+Generation rules:
+1. Return only SQL text.
+2. Use tables from this list: {tables_str}.
+3. Use columns from this list: {cols_str}.
+4. Keep every column fully qualified with table name or canonical alias.
+5. Use canonical aliases exactly as listed:
 {canonical_alias_block}
-5. NEVER add JOIN unless data from multiple tables is explicitly required in the USER QUERY.
-6. When the query only asks to list/show/display fields, generate a simple SELECT with NO WHERE.
-7. Add WHERE/ORDER BY/GROUP BY/LIMIT ONLY when the USER QUERY explicitly describes a condition.
-8. Prefer the simplest correct SQL that satisfies the USER QUERY.
-9. If multiple SQL versions could work, output the simplest one.
-10. If the USER QUERY clearly requires multiple tables, include only the minimal necessary JOINs.
+6. Keep SQL structure simple and aligned with query intent.
+7. Add WHERE, GROUP BY, ORDER BY, LIMIT when requested by intent.
+8. Keep JOIN conditions aligned with the provided foreign keys.
 
 {join_policy}
 {join_required_block}
 {extra_hard}
 {violation_block}
 
-ALLOWED JOIN RELATIONSHIPS (use ONLY these keys for JOIN ON when joining these tables):
+Few-shot example 1:
+Query: List first and last name of employees.
+SQL: SELECT ed.first_name, ed.last_name FROM employee_data AS ed;
+
+Few-shot example 2:
+Query: Show employee names with engagement score.
+SQL: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id;
+
+ALLOWED JOIN RELATIONSHIPS:
 {join_relations_block or '(none)'}
 
-ALLOWED COLUMNS BY TABLE (from db.sql; use these to avoid wrong table prefixes):
+ALLOWED COLUMNS BY TABLE:
 {cols_by_table or '(none)'}
 
 REASONING TRACE (JSON):
@@ -2089,10 +2011,17 @@ REASONING TRACE (JSON):
 COLUMN INFORMATION:
 {selected_desc_block}
 
+CRITICAL INSTRUCTIONS - AVOID FATAL ERRORS:
+1. STRICT SCHEMA ENFORCEMENT: You are STRICTLY FORBIDDEN from inventing or guessing column names. If a column is NOT explicitly listed in ALLOWED COLUMNS BY TABLE, DO NOT write it in the SELECT, WHERE, GROUP BY, or ORDER BY clauses.
+2. NO STATUS HALLUCINATION: NEVER invent columns like 'active', 'is_active', or 'status' just because the user asks for "active employees". Read the COLUMN INFORMATION to find the actual column (e.g., 'employee_status' or 'exit_date') and use exactly that.
+3. DO NOT copy columns from the few-shot examples! Use strictly what is provided in the schema context.
+4. NEVER guess join keys. You MUST use the exact ON clauses provided in ALLOWED JOIN RELATIONSHIPS.
+5. If the query asks for "recent/latest", apply ORDER BY [date_column] DESC. If it asks for "top X" or "list 10", append the LIMIT clause.
+
 USER QUERY:
 {query}
 
-Return ONLY the SQL statement.
+Return one SQL statement.
 """
 
 
@@ -2136,50 +2065,31 @@ def _generate_sql_with_retry(
                     return False
         return balance == 0
 
-    def _extract_alias_map(sql: str) -> Dict[str, str]:
-        """Map aliases to tables from FROM/JOIN clauses."""
-        cleaned = re.sub(r"\s+", " ", sql.strip())
-        alias_map: Dict[str, str] = {}
-
-        # FROM table [AS] alias
-        for m in re.finditer(
-            r"\bfrom\s+([a-zA-Z_][\w]*)\s+(?:as\s+)?([a-zA-Z_][\w]*)",
-            cleaned,
-            flags=re.IGNORECASE,
-        ):
-            table, alias = m.group(1), m.group(2)
-            if table and alias and alias.lower() != table.lower():
-                alias_map[alias] = table
-
-        # JOIN table [AS] alias
-        for m in re.finditer(
-            r"\bjoin\s+([a-zA-Z_][\w]*)\s+(?:as\s+)?([a-zA-Z_][\w]*)",
-            cleaned,
-            flags=re.IGNORECASE,
-        ):
-            table, alias = m.group(1), m.group(2)
-            if table and alias and alias.lower() != table.lower():
-                alias_map[alias] = table
-
-        return alias_map
-
     def _unknown_qualified_columns(sql: str, allowed_cols: Sequence[str]) -> List[str]:
-        """Return qualified columns (table.col) used in SQL but not in allowed_cols.
+        """Return table-qualified column refs not present in allowed_cols."""
 
-        Supports alias.col by resolving alias->table when possible.
-        """
+        expression, _ = _parse_sql_ast(sql)
+        if expression is None:
+            return []
 
-        allowed = set([str(c).strip() for c in allowed_cols if str(c).strip()])
-        alias_map = _extract_alias_map(sql)
+        exp_mod = _get_sqlglot()["exp"]
+        allowed = set([str(c).strip().lower() for c in allowed_cols if str(c).strip()])
+        referenced_tables, alias_map = _extract_tables_and_aliases_ast(expression)
         used: List[str] = []
 
-        # Find occurrences of X.Y
-        for m in re.finditer(r"\b([a-zA-Z_][\w]*)\.([a-zA-Z_][\w]*)\b", sql):
-            left, right = m.group(1), m.group(2)
-            table = alias_map.get(left, left)
-            used.append(f"{table}.{right}")
+        for col_expr in expression.find_all(exp_mod.Column):
+            col_name = (col_expr.name or "").strip().lower()
+            if not col_name or col_name == "*":
+                continue
 
-        # de-dup preserve order
+            qualifier = (col_expr.table or "").strip().lower()
+            if qualifier:
+                table_name = alias_map.get(qualifier, qualifier)
+                used.append(f"{table_name}.{col_name}")
+            elif len(referenced_tables) == 1:
+                only_table = next(iter(referenced_tables))
+                used.append(f"{only_table}.{col_name}")
+
         seen = set()
         unknown: List[str] = []
         for item in used:
@@ -2399,65 +2309,17 @@ def ask(
     )
 
     output_text = reasoning_trace_raw
-    if reasoning_trace and reasoning_trace.get("selected_columns"):
-        columns = list(reasoning_trace["selected_columns"])
-    else:
-        if emit_step_trace:
-            _emit("[Warning] Reasoning JSON parse failed; using fallback.")
-            _emit_llm_job("Fallback: select columns directly from candidates")
-            _emit("[Thinking...] Selecting columns...")
-        prompt = f"""
-Eliminate the table below that is not relevant to the user's goals and needs.
-You are a database schema understanding system.
-
-Your tasks:
-Read the QUERY and understand its main goal.
-Identify the table(s) most relevant to that goal.
-Select up to {limit} columns that are directly needed to answer the QUERY.
-You MAY select multiple tables if the QUERY requires a JOIN.
-Prioritize columns that capture the key attributes or status of the main entity in the QUERY.
-Ignore columns that are unrelated to the QUERY’s main meaning.
-
-Table selection rules:
-Pick tables that best match the keywords and context in the QUERY.
-Only include additional tables if the QUERY clearly requires JOINs.
-Avoid selecting columns from unrelated tables, even if they appear in the SPLADE top columns.
-Output format (single line, comma-separated):
-column1, column2, column3
-
-QUERY:
-{query}
-
-=== CANDIDATE COLUMNS ===
-{candidates_str}
-
-=== COLUMN DESCRIPTIONS ===
-{desc_block}
-
-Important: Focus on columns that describe key attributes, identifiers, and status relevant to the QUERY’s main topic.
-"""
-
-        output_text = _stream_llm_text(
-            prompt,
-            max_tokens=max_tokens,
-            repeat_penalty=1.1,
-            interrupt_message="\n[Interrupted] Memotong generasi LLM.",
-        )
-        columns = _extract_columns(output_text, candidates, limit)
-
+    if not (reasoning_trace and reasoning_trace.get("selected_columns")):
+        print("[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!")
+        fallback_cols = candidates[:max(1, min(limit, len(candidates)))] if candidates else []
+        fallback_tables = _tables_from_columns(fallback_cols)
         reasoning_trace = {
-            "steps": [],
-            "intent": "",
-            "required_tables": _tables_from_columns(columns),
-            "selected_columns": columns,
-            "join_needed": len(_tables_from_columns(columns)) > 1,
-            "filters": [],
-            "aggregations": [],
-            "group_by": [],
-            "order_by": [],
-            "limit": None,
-            "notes": "fallback: reasoning trace JSON parse failed",
+            "intent": query,
+            "required_tables": list(set(fallback_tables)),
+            "selected_columns": fallback_cols,
+            "join_needed": len(set(fallback_tables)) > 1
         }
+    columns = list(reasoning_trace["selected_columns"])
 
     selected_tables = (
         list(reasoning_trace.get("required_tables") or []) if reasoning_trace else []
@@ -2564,13 +2426,15 @@ Important: Focus on columns that describe key attributes, identifiers, and statu
         guidance_block = ("\n\nSchema hints (from db.sql):\n" + schema_guidance) if schema_guidance else ""
 
         violation_hint = (
-            "Schema validity check (from db.sql) failed:\n"
+            "FATAL ERROR: Your previous SQL hallucinated non-existent columns!\n"
             + "\n".join([f"- {v}" for v in (schema_violations or [])])
             + guidance_block
-            + "\n\nRules for the fix:\n"
-            + "- Remove/replace the exact invalid table.column references reported above.\n"
-            + "- Use ONLY columns from the Allowed Columns list in this prompt (it is derived from db.sql).\n"
-            + f"\nPrevious SQL:\n{sql_final}"
+            + "\n\nCRITICAL FIX RULES:\n"
+            + "1. YOU MUST DELETE the invalid hallucinated columns mentioned above.\n"
+            + "2. DO NOT guess word translations (e.g., translating 'active' to an 'active' column). Look at the ALLOWED COLUMNS list for the correct database field (like employee_status or exit_date).\n"
+            + "3. REPLACE them ONLY with columns explicitly listed in ALLOWED COLUMNS BY TABLE.\n"
+            + f"\nYour Previous Invalid SQL:\n{sql_final}\n\n"
+            + "Rewrite the SQL correctly now using ONLY valid schema columns."
         )
         prompt_retry = _build_sql_prompt(
             query=query,
