@@ -1,10 +1,10 @@
 TEST 01
-question: For employees with performance score 'Fully Meets', show their employee ID, current rating, and engagement score.
-answer: SELECT ed.emp_id, ed.current_employee_rating, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' ORDER BY ed.current_employee_rating DESC;
+question: Show 10 employees with their business unit and engagement score.
+answer: SELECT ed.first_name, ed.last_name, ed.business_unit, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id LIMIT 10;
 
 TEST 02
 question: Display a list of 10 employees along with their business unit and engagement survey date.
-answer: SELECT ed.emp_id, ed.business_unit, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
+answer: SELECT ed.emp_id, ed.business_unit, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;
 
 TEST 03
 question: For employees who are still working, show 20 engagement survey results with employee ID, survey date, and engagement score.
@@ -12,11 +12,11 @@ answer: SELECT ed.emp_id, ee.survey_date, ee.engagement_score FROM employee_data
 
 TEST 04
 question: Show 20 training records with the employee ID, training date, and training location.
-answer: SELECT ed.emp_id, td.training_date, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
+answer: SELECT ed.emp_id, td.training_date, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 20;
 
 TEST 05
 question: For employees who are still working, show 20 training records with the trainer and training cost.
-answer: SELECT ed.emp_id, td.trainer, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_cost DESC LIMIT 20;
+answer: SELECT ed.emp_id, td.trainer, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL LIMIT 20;
 
 TEST 06
 question: Show 10 training records with employee ID, first name, last name, training program name, and training date.
@@ -28,11 +28,11 @@ answer: SELECT ed.first_name, ee.engagement_score FROM employee_data ed JOIN emp
 
 TEST 08
 question: For employees with performance score 'Fully Meets', show their employee ID, current rating, and engagement score.
-answer: SELECT ed.emp_id, ed.current_employee_rating, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' ORDER BY ed.current_employee_rating DESC;
+answer: SELECT ed.emp_id, ed.current_employee_rating, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets';
 
 TEST 09
-question: Display the 10 employees with the highest work-life balance score.
-answer: SELECT ed.emp_id, MAX(ee.work_life_balance_score) AS work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id ORDER BY work_life_balance_score DESC LIMIT 10;
+question: Show the 10 engagement survey records with the highest work life balance score.
+answer: SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;
 
 TEST 10
 question: For employees with active status, show the average work life balance score per employee for 10 employees.
@@ -48,11 +48,11 @@ answer: SELECT business_unit, COUNT(*) AS employee_count FROM employee_data GROU
 
 TEST 13
 question: Display a list of distinct business units.
-answer: SELECT DISTINCT employee_data.business_unit FROM employee_data ORDER BY employee_data.business_unit ASC;
+answer: SELECT DISTINCT employee_data.business_unit FROM employee_data;
 
 TEST 14
 question: Count engagement surveys for each survey date.
-answer: SELECT employee_engagement.survey_date, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.survey_date ORDER BY employee_engagement.survey_date ASC;
+answer: SELECT employee_engagement.survey_date, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.survey_date;
 
 TEST 15
 question: Count the total number of training sessions in the training and development.
@@ -60,11 +60,11 @@ answer: SELECT COUNT(*) AS training_count FROM training_and_development;
 
 TEST 16
 question: Calculate the total training cost for each training program name.
-answer: SELECT training_and_development.training_program_name, SUM(training_and_development.training_cost) AS total_training_cost FROM training_and_development GROUP BY training_and_development.training_program_name ORDER BY total_training_cost DESC;
+answer: SELECT training_and_development.training_program_name, SUM(training_and_development.training_cost) AS total_training_cost FROM training_and_development GROUP BY training_and_development.training_program_name;
 
 TEST 17
-question: Count the number of trainings conducted by each trainer.
-answer: SELECT training_and_development.trainer, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.trainer ORDER BY training_count DESC;
+question: Show how many training sessions each trainer conducted.
+answer: SELECT td.trainer, COUNT(*) AS training_count FROM training_and_development td GROUP BY td.trainer;
 
 TEST 18
 question: Show the 10 applicants with the highest desired salary.
@@ -75,16 +75,16 @@ question: Find the maximum desired salary among applicants.
 answer: SELECT MAX(recruitment_data.desired_salary) AS max_desired_salary FROM recruitment_data;
 
 TEST 20
-question: Display 10 distinct department types.
-answer: SELECT DISTINCT employee_data.department_type FROM employee_data ORDER BY employee_data.department_type ASC LIMIT 10;
+question: List the employee ID, department type, and the total count of training sessions for the 10 employees who have attended the most trainings.
+answer: SELECT ed.emp_id, ed.department_type, COUNT(td.id) AS training_count FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.department_type ORDER BY training_count DESC LIMIT 10;
 
 TEST 21
-question: Show 10 training records with the highest cost (employee ID and cost).
+question: Show 10 training records with the highest cost.
 answer: SELECT training_and_development.employee_id, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
 
 TEST 22
-question: Display a list of 10 employees including their ID, first name, and last name.
-answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name FROM employee_data ORDER BY employee_data.emp_id ASC LIMIT 10;
+question: For each business unit, find the highest current employee rating
+answer: SELECT business_unit, MAX(current_employee_rating) AS max_current_employee_rating FROM employee_data GROUP BY business_unit;
 
 TEST 23
 question: Display a list of 10 employees including their ID, first name, and last name.
@@ -99,35 +99,34 @@ question: Calculate the overall average desired salary.
 answer: SELECT AVG(recruitment_data.desired_salary) AS avg_desired_salary FROM recruitment_data;
 
 TEST 26
-question: Show a list of termination types that are available (not empty).
-answer: SELECT employee_data.termination_type FROM employee_data WHERE employee_data.termination_type IS NOT NULL;
+question: Show the distinct termination types.
+answer: SELECT DISTINCT termination_type FROM employee_data;
 
 TEST 27
-question: For each survey date, calculate the average engagement score.
+question: What is the average engagement score per survey date.
 answer: SELECT employee_engagement.survey_date, AVG(employee_engagement.engagement_score) AS avg_engagement_score FROM employee_engagement GROUP BY employee_engagement.survey_date;
 
 TEST 28
-question: Count training records grouped by location.
-answer: SELECT training_and_development.location, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.location ORDER BY training_count DESC;
-
+question: Show how many training records there are for each location.
+answer: SELECT td.location, COUNT(*) AS training_count FROM training_and_development td GROUP BY td.location;
 TEST 29
 question: Count the total number of applicants in the recruitment.
 answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data;
 
 TEST 30
 question: Calculate the average training cost for each training type.
-answer: SELECT training_and_development.training_type, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_type ORDER BY avg_training_cost DESC;
+answer: SELECT training_and_development.training_type, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_type;
 
 TEST 31
-question: Count the number of employees in each division.
-answer: SELECT division, COUNT(*) AS employee_count FROM employee_data GROUP BY division ORDER BY employee_count DESC;
+question: Count employees in each division.
+answer:  SELECT employee_data.division, COUNT(employee_data.emp_id) FROM employee_data GROUP BY employee_data.division;
 
 TEST 32
 question: Calculate the average current employee rating grouped by gender code.
 answer: SELECT employee_data.gender_code, AVG(employee_data.current_employee_rating) AS avg_rating FROM employee_data GROUP BY employee_data.gender_code ORDER BY avg_rating DESC;
 
 TEST 33
-question: Count the number of employees for each performance score.
+question: Show how many employees there are for each performance score.
 answer: SELECT employee_data.performance_score, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.performance_score;
 
 TEST 34
@@ -136,16 +135,15 @@ answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_
 
 TEST 35
 question: Count training sessions grouped by training outcome.
-answer: SELECT training_and_development.training_outcome, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.training_outcome ORDER BY training_count DESC;
+answer: SELECT training_and_development.training_outcome, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.training_outcome;
 
 TEST 36
-question: Count applicants for each country.
+question: Show each country along with the total count of applicants from that country.
 answer: SELECT country, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY country;
 
 TEST 37
-question: Display employees who have an involuntary termination type.
-answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.termination_type FROM employee_data WHERE employee_data.termination_type = 'Involuntary' ORDER BY employee_data.emp_id ASC;
-
+question: Display the employee ID, first name, last name, and termination type for employees who have an involuntary termination type.
+answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.termination_type FROM employee_data WHERE employee_data.termination_type = 'Involuntary';
 TEST 38
 question: Display the top 10 job titles with the highest number of employees.
 answer: SELECT employee_data.title, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.title LIMIT 10;
@@ -156,7 +154,7 @@ answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_
 
 TEST 40
 question: Calculate the average training duration (in days) for each training type.
-answer: SELECT training_and_development.training_type, AVG(training_and_development.training_duration_days) AS avg_duration_days FROM training_and_development GROUP BY training_and_development.training_type ORDER BY avg_duration_days DESC;
+answer: SELECT training_and_development.training_type, AVG(training_and_development.training_duration_days) AS avg_duration_days FROM training_and_development GROUP BY training_and_development.training_type;
 
 TEST 41
 question: Show 10 training sessions with the highest training cost.
@@ -168,11 +166,11 @@ answer: SELECT education_level, COUNT(applicant_id) AS num_applicants FROM recru
 
 TEST 43
 question: Display a list of 20 active employees (where exit_date is NULL), including their IDs and names.
-answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.exit_date FROM employee_data WHERE employee_data.exit_date IS NULL ORDER BY employee_data.emp_id ASC LIMIT 20;
+answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.exit_date FROM employee_data WHERE employee_data.exit_date IS NULL LIMIT 20;
 
 TEST 44
 question: Calculate the average training cost for each training outcome.
-answer: SELECT training_and_development.training_outcome, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_outcome ORDER BY avg_training_cost DESC;
+answer: SELECT training_and_development.training_outcome, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_outcome;
 
 TEST 45
 question: Count the number of applicants who have at least 5 years of experience.
@@ -187,8 +185,8 @@ question: Count how many engagement surveys there are for each engagement score.
 answer: SELECT employee_engagement.engagement_score, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.engagement_score;
 
 TEST 48
-question: Count the number of distinct employees who have at least one engagement survey.
-answer: SELECT COUNT(DISTINCT employee_engagement.employee_id) AS num_employees_with_survey FROM employee_engagement;
+question: What is the total number of unique employees who participated in the engagement survey.
+answer: SELECT COUNT(DISTINCT employee_id) AS num_employees_with_survey FROM employee_engagement;
 
 TEST 49
 question: Display 10 distinct states from the recruitment data.
@@ -211,8 +209,8 @@ question: Show 10 active employees with their employee ID, first name, and surve
 answer: SELECT ed.emp_id, ed.first_name, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.survey_date DESC LIMIT 10;
 
 TEST 54
-question: Show 20 training records with employee ID, business unit, and training date.
-answer: SELECT ed.emp_id, ed.business_unit, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
+question: Show 20 training records with employee name, business unit, and training date.
+answer: SELECT ed.first_name, ed.last_name, ed.business_unit, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
 
 TEST 55
 question: Show 10 training records with employee first name, last name, and trainer.
@@ -220,7 +218,7 @@ answer: SELECT ed.first_name, ed.last_name, td.trainer FROM employee_data ed JOI
 
 TEST 56
 question: Show employees with satisfaction score 5 and include their employee ID, first name, last name, and engagement score.
-answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.satisfaction_score = 5 ORDER BY ee.engagement_score DESC LIMIT 10;
+answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.satisfaction_score = 5;
 
 TEST 57
 question: Show 10 training records with employee first name, last name, and training cost.
@@ -228,32 +226,32 @@ answer: SELECT ed.first_name, ed.last_name, td.training_cost FROM employee_data 
 
 TEST 58
 question: Show 20 training records with employee ID, title, and training outcome.
-answer: SELECT ed.emp_id, ed.title, td.training_outcome FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
+answer: SELECT ed.emp_id, ed.title, td.training_outcome FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 20;
 
 TEST 59
 question: Show employees with engagement score 1 and include their first name, last name, and work life balance score.
-answer: SELECT ed.first_name, ed.last_name, ee.work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 1 ORDER BY ee.work_life_balance_score DESC;
+answer: SELECT ed.first_name, ed.last_name, ee.work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 1;
 
 TEST 60
 question: Show the average engagement score for each business unit.
 answer: SELECT ed.business_unit, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY avg_engagement_score DESC;
 
 TEST 61
-question: Show 10 survey records with employee ID, division, and survey date.
-answer: SELECT ed.emp_id, ed.division, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;
+question: Show 10 survey records with employee name, division, and survey date.
+answer: SELECT ed.first_name, ed.last_name, ed.division, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
 
 TEST 62
 question: Show 10 training records with employee ID, first name, and training duration in days.
 answer: SELECT ed.emp_id, ed.first_name, td.training_duration_days FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_duration_days DESC LIMIT 10;
 
 TEST 63
-question: Show 10 training records for employees who are still working, including their first name, last name, and training location.
+question: Show the first name, last name, and training location for the 10 most recent training records of active employees.
 answer: SELECT ed.first_name, ed.last_name, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_date DESC LIMIT 10;
 
 TEST 64
 question: Show employees with performance score Fully Meets and include their employee ID, current rating, and satisfaction score.
-answer: SELECT ed.emp_id, ed.current_employee_rating, ee.satisfaction_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' ORDER BY ed.current_employee_rating DESC LIMIT 10;
+answer: SELECT ed.emp_id, ed.current_employee_rating, ee.satisfaction_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets';
 
 TEST 65
-question: Show 10 training records with employee ID, first name, and training type.
-answer: SELECT ed.emp_id, ed.first_name, td.training_type FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+question: Display only the employee's first name, last name, and training type for 10 training sessions.
+answer: SELECT ed.first_name, ed.last_name, td.training_type FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;

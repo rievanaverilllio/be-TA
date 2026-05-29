@@ -561,3 +561,63 @@
 Done. Wrote: D:\Vann\TA (SKRIPSI)\Project\text2sql-cot\test_growntruth.txt
 Sorted output by test_id: D:\Vann\TA (SKRIPSI)\Project\text2sql-cot\test_growntruth.txt
 PS D:\Vann\TA (SKRIPSI)\Project\text2sql-cot> 
+
+[RESUME] Found 63 done tests; last done TEST 65.
+[RESUME] Missed tests before last: 20, 36
+[INFO] Auto-resume is enabled by default when output exists. Use --fresh to overwrite.
+[RUN] TEST 20 ...
+C:\Users\HP.VAANNN\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\torchvision\io\image.py:13: UserWarning: Failed to load image Python extension: '[WinError 127] The specified procedure could not be found'If you don't plan on using image functionality from `torchvision.io`, you can ignore this warning. Otherwise, there might be something wrong with your environment. Did you have `libjpeg` or `libpng` installed before building `torchvision` from source?
+  warn(
+2026-05-30 01:55:59.808707: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-05-30 01:56:03.082421: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+
+=== SPLADE - Top Columns ===
+- training_and_development.training_cost
+- training_and_development.training_duration_days
+- training_and_development.training_date
+- training_and_development.location
+- training_and_development.training_program_name
+- training_and_development.trainer
+- training_and_development.training_type
+- training_and_development.training_outcome
+- employee_data.employee_classification_type
+- training_and_development.employee_id
+- employee_data.exit_date
+- employee_data.title
+- employee_data.start_date
+- employee_data.employee_status
+- employee_data.emp_id
+- employee_data.employee_type
+- employee_data.last_name
+- employee_data.current_employee_rating
+- employee_data.first_name
+- employee_data.termination_description
+[Schema Invalid] Unknown unqualified columns: training_count
+[Schema Invalid] LLM sedang mengulang membuat query (retry 1x)...
+[Schema Invalid] Masih tidak valid setelah retry 1x: Unknown unqualified columns: training_count
+[RUN] TEST 36 ...
+
+=== SPLADE - Top Columns ===
+- recruitment_data.country
+- recruitment_data.state
+- recruitment_data.date_of_birth
+- recruitment_data.application_date
+- recruitment_data.job_title
+- recruitment_data.first_name
+- recruitment_data.last_name
+- recruitment_data.phone_number
+- recruitment_data.city
+- recruitment_data.applicant_id
+- recruitment_data.gender
+- recruitment_data.education_level
+- recruitment_data.address
+- recruitment_data.years_of_experience
+- recruitment_data.status
+- recruitment_data.email
+- recruitment_data.zip_code
+- recruitment_data.desired_salary
+- employee_engagement.survey_date
+- employee_engagement.satisfaction_score
+Done. Wrote: D:\Vann\TA (SKRIPSI)\Project\text2sql-cot\test_growntruth.txt
+Sorted output by test_id: D:\Vann\TA (SKRIPSI)\Project\text2sql-cot\test_growntruth.txt
+PS D:\Vann\TA (SKRIPSI)\Project\text2sql-cot> 
