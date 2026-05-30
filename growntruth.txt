@@ -255,3 +255,63 @@ answer: SELECT ed.emp_id, ed.current_employee_rating, ee.satisfaction_score FROM
 TEST 65
 question: Display only the employee's first name, last name, and training type for 10 training sessions.
 answer: SELECT ed.first_name, ed.last_name, td.training_type FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+
+TEST 66
+question: Find the 10 active employees with the highest engagement scores. Display their first name, last name, title, business unit, and their engagement score.
+answer: SELECT ed.first_name, ed.last_name, ed.title, ed.business_unit, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.engagement_score DESC LIMIT 10;
+
+TEST 67
+question: Select strictly these 5 columns: first name, last name, department type, training outcome, and training date. Order by training date descending and limit the output to 10.
+answer: SELECT ed.first_name, ed.last_name, ed.department_type, td.training_outcome, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 10;
+
+TEST 68
+question: Calculate the average engagement score for each division, and order the results from highest to lowest.
+answer: SELECT ed.division, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.division ORDER BY avg_engagement_score DESC;
+
+TEST 69
+question: For each employee, find the maximum value of their survey date. Display the employee's first name, the employee's last name, the employee's business unit, and this calculated maximum survey date. Order the results by this maximum date in descending order and limit to 10.
+answer: SELECT ed.first_name, ed.last_name, ed.business_unit, MAX(ee.survey_date) AS latest_survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY latest_survey_date DESC LIMIT 10;
+
+TEST 70
+question: Display the business unit and the total count of training sessions for each business unit in the employee data. Group the results by business unit and order the count in descending order.
+answer: SELECT ed.business_unit, COUNT(*) AS training_count FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY training_count DESC;
+
+TEST 71
+question: Calculate the sum of training costs for each employee. Display the first name, last name, department type, and the sum of training costs for the top 10 highest costs.
+answer: SELECT ed.first_name, ed.last_name, ed.department_type, SUM(td.training_cost) AS total_training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.department_type ORDER BY total_training_cost DESC LIMIT 10;
+
+TEST 72
+question: What is the average training duration in days for each employee division? Display the division and the average duration, grouped by division and ordered from longest to shortest.
+answer: SELECT ed.division, AVG(td.training_duration_days) AS avg_training_duration_days FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.division ORDER BY avg_training_duration_days DESC;
+
+TEST 73
+question: List the first name, last name, survey date, and work life balance score for the 10 active employees with the highest work life balance scores.
+answer: SELECT ed.first_name, ed.last_name, ee.survey_date, ee.work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.work_life_balance_score DESC LIMIT 10;
+
+TEST 74
+question: For employees who received an engagement score of 5, display only their first name, last name, department type, and satisfaction score.
+answer: SELECT ed.first_name, ed.last_name, ed.department_type, ee.satisfaction_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 5;
+
+TEST 75
+question: Calculate the sum of training costs per employee division. Display only the division and the total training cost, ordered from the highest total cost to the lowest.
+answer: SELECT ed.division, SUM(td.training_cost) AS total_training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.division ORDER BY total_training_cost DESC;
+
+TEST 76
+question: Retrieve exactly 10 training records, displaying only the employee title, training type, and trainer.
+answer: SELECT ed.title, td.training_type, td.trainer FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+
+TEST 77
+question: What is the average engagement score per department type? Display the department type and the average score, sorted in descending order by the average score.
+answer: SELECT ed.department_type, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.department_type ORDER BY avg_engagement_score DESC;
+
+TEST 78
+question: Identify the 10 employees with the highest number of engagement survey records. Display their first name, last name, business unit, and the total count of their surveys.
+answer: SELECT ed.first_name, ed.last_name, ed.business_unit, COUNT(ee.id) AS survey_count FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY survey_count DESC LIMIT 10;
+
+TEST 79
+question: Retrieve exactly 10 of the most recent training records for active employees. Display only their first name, last name, training date, and trainer.
+answer: SELECT ed.first_name, ed.last_name, td.training_date, td.trainer FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_date DESC LIMIT 10;
+
+TEST 80
+question: Find the top 10 employees based on their highest engagement score. You must select the employee's first name, the employee's last name, the employee's business unit, and the calculated maximum engagement score. Group the results by the employee attributes and sort descending by the max score.
+answer: SELECT ed.first_name, ed.last_name, ed.business_unit, MAX(ee.engagement_score) AS max_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY max_engagement_score DESC LIMIT 10;

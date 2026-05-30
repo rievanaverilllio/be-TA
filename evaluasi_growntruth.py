@@ -494,6 +494,16 @@ def _strip_single_table_prefix(expr: str, table: str) -> str:
     # Replace occurrences like "employee_data.col" -> "col" (case-insensitive).
     return re.sub(rf"\b{re.escape(table)}\.", "", expr, flags=re.IGNORECASE)
 
+def _apply_column_alias(clause: str, col_alias_map: Dict[str, str]) -> str:
+    """Mengganti alias kolom dengan ekspresi aslinya dalam klausa SQL."""
+    if not clause or not col_alias_map:
+        return clause
+    out = clause
+    # Urutkan dari alias terpanjang agar tidak salah mereplace sebagian kata (substring)
+    for alias in sorted(col_alias_map.keys(), key=len, reverse=True):
+        expr = col_alias_map[alias]
+        out = re.sub(rf"\b{re.escape(alias)}\b", expr, out, flags=re.IGNORECASE)
+    return out
 
 def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
     sql = _normalize_sql_text(_clean_sql(sql))
@@ -501,11 +511,9 @@ def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
         return set()
 
     alias_map = _extract_alias_map(sql)
-
     components: Set[str] = set()
 
-    # Determine whether this query is single-table (no joins). If so, we can safely
-    # treat qualified and unqualified column refs as equivalent.
+    # --- Deteksi Single Table ---
     tables_in_query: List[str] = []
     for m in re.finditer(r"\bfrom\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\b", sql, flags=re.IGNORECASE):
         t = m.group(1)
@@ -527,7 +535,7 @@ def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
         if len(distinct) == 1:
             single_table = distinct[0]
 
-    # Tables
+    # --- Komponen TABLE ---
     for m in re.finditer(r"\bfrom\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?)\b", sql, flags=re.IGNORECASE):
         table = m.group(1)
         if "." in table:
@@ -539,31 +547,52 @@ def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
             table = table.split(".", 1)[1]
         components.add(f"TABLE:{table.lower()}")
 
-    # SELECT items
+    # --- Komponen SELECT & Penangkapan Alias Kolom ---
+    column_alias_map: Dict[str, str] = {}
     select_part = _extract_clause(sql, "select", ["from"])
     if select_part:
         select_part = _apply_alias_map(select_part, alias_map)
         for item in _split_top_level(select_part, ","):
             item_norm = re.sub(r"\s+", " ", item.strip())
-            item_norm = re.sub(r"\s+as\s+\w+\b", "", item_norm, flags=re.IGNORECASE).strip()
+            
+            # Tangkap alias "AS nama_alias"
+            m_alias = re.search(r"\s+as\s+([A-Za-z_][\w]*)$", item_norm, flags=re.IGNORECASE)
+            if m_alias:
+                c_alias = m_alias.group(1).lower()
+                c_expr = item_norm[:m_alias.start()].strip()
+                column_alias_map[c_alias] = c_expr
+
+            # Hapus alias untuk disimpan ke komponen (agar murni rumusnya)
+            item_norm = re.sub(r"\s+as\s+[A-Za-z_][\w]*\b", "", item_norm, flags=re.IGNORECASE).strip()
             if single_table:
                 item_norm = _strip_single_table_prefix(item_norm, single_table)
             components.add(f"SEL:{item_norm.lower()}")
 
-    # JOIN ON conditions
-    for m in re.finditer(r"\bon\s+(.+?)(?=\bjoin\b|\bwhere\b|\bgroup\s+by\b|\border\s+by\b|\blimit\b|;|$)", sql, flags=re.IGNORECASE | re.DOTALL):
-        on_part = _apply_alias_map(m.group(1), alias_map)
-        for cond in re.split(r"\s+and\s+", on_part, flags=re.IGNORECASE):
-            cond_norm = re.sub(r"\s+", " ", cond.strip())
-            if single_table:
-                cond_norm = _strip_single_table_prefix(cond_norm, single_table)
-            if cond_norm:
-                components.add(f"JOINON:{cond_norm.lower()}")
+            # --- Komponen JOIN ON ---
+            for m in re.finditer(r"\bon\s+(.+?)(?=\bjoin\b|\bwhere\b|\bgroup\s+by\b|\border\s+by\b|\blimit\b|;|$)", sql, flags=re.IGNORECASE | re.DOTALL):
+                on_part = _apply_alias_map(m.group(1), alias_map)
+                for cond in re.split(r"\s+and\s+", on_part, flags=re.IGNORECASE):
+                    cond_norm = re.sub(r"\s+", " ", cond.strip())
+                    if single_table:
+                        cond_norm = _strip_single_table_prefix(cond_norm, single_table)
+                    if cond_norm:
+                        # Membuat urutan kondisi '=' menjadi kebal bolak-balik (A = B sama dengan B = A)
+                        if "=" in cond_norm:
+                            parts = cond_norm.split("=", 1)
+                            left = parts[0].strip()
+                            right = parts[1].strip()
+                            # Urutkan secara alfabetis agar konsisten saat dibandingkan
+                            if left > right:
+                                cond_norm = f"{right} = {left}"
+                            else:
+                                cond_norm = f"{left} = {right}"
+                        components.add(f"JOINON:{cond_norm.lower()}")
 
-    # WHERE conditions
+    # --- Komponen WHERE ---
     where_part = _extract_clause(sql, "where", ["group by", "order by", "limit", ";"])
     if where_part:
         where_part = _apply_alias_map(where_part, alias_map)
+        where_part = _apply_column_alias(where_part, column_alias_map) # Terjemahkan alias
         atoms = re.split(r"\s+(?:and|or)\s+", where_part, flags=re.IGNORECASE)
         for atom in atoms:
             atom_norm = re.sub(r"\s+", " ", atom.strip())
@@ -573,10 +602,11 @@ def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
             if atom_norm:
                 components.add(f"WHERE:{atom_norm.lower()}")
 
-    # GROUP BY
+    # --- Komponen GROUP BY ---
     group_part = _extract_clause(sql, "group by", ["order by", "limit", ";"])
     if group_part:
         group_part = _apply_alias_map(group_part, alias_map)
+        group_part = _apply_column_alias(group_part, column_alias_map) # Terjemahkan alias
         for col in _split_top_level(group_part, ","):
             col_norm = re.sub(r"\s+", " ", col.strip())
             if single_table:
@@ -584,10 +614,11 @@ def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
             if col_norm:
                 components.add(f"GROUP:{col_norm.lower()}")
 
-    # ORDER BY
+    # --- Komponen ORDER BY ---
     order_part = _extract_clause(sql, "order by", ["limit", ";"])
     if order_part and not ignore_order_by:
         order_part = _apply_alias_map(order_part, alias_map)
+        order_part = _apply_column_alias(order_part, column_alias_map) # Terjemahkan alias
         for col in _split_top_level(order_part, ","):
             col_norm = re.sub(r"\s+", " ", col.strip())
             col_norm = re.sub(r"\s+(asc|desc)\b", "", col_norm, flags=re.IGNORECASE).strip()
@@ -596,7 +627,7 @@ def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
             if col_norm:
                 components.add(f"ORDER:{col_norm.lower()}")
 
-    # LIMIT
+    # --- Komponen LIMIT ---
     limit_part = _extract_clause(sql, "limit", [";"])
     if limit_part:
         m = re.search(r"\b(\d+)\b", limit_part)
@@ -604,7 +635,6 @@ def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
             components.add(f"LIMIT:{m.group(1)}")
 
     return components
-
 
 @dataclass
 class PRF1:
