@@ -1,0 +1,20 @@
+Kriteria Kesulitan Query Text2SQL
+
+1. Easy (Mudah)
+   - Melibatkan hanya 1 tabel (No JOIN).
+   - Menggunakan klausa dasar: SELECT, WHERE, ORDER BY, LIMIT.
+   - Pengecualian: Tidak mengandung agregasi kelompok (GROUP BY) atau subquery (Nested Query).
+
+2. Medium (Menengah)
+   - Melibatkan penggabungan tabel dasar (JOIN 2 tabel) ATAU agregasi data.
+   - Fitur SQL: JOIN, GROUP BY, fungsi agregasi dasar (COUNT, SUM, AVG, MAX, MIN).
+   - Pengecualian: Tidak mengandung HAVING clause yang rumit atau Nested Query (subquery).
+
+3. Hard (Sulit)
+   - Melibatkan manipulasi data tingkat lanjut (Advanced aggregation & condition).
+   - Fitur SQL: Menggunakan kombinasi JOIN dan GROUP BY, ditambah HAVING clause, aggregasi bertingkat, atau pengurutan dari hasil fungsi agregasi kompleks (misalnya: mencari rata-rata, digabungkan lalu diambil top N nya).
+   - Pengecualian: Tidak menggunakan Nested Query secara penuh di klausa utama (sebisa mungkin dapat diselesaikan via JOIN/GROUP BY/HAVING).
+
+4. Extra / Nested Query (Ekstra)
+   - Kriteria wajib: Mengandung minimal satu subquery atau Nested Query.
+   - Fitur SQL: Subquery bersarang di dalam SELECT, FROM, atau WHERE clause (contoh: WHERE col = (SELECT MAX(...) FROM ...)), atau klausa seperti IN (SELECT ...), ALL, ANY.

@@ -1,0 +1,789 @@
+Evaluation Report (growntruth)
+===========================
+
+Records: 80
+Average Inference Time (s): 958.3677
+Component Matching (micro) Precision: 0.4650
+Component Matching (micro) Recall:    0.4582
+Component Matching (micro) F1:        0.4615
+Schema Validity: 0.2875  (valid 23/80)
+
+Component Matching Breakdown (by JOIN usage in gold_sql):
+- No JOIN:  n=40 | P=0.3553 | R=0.3649 | F1=0.3600 (TP=54, FP=98, FN=94)
+- JOIN:     n=40 | P=0.5172 | R=0.5000 | F1=0.5085 (TP=165, FP=154, FN=165)
+
+Component Matching Breakdown (by Type):
+- Easy      : n=22  | P=0.3947 | R=0.4000 | F1=0.3974 | Avg Inf Time=835.1098s (TP=30, FP=46, FN=45)
+- Hard      : n=12  | P=0.5152 | R=0.4636 | F1=0.4880 | Avg Inf Time=1206.8349s (TP=51, FP=48, FN=59)
+- Medium    : n=46  | P=0.4662 | R=0.4710 | F1=0.4686 | Avg Inf Time=952.4996s (TP=138, FP=158, FN=155)
+
+Execution Accuracy Breakdown (MySQL):
+- AVG:      0.0000  (evaluated 80 items | EX=1: 0, EX=0: 0, Error: 80)
+- No JOIN:  0.0000  (evaluated 40 items)
+- JOIN:     0.0000  (evaluated 40 items)
+
+Execution Accuracy Breakdown (by Type):
+- Easy      : 0.0000  (evaluated 22 items)
+- Hard      : 0.0000  (evaluated 12 items)
+- Medium    : 0.0000  (evaluated 46 items)
+
+MySQL DB: root@127.0.0.1:3306/llm_text_to_sql
+
+Per-test details:
+
+TEST 01 [Medium]
+question: Show 10 employees with their business unit and engagement score.
+schema_valid: 0
+schema_violations: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit, business_units.unit_id, employee_data.unit_id
+gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, bu.business_unit, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id JOIN business_units AS bu ON bu.unit_id = ed.unit_id LIMIT 10;
+score: EX=0 | F1=0.7778 | P=0.7000 | R=0.8750 (TP=7, FP=3, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 02 [Medium]
+question: Display a list of 10 employees along with their business unit and engagement survey date.
+schema_valid: 0
+schema_violations: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit, employee_engagement.engagement_survey_date, business_units.unit_id, employee_engagement.business_unit_id
+gold_answer: SELECT ed.emp_id, ed.business_unit, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, bunit.business_unit, ee.engagement_survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id JOIN business_units AS bunit ON bunit.unit_id = ee.business_unit_id ORDER BY ed.emp_id LIMIT 10;
+score: EX=0 | F1=0.4706 | P=0.4000 | R=0.5714 (TP=4, FP=6, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 03 [Medium]
+question: For employees who are still working, show 20 engagement survey results with employee ID, survey date, and engagement score.
+schema_valid: 1
+gold_answer: SELECT ed.emp_id, ee.survey_date, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY ee.survey_date DESC LIMIT 20;
+pred_answer: SELECT ed.first_name, ed.last_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL;
+score: EX=0 | F1=0.4286 | P=0.5000 | R=0.3750 (TP=3, FP=3, FN=5)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 04 [Medium]
+question: Show 20 training records with the employee ID, training date, and training location.
+schema_valid: 1
+gold_answer: SELECT ed.emp_id, td.training_date, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 20;
+pred_answer: SELECT ed.first_name, ed.last_name FROM employee_data AS ed;
+score: EX=0 | F1=0.2000 | P=0.3333 | R=0.1429 (TP=1, FP=2, FN=6)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 05 [Medium]
+question: For employees who are still working, show 20 training records with the trainer and training cost.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_engagement.trainer_name
+gold_answer: SELECT ed.emp_id, td.trainer, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL LIMIT 20;
+pred_answer: SELECT ed.first_name, ed.last_name, ee.trainer_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL;
+score: EX=0 | F1=0.1333 | P=0.1429 | R=0.1250 (TP=1, FP=6, FN=7)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 06 [Medium]
+question: Show 10 training records with employee ID, first name, last name, training program name, and training date.
+schema_valid: 1
+gold_answer: SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_program_name, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name FROM employee_data AS ed;
+score: EX=0 | F1=0.1667 | P=0.3333 | R=0.1111 (TP=1, FP=2, FN=8)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 07 [Medium]
+question: Display 10 engagement surveys including the employee first name and engagement score.
+schema_valid: 1
+gold_answer: SELECT ed.first_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;
+pred_answer: SELECT ed.first_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id ORDER BY ee.engagement_score DESC LIMIT 10;
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=6, FP=0, FN=0)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 08 [Medium]
+question: For employees with performance score 'Fully Meets', show their employee ID, current rating, and engagement score.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.current_rating
+gold_answer: SELECT ed.emp_id, ed.current_employee_rating, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' DESC;
+pred_answer: SELECT ed.emp_id, ed.current_rating FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets';
+score: EX=0 | F1=0.6154 | P=0.6667 | R=0.5714 (TP=4, FP=2, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 09 [Easy]
+question: Show the 10 engagement survey records with the highest work life balance score.
+schema_valid: 1
+gold_answer: SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id ORDER BY ee.engagement_score DESC LIMIT 10;
+score: EX=0 | F1=0.3077 | P=0.2500 | R=0.4000 (TP=2, FP=6, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 10 [Hard]
+question: For employees with active status, show the average work life balance score per employee for 10 employees.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.work_life_balance_score
+gold_answer: SELECT ee.employee_id, AVG(ee.work_life_balance_score) AS avg_work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'Active' GROUP BY ee.employee_id LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'active' GROUP BY ed.emp_id ORDER BY ed.work_life_balance_score DESC LIMIT 10;
+score: EX=0 | F1=0.6250 | P=0.6250 | R=0.6250 (TP=5, FP=3, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 11 [Easy]
+question: Count the total number of employees in the company.
+schema_valid: 1
+gold_answer: SELECT COUNT(*) AS employee_count FROM employee_data;
+pred_answer: SELECT COUNT(*) FROM employee_data;
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 12 [Medium]
+question: Count the number of employees in each business unit.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.last_unit
+gold_answer: SELECT business_unit, COUNT(*) AS employee_count FROM employee_data GROUP BY business_unit;
+pred_answer: SELECT ed.first_name, ed.last_unit AS business_unit FROM employee_data AS ed;
+score: EX=0 | F1=0.2857 | P=0.3333 | R=0.2500 (TP=1, FP=2, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 13 [Easy]
+question: Display a list of distinct business units.
+schema_valid: 1
+gold_answer: SELECT DISTINCT employee_data.business_unit FROM employee_data;
+pred_answer: SELECT DISTINCT business_unit FROM employee_data;
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 14 [Medium]
+question: Count engagement surveys for each survey date.
+schema_valid: 1
+gold_answer: SELECT employee_engagement.survey_date, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.survey_date;
+pred_answer: SELECT COUNT(*) FROM employee_engagement AS ee;
+score: EX=0 | F1=0.6667 | P=1.0000 | R=0.5000 (TP=2, FP=0, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 15 [Easy]
+question: Count the total number of training sessions in the training and development.
+schema_valid: 0
+schema_violations: Unknown tables: training_sessions
+gold_answer: SELECT COUNT(*) AS training_count FROM training_and_development;
+pred_answer: SELECT COUNT(*) FROM training_sessions AS ts;
+score: EX=0 | F1=0.5000 | P=0.5000 | R=0.5000 (TP=1, FP=1, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 16 [Medium]
+question: Calculate the total training cost for each training program name.
+schema_valid: 0
+schema_violations: Unknown tables: training_programs
+gold_answer: SELECT training_and_development.training_program_name, SUM(training_and_development.training_cost) AS total_training_cost FROM training_and_development GROUP BY training_and_development.training_program_name;
+pred_answer: SELECT training_program_name, SUM(training_cost) AS total_training_cost FROM training_programs GROUP BY training_program_name;
+score: EX=0 | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 17 [Medium]
+question: Show how many training sessions each trainer conducted.
+schema_valid: 0
+schema_violations: Unknown tables: training_sessions | Unknown qualified columns: training_sessions.trainer_id
+gold_answer: SELECT td.trainer, COUNT(*) AS training_count FROM training_and_development td GROUP BY td.trainer;
+pred_answer: SELECT COUNT(*) FROM training_sessions AS ts JOIN employee_data AS ed ON ts.trainer_id = ed.emp_id GROUP BY ed.emp_id;
+score: EX=0 | F1=0.2222 | P=0.2000 | R=0.2500 (TP=1, FP=4, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 18 [Easy]
+question: Show the 10 applicants with the highest desired salary.
+schema_valid: 0
+schema_violations: Unknown tables: applicants | Unknown qualified columns: applicants.first_name, applicants.last_name, applicants.desired_salary
+gold_answer: SELECT recruitment_data.applicant_id, recruitment_data.desired_salary FROM recruitment_data ORDER BY recruitment_data.desired_salary DESC LIMIT 10;
+pred_answer: SELECT applicants.first_name, applicants.last_name, applicants.desired_salary FROM applicants;
+score: EX=0 | F1=0.2222 | P=0.2500 | R=0.2000 (TP=1, FP=3, FN=4)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 19 [Easy]
+question: Find the maximum desired salary among applicants.
+schema_valid: 0
+schema_violations: Unknown tables: applicant_data
+gold_answer: SELECT MAX(recruitment_data.desired_salary) AS max_desired_salary FROM recruitment_data;
+pred_answer: SELECT MAX(desired_salary) FROM applicant_data;
+score: EX=0 | F1=0.5000 | P=0.5000 | R=0.5000 (TP=1, FP=1, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 20 [Hard]
+question: List the employee ID, department type, and the total count of training sessions for the 10 employees who have attended the most trainings.
+schema_valid: 0
+schema_violations: Unknown tables: training_sessions | Unknown qualified columns: training_sessions.train_session_id, training_sessions.employee_id
+gold_answer: SELECT ed.emp_id, ed.department_type, COUNT(td.id) AS training_count FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.department_type ORDER BY training_count DESC LIMIT 10;
+pred_answer: SELECT ed.emp_id, ed.department_type, COUNT(ts.train_session_id) AS total_trainings FROM employee_data AS ed JOIN training_sessions AS ts ON ts.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.department_type ORDER BY total_trainings DESC LIMIT 10;
+score: EX=0 | F1=0.6000 | P=0.6000 | R=0.6000 (TP=6, FP=4, FN=4)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 21 [Easy]
+question: Show 10 training records with the highest cost.
+schema_valid: 0
+schema_violations: Unknown tables: training_records
+gold_answer: SELECT training_and_development.employee_id, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
+pred_answer: SELECT * FROM training_records;
+score: EX=0 | F1=0.0000 | P=0.0000 | R=0.0000 (TP=0, FP=2, FN=5)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 22 [Medium]
+question: For each business unit, find the highest current employee rating
+schema_valid: 1
+gold_answer: SELECT business_unit, MAX(current_employee_rating) AS max_current_employee_rating FROM employee_data GROUP BY business_unit;
+pred_answer: SELECT ed.first_name, ed.last_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE bu.current_status = 'active' ORDER BY bu.id DESC LIMIT 10;
+score: EX=0 | F1=0.1667 | P=0.1250 | R=0.2500 (TP=1, FP=7, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 23 [Easy]
+question: Display a list of 10 employees including their ID, first name, and last name.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.id
+gold_answer: SELECT emp_id, first_name, last_name FROM employee_data ORDER BY emp_id ASC LIMIT 10;
+pred_answer: SELECT ed.id, ed.first_name, ed.last_name FROM employee_data AS ed;
+score: EX=0 | F1=0.6667 | P=0.7500 | R=0.6000 (TP=3, FP=1, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 24 [Easy]
+question: Calculate the average training cost.
+schema_valid: 0
+schema_violations: Unknown tables: training_data
+gold_answer: SELECT AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development;
+pred_answer: SELECT avg(training_cost) FROM training_data;
+score: EX=0 | F1=0.5000 | P=0.5000 | R=0.5000 (TP=1, FP=1, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 25 [Easy]
+question: Calculate the overall average desired salary.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.desired_salary
+gold_answer: SELECT AVG(recruitment_data.desired_salary) AS avg_desired_salary FROM recruitment_data;
+pred_answer: SELECT AVG(ed.desired_salary) FROM employee_data AS ed;
+score: EX=0 | F1=0.5000 | P=0.5000 | R=0.5000 (TP=1, FP=1, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 26 [Easy]
+question: Show the distinct termination types.
+schema_valid: 1
+gold_answer: SELECT DISTINCT termination_type FROM employee_data;
+pred_answer: SELECT DISTINCT termination_type FROM employee_data AS ed;
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 27 [Medium]
+question: What is the average engagement score per survey date.
+schema_valid: 0
+schema_violations: Unknown tables: survey_data | Unknown qualified columns: employee_engagement.survey_id, survey_data.survey_id, survey_data.survey_date | Unknown unqualified columns: sql
+gold_answer: SELECT employee_engagement.survey_date, AVG(employee_engagement.engagement_score) AS avg_engagement_score FROM employee_engagement GROUP BY employee_engagement.survey_date;
+pred_answer: SELECT avg(engagement_score) FROM employee_engagement AS ee JOIN survey_data AS sd ON ee.survey_id = sd.survey_id GROUP BY sd.survey_date SQL:;
+score: EX=0 | F1=0.4444 | P=0.4000 | R=0.5000 (TP=2, FP=3, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 28 [Medium]
+question: Show how many training records there are for each location.
+schema_valid: 0
+schema_violations: Unknown tables: training_records
+gold_answer: SELECT td.location, COUNT(*) AS training_count FROM training_and_development td GROUP BY td.location;
+pred_answer: SELECT COUNT(*) FROM training_records AS tr;
+score: EX=0 | F1=0.3333 | P=0.5000 | R=0.2500 (TP=1, FP=1, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 29 [Easy]
+question: Count the total number of applicants in the recruitment.
+schema_valid: 0
+schema_violations: Unknown tables: recruitment
+gold_answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data;
+pred_answer: SELECT COUNT(*) FROM recruitment AS r;
+score: EX=0 | F1=0.5000 | P=0.5000 | R=0.5000 (TP=1, FP=1, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 30 [Medium]
+question: Calculate the average training cost for each training type.
+schema_valid: 0
+schema_violations: Unknown tables: training_cost | Unknown qualified columns: training_cost.training_type, training_cost.cost
+gold_answer: SELECT training_and_development.training_type, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_type;
+pred_answer: SELECT tc.training_type, AVG(tc.cost) FROM training_cost AS tc GROUP BY tc.training_type;
+score: EX=0 | F1=0.5000 | P=0.5000 | R=0.5000 (TP=2, FP=2, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 31 [Medium]
+question: Count employees in each division.
+schema_valid: 1
+gold_answer: SELECT employee_data.division, COUNT(employee_data.emp_id) FROM employee_data GROUP BY employee_data.division;
+pred_answer: SELECT ed.division, COUNT(*) FROM employee_data AS ed GROUP BY ed.division;
+score: EX=0 | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 32 [Medium]
+question: Calculate the average current employee rating grouped by gender code.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.rating
+gold_answer: SELECT employee_data.gender_code, AVG(employee_data.current_employee_rating) AS avg_rating FROM employee_data GROUP BY employee_data.gender_code ORDER BY avg_rating DESC;
+pred_answer: SELECT ed.gender_code, AVG(ed.rating) FROM employee_data AS ed GROUP BY ed.gender_code;
+score: EX=0 | F1=0.5000 | P=0.5000 | R=0.5000 (TP=2, FP=2, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 33 [Medium]
+question: Show how many employees there are for each performance score.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.employee_id, employee_engagement.performance_score
+gold_answer: SELECT employee_data.performance_score, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.performance_score;
+pred_answer: SELECT ed.employee_id, ee.performance_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id;
+score: EX=0 | F1=0.2222 | P=0.2000 | R=0.2500 (TP=1, FP=4, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 34 [Easy]
+question: Count engagement surveys where the satisfaction score equals 5.
+schema_valid: 0
+schema_violations: Unknown tables: engagement_survey
+gold_answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_engagement.satisfaction_score = 5;
+pred_answer: SELECT COUNT(*) FROM engagement_survey AS es;
+score: EX=0 | F1=0.4000 | P=0.5000 | R=0.3333 (TP=1, FP=1, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 35 [Medium]
+question: Count training sessions grouped by training outcome.
+schema_valid: 0
+schema_violations: Unknown tables: training_outcomes, training_sessions | Unknown qualified columns: training_sessions.outcome_id, training_outcomes.id
+gold_answer: SELECT training_and_development.training_outcome, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.training_outcome;
+pred_answer: SELECT COUNT(*) FROM training_sessions AS ts JOIN training_outcomes AS to ON ts.outcome_id = to.id;
+score: EX=0 | F1=0.2500 | P=0.2500 | R=0.2500 (TP=1, FP=3, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 36 [Medium]
+question: Show each country along with the total count of applicants from that country.
+schema_valid: 0
+schema_violations: Unknown tables: applicants
+gold_answer: SELECT country, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY country;
+pred_answer: SELECT * FROM applicants;
+score: EX=0 | F1=0.0000 | P=0.0000 | R=0.0000 (TP=0, FP=2, FN=4)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 37 [Easy]
+question: Display the employee ID, first name, last name, and termination type for employees who have an involuntary termination type.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_engagement.termination_type
+gold_answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.termination_type FROM employee_data WHERE employee_data.termination_type = 'Involuntary';
+pred_answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.termination_type FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.termination_type = 'involuntary';
+score: EX=0 | F1=0.1429 | P=0.1250 | R=0.1667 (TP=1, FP=7, FN=5)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 38 [Medium]
+question: Display the top 10 job titles with the highest number of employees.
+schema_valid: 1
+gold_answer: SELECT employee_data.title, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.title LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name FROM employee_data AS ed;
+score: EX=0 | F1=0.2500 | P=0.3333 | R=0.2000 (TP=1, FP=2, FN=4)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 39 [Easy]
+question: Count engagement surveys where the engagement score equals 1.
+schema_valid: 0
+schema_violations: Unknown tables: engagement_survey
+gold_answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_engagement.engagement_score = 1;
+pred_answer: SELECT COUNT(*) FROM engagement_survey;
+score: EX=0 | F1=0.4000 | P=0.5000 | R=0.3333 (TP=1, FP=1, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 40 [Medium]
+question: Calculate the average training duration (in days) for each training type.
+schema_valid: 0
+schema_violations: Unknown tables: trainings | Unknown qualified columns: trainings.training_type, trainings.training_duration
+gold_answer: SELECT training_and_development.training_type, AVG(training_and_development.training_duration_days) AS avg_duration_days FROM training_and_development GROUP BY training_and_development.training_type;
+pred_answer: SELECT trainings.training_type, AVG(trainings.training_duration) AS avg_training_duration FROM trainings GROUP BY trainings.training_type;
+score: EX=0 | F1=0.5000 | P=0.5000 | R=0.5000 (TP=2, FP=2, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 41 [Easy]
+question: Show 10 training sessions with the highest training cost.
+schema_valid: 0
+schema_violations: Unknown tables: training_sessions
+gold_answer: SELECT training_and_development.employee_id, training_and_development.training_date, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
+pred_answer: SELECT * FROM training_sessions;
+score: EX=0 | F1=0.0000 | P=0.0000 | R=0.0000 (TP=0, FP=2, FN=6)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 42 [Medium]
+question: Count applicants for each education level.
+schema_valid: 0
+schema_violations: Unknown tables: applicant_info | Unknown qualified columns: employee_data.education_level, applicant_info.applicant_id
+gold_answer: SELECT education_level, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY education_level;
+pred_answer: SELECT ed.education_level, COUNT(*) FROM employee_data AS ed JOIN applicant_info AS ai ON ed.emp_id = ai.applicant_id GROUP BY ed.education_level;
+score: EX=0 | F1=0.0000 | P=0.0000 | R=0.0000 (TP=0, FP=6, FN=4)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 43 [Easy]
+question: Display a list of 20 active employees (where exit_date is NULL), including their IDs and names.
+schema_valid: 1
+gold_answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.exit_date FROM employee_data WHERE employee_data.exit_date IS NULL LIMIT 20;
+pred_answer: SELECT ed.emp_id, ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.exit_date IS NULL;
+score: EX=0 | F1=0.6667 | P=0.8000 | R=0.5714 (TP=4, FP=1, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 44 [Medium]
+question: Calculate the average training cost for each training outcome.
+schema_valid: 0
+schema_violations: Unknown tables: training_cost, training_outcome | Unknown qualified columns: training_cost.training_cost, training_cost.training_outoutcome_id, training_outcome.training_outoutcome_id
+gold_answer: SELECT training_and_development.training_outcome, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_outcome;
+pred_answer: SELECT tc.training_cost FROM training_cost AS tc JOIN training_outcome AS to ON tc.training_outoutcome_id = to.training_outoutcome_id GROUP BY tc.training_cost;
+score: EX=0 | F1=0.0000 | P=0.0000 | R=0.0000 (TP=0, FP=5, FN=4)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 45 [Easy]
+question: Count the number of applicants who have at least 5 years of experience.
+schema_valid: 0
+schema_violations: Unknown tables: applicants
+gold_answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data WHERE recruitment_data.years_of_experience >= 5;
+pred_answer: SELECT COUNT(*) FROM applicants;
+score: EX=0 | F1=0.4000 | P=0.5000 | R=0.3333 (TP=1, FP=1, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 46 [Easy]
+question: Display 10 engagement surveys including the employee ID and engagement score.
+schema_valid: 1
+gold_answer: SELECT employee_engagement.employee_id, employee_engagement.engagement_score FROM employee_engagement LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id ORDER BY ee.engagement_score DESC LIMIT 10;
+score: EX=0 | F1=0.4000 | P=0.3333 | R=0.5000 (TP=2, FP=4, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 47 [Medium]
+question: Count how many engagement surveys there are for each engagement score.
+schema_valid: 1
+gold_answer: SELECT employee_engagement.engagement_score, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.engagement_score;
+pred_answer: SELECT * FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'active' AND ee.engagement_score > 0;
+score: EX=0 | F1=0.2000 | P=0.1667 | R=0.2500 (TP=1, FP=5, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 48 [Easy]
+question: What is the total number of unique employees who participated in the engagement survey.
+schema_valid: 1
+gold_answer: SELECT COUNT(DISTINCT employee_id) AS num_employees_with_survey FROM employee_engagement;
+pred_answer: SELECT count(*) FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.emp_id;
+score: EX=0 | F1=0.2857 | P=0.2000 | R=0.5000 (TP=1, FP=4, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 49 [Easy]
+question: Display 10 distinct states from the recruitment data.
+schema_valid: 1
+gold_answer: SELECT DISTINCT recruitment_data.state FROM recruitment_data ORDER BY recruitment_data.state ASC LIMIT 10;
+pred_answer: SELECT DISTINCT state FROM recruitment_data;
+score: EX=0 | F1=0.8000 | P=1.0000 | R=0.6667 (TP=2, FP=0, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 50 [Easy]
+question: Calculate the total training cost.
+schema_valid: 0
+schema_violations: Unknown tables: on, relationships
+gold_answer: SELECT SUM(training_and_development.training_cost) AS total_training_cost FROM training_and_development;
+pred_answer: SELECT -- No columns are explicitly listed, so we use all available columns. ed.training_cost, ee.engagement_score FROM -- We can only join on the allowed relationship. employee_engagement AS ee JOIN -- We must use the exact ON clause provided in ALLOWED JOIN RELATIONSHIPS. employee_data AS ed ON ee.employee_id = ed.emp_id;
+score: EX=0 | F1=0.0000 | P=0.0000 | R=0.0000 (TP=0, FP=8, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 51 [Medium]
+question: Show 10 engagement survey records with employee first name, last name, and engagement score.
+schema_valid: 1
+gold_answer: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id ORDER BY ee.engagement_score DESC LIMIT 10;
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 52 [Medium]
+question: Show 10 training records with employee first name, last name, and training program name.
+schema_valid: 0
+schema_violations: Unknown tables: training_programs | Unknown qualified columns: employee_engagement.program_name, training_programs.training_id, employee_engagement.training_id
+gold_answer: SELECT ed.first_name, ed.last_name, td.training_program_name FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, ee.program_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id JOIN training_programs AS tp ON tp.training_id = ee.training_id LIMIT 10;
+score: EX=0 | F1=0.5000 | P=0.4444 | R=0.5714 (TP=4, FP=5, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 53 [Medium]
+question: Show 10 active employees with their employee ID, first name, and survey date.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.survey_date
+gold_answer: SELECT ed.emp_id, ed.first_name, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.survey_date DESC LIMIT 10;
+pred_answer: SELECT ed.emp_id, ed.first_name, ed.survey_date FROM employee_data AS ed WHERE ed.employee_status = 'active' LIMIT 10;
+score: EX=0 | F1=0.2857 | P=0.3333 | R=0.2500 (TP=2, FP=4, FN=6)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 54 [Medium]
+question: Show 20 training records with employee name, business unit, and training date.
+schema_valid: 0
+schema_violations: Unknown tables: business_units, training | Unknown qualified columns: business_units.business_unit, training.training_date, employee_data.bu_id, business_units.bu_id, training.employee_id
+gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
+pred_answer: SELECT ed.first_name, ed.last_name, bu.business_unit, trn.training_date FROM employee_data AS ed JOIN business_units AS bu ON ed.bu_id = bu.bu_id JOIN training AS trn ON ed.emp_id = trn.employee_id LIMIT 20;
+score: EX=0 | F1=0.4444 | P=0.4000 | R=0.5000 (TP=4, FP=6, FN=4)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 55 [Medium]
+question: Show 10 training records with employee first name, last name, and trainer.
+schema_valid: 0
+schema_violations: Unknown tables: training_records | Unknown qualified columns: training_records.training_date, training_records.employee_id
+gold_answer: SELECT ed.first_name, ed.last_name, td.trainer FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, tr.training_date FROM employee_data AS ed JOIN training_records AS tr ON ed.emp_id = tr.employee_id LIMIT 10;
+score: EX=0 | F1=0.5714 | P=0.5714 | R=0.5714 (TP=4, FP=3, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 56 [Medium]
+question: Show employees with satisfaction score 5 and include their employee ID, first name, last name, and engagement score.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.satisfaction_score
+gold_answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.satisfaction_score = 5;
+pred_answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.satisfaction_score = 5;
+score: EX=0 | F1=0.8750 | P=0.8750 | R=0.8750 (TP=7, FP=1, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 57 [Medium]
+question: Show 10 training records with employee first name, last name, and training cost.
+schema_valid: 0
+schema_violations: Unknown tables: training_records | Unknown qualified columns: training_records.training_id, training_records.training_cost, training_records.emp_id
+gold_answer: SELECT ed.first_name, ed.last_name, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_cost DESC LIMIT 10;
+pred_answer: SELECT tr.training_id, ed.first_name, ed.last_name, tr.training_cost FROM training_records AS tr JOIN employee_data AS ed ON tr.emp_id = ed.emp_id LIMIT 10;
+score: EX=0 | F1=0.5333 | P=0.5000 | R=0.5714 (TP=4, FP=4, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 58 [Medium]
+question: Show 20 training records with employee ID, title, and training outcome.
+schema_valid: 1
+gold_answer: SELECT ed.emp_id, ed.title, td.training_outcome FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 20;
+pred_answer: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id LIMIT 20;
+score: EX=0 | F1=0.2857 | P=0.2857 | R=0.2857 (TP=2, FP=5, FN=5)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 59 [Medium]
+question: Show employees with engagement score 1 and include their first name, last name, and work life balance score.
+schema_valid: 1
+gold_answer: SELECT ed.first_name, ed.last_name, ee.work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 1;
+pred_answer: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 1;
+score: EX=0 | F1=0.8571 | P=0.8571 | R=0.8571 (TP=6, FP=1, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 60 [Hard]
+question: Show the average engagement score for each business unit.
+schema_valid: 1
+gold_answer: SELECT ed.business_unit, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY avg_engagement_score DESC;
+pred_answer: SELECT avg(ee.engagement_score) , business_unit FROM employee_engagement AS ee JOIN employee_data AS ed ON ee.employee_id = ed.emp_id GROUP BY business_unit;
+score: EX=0 | F1=0.6667 | P=0.6667 | R=0.6667 (TP=4, FP=2, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 61 [Medium]
+question: Show 10 survey records with employee name, division, and survey date.
+schema_valid: 0
+schema_violations: Unknown tables: division, employee_survey | Unknown qualified columns: division.division_name, employee_survey.employee_id, employee_survey.division_id, division.division_id, employee_engagement.employee_survey_id, employee_survey.survey_id | Unknown unqualified columns: survey_id
+gold_answer: SELECT ed.first_name, ed.last_name, ed.division, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
+pred_answer: SELECT survey_id, ed.first_name, ed.last_name, div.division_name, ee.survey_date FROM employee_data AS ed JOIN employee_survey AS es ON es.employee_id = ed.emp_id JOIN division AS div ON es.division_id = div.division_id JOIN employee_engagement AS ee ON ee.employee_survey_id = es.survey_id LIMIT 10;
+score: EX=0 | F1=0.5714 | P=0.4615 | R=0.7500 (TP=6, FP=7, FN=2)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 62 [Medium]
+question: Show 10 training records with employee ID, first name, and training duration in days.
+schema_valid: 0
+schema_violations: Unknown tables: training_records | Unknown qualified columns: training_records.training_id, training_records.training_duration_in_days, training_records.emp_id
+gold_answer: SELECT ed.emp_id, ed.first_name, td.training_duration_days FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_duration_days DESC LIMIT 10;
+pred_answer: SELECT tr.training_id, ed.emp_id, ed.first_name, tr.training_duration_in_days FROM training_records AS tr JOIN employee_data AS ed ON tr.emp_id = ed.emp_id LIMIT 10;
+score: EX=0 | F1=0.5333 | P=0.5000 | R=0.5714 (TP=4, FP=4, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 63 [Medium]
+question: Show the first name, last name, and training location for the 10 most recent training records of active employees.
+schema_valid: 0
+schema_violations: Unknown tables: training_records | Unknown qualified columns: training_records.train_location, training_records.employee_id, training_records.train_date
+gold_answer: SELECT ed.first_name, ed.last_name, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_date DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, tr.train_location FROM employee_data AS ed JOIN training_records AS tr ON ed.emp_id = tr.employee_id WHERE ed.employee_status = 'active' ORDER BY tr.train_date DESC LIMIT 10;
+score: EX=0 | F1=0.4444 | P=0.4444 | R=0.4444 (TP=4, FP=5, FN=5)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 64 [Medium]
+question: Show employees with performance score Fully Meets and include their employee ID, current rating, and satisfaction score.
+schema_valid: 0
+schema_violations: Unknown tables: employee_performance | Unknown qualified columns: employee_performance.employee_id, employee_performance.performance_score | Unknown unqualified columns: fully, meets
+gold_answer: SELECT ed.emp_id, ed.current_employee_rating, ee.satisfaction_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets';
+pred_answer: SELECT ed.first_name, ed.last_name, ee.employee_id, ee.current_rating, ee.satisfaction_score FROM employee_data AS ed JOIN employee_performance AS ep ON ep.employee_id = ed.emp_id WHERE ep.performance_score Fully Meets 1.0;
+score: EX=0 | F1=0.1250 | P=0.1111 | R=0.1429 (TP=1, FP=8, FN=6)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 65 [Medium]
+question: Display only the employee's first name, last name, and training type for 10 training sessions.
+schema_valid: 0
+schema_violations: Unknown tables: training_sessions, training_types | Unknown qualified columns: training_types.training_type, training_sessions.employee_id, training_types.training_type_id, training_sessions.training_type_id
+gold_answer: SELECT ed.first_name, ed.last_name, td.training_type FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, tt.training_type FROM employee_data AS ed JOIN training_sessions AS ts ON ts.employee_id = ed.emp_id JOIN training_types AS tt ON tt.training_type_id = ts.training_type_id LIMIT 10;
+score: EX=0 | F1=0.5000 | P=0.4444 | R=0.5714 (TP=4, FP=5, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 66 [Medium]
+question: Find the 10 active employees with the highest engagement scores. Display their first name, last name, title, business unit, and their engagement score.
+schema_valid: 0
+schema_violations: Unknown tables: employees | Unknown qualified columns: employees.title, employees.emp_id, employee_data.active
+gold_answer: SELECT ed.first_name, ed.last_name, ed.title, ed.business_unit, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.engagement_score DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, e.title, bu.business_unit, ee.engagement_score FROM employee_data AS ed JOIN employees AS e ON ed.emp_id = e.emp_id JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.active = 'Y' ORDER BY ee.engagement_score DESC LIMIT 10;
+score: EX=0 | F1=0.6667 | P=0.6154 | R=0.7273 (TP=8, FP=5, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 67 [Medium]
+question: Select strictly these 5 columns: first name, last name, department type, training outcome, and training date. Order by training date descending and limit the output to 10.
+schema_valid: 0
+schema_violations: Unknown tables: training | Unknown qualified columns: training.employee_id
+gold_answer: SELECT ed.first_name, ed.last_name, ed.department_type, td.training_outcome, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, d.department_type, t.training_outcome, t.training_date FROM employee_data AS ed JOIN training ON ed.emp_id = training.employee_id ORDER BY t.training_date DESC LIMIT 10;
+score: EX=0 | F1=0.4000 | P=0.4000 | R=0.4000 (TP=4, FP=6, FN=6)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 68 [Hard]
+question: Calculate the average engagement score for each division, and order the results from highest to lowest.
+schema_valid: 1
+gold_answer: SELECT ed.division, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.division ORDER BY avg_engagement_score DESC;
+pred_answer: SELECT avg(ee.engagement_score) , division FROM employee_engagement AS ee JOIN employee_data AS ed ON ee.employee_id = ed.emp_id GROUP BY division ORDER BY avg(ee.engagement_score) DESC LIMIT 10;
+score: EX=0 | F1=0.5333 | P=0.5000 | R=0.5714 (TP=4, FP=4, FN=3)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 69 [Hard]
+question: For each employee, find the maximum value of their survey date. Display the employee's first name, the employee's last name, the employee's business unit, and this calculated maximum survey date. Order the results by this maximum date in descending order and limit to 10.
+schema_valid: 0
+schema_violations: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit, employee_data.survey_date, business_units.emp_id
+gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, MAX(ee.survey_date) AS latest_survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY latest_survey_date DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, bu.business_unit, MAX(ed.survey_date) AS max_survey_date FROM employee_data AS ed JOIN business_units AS bu ON ed.emp_id = bu.emp_id GROUP BY ed.emp_id ORDER BY max_survey_date DESC LIMIT 10;
+score: EX=0 | F1=0.4348 | P=0.5000 | R=0.3846 (TP=5, FP=5, FN=8)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 70 [Hard]
+question: Display the business unit and the total count of training sessions for each business unit in the employee data. Group the results by business unit and order the count in descending order.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.last_id
+gold_answer: SELECT ed.business_unit, COUNT(*) AS training_count FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY training_count DESC;
+pred_answer: SELECT ed.first_name, ed.last_id, ed.employee_status FROM employee_data AS ed;
+score: EX=0 | F1=0.1818 | P=0.2500 | R=0.1429 (TP=1, FP=3, FN=6)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 71 [Hard]
+question: Calculate the sum of training costs for each employee. Display the first name, last name, department type, and the sum of training costs for the top 10 highest costs.
+schema_valid: 0
+schema_violations: Unknown tables: training_costs | Unknown qualified columns: training_costs.training_cost, training_costs.employee_id
+gold_answer: SELECT ed.first_name, ed.last_name, ed.department_type, SUM(td.training_cost) AS total_training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.department_type ORDER BY total_training_cost DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, ed.department_type, SUM(tc.training_cost) AS total_training_cost FROM employee_data AS ed JOIN training_costs AS tc ON ed.emp_id = tc.employee_id GROUP BY ed.emp_id ORDER BY total_training_cost DESC LIMIT 10;
+score: EX=0 | F1=0.5217 | P=0.6000 | R=0.4615 (TP=6, FP=4, FN=7)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 72 [Hard]
+question: What is the average training duration in days for each employee division? Display the division and the average duration, grouped by division and ordered from longest to shortest.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.training_duration
+gold_answer: SELECT ed.division, AVG(td.training_duration_days) AS avg_training_duration_days FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.division ORDER BY avg_training_duration_days DESC;
+pred_answer: SELECT ed.division, AVG(ed.training_duration) AS avg_training_duration FROM employee_data AS ed GROUP BY ed.division ORDER BY avg_training_duration DESC LIMIT 10;
+score: EX=0 | F1=0.1818 | P=0.2000 | R=0.1667 (TP=1, FP=4, FN=5)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 73 [Medium]
+question: List the first name, last name, survey date, and work life balance score for the 10 active employees with the highest work life balance scores.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_data.active
+gold_answer: SELECT ed.first_name, ed.last_name, ee.survey_date, ee.work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.work_life_balance_score DESC LIMIT 10;
+pred_answer: SELECT * FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.active = 1 ORDER BY ee.work_life_balance_score DESC LIMIT 10;
+score: EX=0 | F1=0.5882 | P=0.7143 | R=0.5000 (TP=5, FP=2, FN=5)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 74 [Medium]
+question: For employees who received an engagement score of 5, display only their first name, last name, department type, and satisfaction score.
+schema_valid: 1
+gold_answer: SELECT ed.first_name, ed.last_name, ed.department_type, ee.satisfaction_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 5;
+pred_answer: SELECT ed.first_name, ed.last_name, ee.satisfaction_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 5;
+score: EX=0 | F1=0.9333 | P=1.0000 | R=0.8750 (TP=7, FP=0, FN=1)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 75 [Hard]
+question: Calculate the sum of training costs per employee division. Display only the division and the total training cost, ordered from the highest total cost to the lowest.
+schema_valid: 0
+schema_violations: Unknown tables: training_costs | Unknown qualified columns: training_costs.training_cost, training_costs.employee_id
+gold_answer: SELECT ed.division, SUM(td.training_cost) AS total_training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.division ORDER BY total_training_cost DESC;
+pred_answer: SELECT ed.division, SUM(tc.training_cost) AS total_training_cost FROM employee_data AS ed JOIN training_costs AS tc ON tc.employee_id = ed.emp_id GROUP BY ed.division ORDER BY total_training_cost DESC LIMIT 10;
+score: EX=0 | F1=0.4000 | P=0.3750 | R=0.4286 (TP=3, FP=5, FN=4)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 76 [Medium]
+question: Retrieve exactly 10 training records, displaying only the employee title, training type, and trainer.
+schema_valid: 0
+schema_violations: Unknown tables: training, training_type | Unknown qualified columns: training.title, training_type.type, training.training_type_id, training_type.id
+gold_answer: SELECT ed.title, td.training_type, td.trainer FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+pred_answer: SELECT training.title, training_type.type FROM training AS t JOIN training_type AS tt ON t.training_type_id = tt.id;
+score: EX=0 | F1=0.0000 | P=0.0000 | R=0.0000 (TP=0, FP=5, FN=7)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 77 [Hard]
+question: What is the average engagement score per department type? Display the department type and the average score, sorted in descending order by the average score.
+schema_valid: 0
+schema_violations: Unknown tables: department | Unknown qualified columns: employee_engagement.department_id, department.dept_id, department.dept_type | Unknown unqualified columns: avg_score
+gold_answer: SELECT ed.department_type, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.department_type ORDER BY avg_engagement_score DESC;
+pred_answer: SELECT avg_score FROM employee_engagement AS ee JOIN department AS d ON ee.department_id = d.dept_id GROUP BY d.dept_type ORDER BY avg_score DESC LIMIT 10;
+score: EX=0 | F1=0.1429 | P=0.1429 | R=0.1429 (TP=1, FP=6, FN=6)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 78 [Hard]
+question: Identify the 10 employees with the highest number of engagement survey records. Display their first name, last name, business unit, and the total count of their surveys.
+schema_valid: 0
+schema_violations: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit, employee_engagement.survey_id, business_units.unit_id, employee_engagement.business_unit_id
+gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, COUNT(ee.id) AS survey_count FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY survey_count DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, bu.business_unit, COUNT(ee.survey_id) AS survey_count FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id JOIN business_units AS bu ON bu.unit_id = ee.business_unit_id GROUP BY ed.emp_id ORDER BY survey_count DESC LIMIT 10;
+score: EX=0 | F1=0.5600 | P=0.5833 | R=0.5385 (TP=7, FP=5, FN=6)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 79 [Medium]
+question: Retrieve exactly 10 of the most recent training records for active employees. Display only their first name, last name, training date, and trainer.
+schema_valid: 0
+schema_violations: Unknown tables: training_records | Unknown qualified columns: training_records.training_date, training_records.trainer_id, training_records.employee_id
+gold_answer: SELECT ed.first_name, ed.last_name, td.training_date, td.trainer FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_date DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, tr.training_date, tr.trainer_id FROM employee_data AS ed JOIN training_records AS tr ON ed.emp_id = tr.employee_id WHERE ed.employee_status = 'active' ORDER BY tr.training_date DESC LIMIT 10;
+score: EX=0 | F1=0.4000 | P=0.4000 | R=0.4000 (TP=4, FP=6, FN=6)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+TEST 80 [Hard]
+question: Find the top 10 employees based on their highest engagement score. You must select the employee's first name, the employee's last name, the employee's business unit, and the calculated maximum engagement score. Group the results by the employee attributes and sort descending by the max score.
+schema_valid: 0
+schema_violations: Unknown qualified columns: employee_engagement.max_engagement_score
+gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, MAX(ee.engagement_score) AS max_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY max_engagement_score DESC LIMIT 10;
+pred_answer: SELECT ed.first_name, ed.last_name, ee.max_engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.first_name, ed.last_name, ee.max_engagement_score ORDER BY ee.max_engagement_score DESC LIMIT 10;
+score: EX=0 | F1=0.6667 | P=0.7273 | R=0.6154 (TP=8, FP=3, FN=5)
+execution_error: MySQL execution failed: (1130, "Host 'localhost' is not allowed to connect to this MariaDB server")
+
+Schema-invalid tests (preview):
+- TEST 01: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit, business_units.unit_id, employee_data.unit_id
+- TEST 02: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit, employee_engagement.engagement_survey_date, business_units.unit_id, employee_engagement.business_unit_id
+- TEST 05: Unknown qualified columns: employee_engagement.trainer_name
+- TEST 08: Unknown qualified columns: employee_data.current_rating
+- TEST 10: Unknown qualified columns: employee_data.work_life_balance_score
+- TEST 12: Unknown qualified columns: employee_data.last_unit
+- TEST 15: Unknown tables: training_sessions
+- TEST 16: Unknown tables: training_programs
+- TEST 17: Unknown tables: training_sessions | Unknown qualified columns: training_sessions.trainer_id
+- TEST 18: Unknown tables: applicants | Unknown qualified columns: applicants.first_name, applicants.last_name, applicants.desired_salary
+- TEST 19: Unknown tables: applicant_data
+- TEST 20: Unknown tables: training_sessions | Unknown qualified columns: training_sessions.train_session_id, training_sessions.employee_id
+- TEST 21: Unknown tables: training_records
+- TEST 23: Unknown qualified columns: employee_data.id
+- TEST 24: Unknown tables: training_data
+- TEST 25: Unknown qualified columns: employee_data.desired_salary
+- TEST 27: Unknown tables: survey_data | Unknown qualified columns: employee_engagement.survey_id, survey_data.survey_id, survey_data.survey_date | Unknown unqualified columns: sql
+- TEST 28: Unknown tables: training_records
+- TEST 29: Unknown tables: recruitment
+- TEST 30: Unknown tables: training_cost | Unknown qualified columns: training_cost.training_type, training_cost.cost
+- TEST 32: Unknown qualified columns: employee_data.rating
+- TEST 33: Unknown qualified columns: employee_data.employee_id, employee_engagement.performance_score
+- TEST 34: Unknown tables: engagement_survey
+- TEST 35: Unknown tables: training_outcomes, training_sessions | Unknown qualified columns: training_sessions.outcome_id, training_outcomes.id
+- TEST 36: Unknown tables: applicants
+- TEST 37: Unknown qualified columns: employee_engagement.termination_type
+- TEST 39: Unknown tables: engagement_survey
+- TEST 40: Unknown tables: trainings | Unknown qualified columns: trainings.training_type, trainings.training_duration
+- TEST 41: Unknown tables: training_sessions
+- TEST 42: Unknown tables: applicant_info | Unknown qualified columns: employee_data.education_level, applicant_info.applicant_id
+- TEST 44: Unknown tables: training_cost, training_outcome | Unknown qualified columns: training_cost.training_cost, training_cost.training_outoutcome_id, training_outcome.training_outoutcome_id
+- TEST 45: Unknown tables: applicants
+- TEST 50: Unknown tables: on, relationships
+- TEST 52: Unknown tables: training_programs | Unknown qualified columns: employee_engagement.program_name, training_programs.training_id, employee_engagement.training_id
+- TEST 53: Unknown qualified columns: employee_data.survey_date
+- TEST 54: Unknown tables: business_units, training | Unknown qualified columns: business_units.business_unit, training.training_date, employee_data.bu_id, business_units.bu_id, training.employee_id
+- TEST 55: Unknown tables: training_records | Unknown qualified columns: training_records.training_date, training_records.employee_id
+- TEST 56: Unknown qualified columns: employee_data.satisfaction_score
+- TEST 57: Unknown tables: training_records | Unknown qualified columns: training_records.training_id, training_records.training_cost, training_records.emp_id
+- TEST 61: Unknown tables: division, employee_survey | Unknown qualified columns: division.division_name, employee_survey.employee_id, employee_survey.division_id, division.division_id, employee_engagement.employee_survey_id, employee_survey.survey_id | Unknown unqualified columns: survey_id
+- TEST 62: Unknown tables: training_records | Unknown qualified columns: training_records.training_id, training_records.training_duration_in_days, training_records.emp_id
+- TEST 63: Unknown tables: training_records | Unknown qualified columns: training_records.train_location, training_records.employee_id, training_records.train_date
+- TEST 64: Unknown tables: employee_performance | Unknown qualified columns: employee_performance.employee_id, employee_performance.performance_score | Unknown unqualified columns: fully, meets
+- TEST 65: Unknown tables: training_sessions, training_types | Unknown qualified columns: training_types.training_type, training_sessions.employee_id, training_types.training_type_id, training_sessions.training_type_id
+- TEST 66: Unknown tables: employees | Unknown qualified columns: employees.title, employees.emp_id, employee_data.active
+- TEST 67: Unknown tables: training | Unknown qualified columns: training.employee_id
+- TEST 69: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit, employee_data.survey_date, business_units.emp_id
+- TEST 70: Unknown qualified columns: employee_data.last_id
+- TEST 71: Unknown tables: training_costs | Unknown qualified columns: training_costs.training_cost, training_costs.employee_id
+- TEST 72: Unknown qualified columns: employee_data.training_duration
+- TEST 73: Unknown qualified columns: employee_data.active
+- TEST 75: Unknown tables: training_costs | Unknown qualified columns: training_costs.training_cost, training_costs.employee_id
+- TEST 76: Unknown tables: training, training_type | Unknown qualified columns: training.title, training_type.type, training.training_type_id, training_type.id
+- TEST 77: Unknown tables: department | Unknown qualified columns: employee_engagement.department_id, department.dept_id, department.dept_type | Unknown unqualified columns: avg_score
+- TEST 78: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit, employee_engagement.survey_id, business_units.unit_id, employee_engagement.business_unit_id
+- TEST 79: Unknown tables: training_records | Unknown qualified columns: training_records.training_date, training_records.trainer_id, training_records.employee_id
+- TEST 80: Unknown qualified columns: employee_engagement.max_engagement_score
+

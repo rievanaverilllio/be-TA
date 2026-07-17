@@ -8,10 +8,13 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-DEFAULT_TEST_OUTPUT = PROJECT_ROOT / "test_growntruth.txt"
-DEFAULT_EVAL_OUTPUT = PROJECT_ROOT / "evaluasi_growntruth.txt"
-DB_SQL_PATH = PROJECT_ROOT / "db.sql"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_TEST_OUTPUT = PROJECT_ROOT / "test-growntruth" / "output" / "test_growntruth_type.txt"
+DEFAULT_EVAL_OUTPUT = PROJECT_ROOT / "evaluasi-growntruth" / "evaluasi_growntruth_type.txt"
+DEFAULT_GROWNTRUTH_TYPE = PROJECT_ROOT / "test-growntruth" / "growntruth" / "growntruth_type_final.txt"
+DB_SQL_PATH = PROJECT_ROOT / "database" / "db.sql"
+# python -u "d:\Vann\TA (SKRIPSI)\Project\text2sql-cot\evaluasi-growntruth\evaluasi_growntruth_type.py" --mysql-host 127.0.0.1 --mysql-user root --mysql-database llm_text_to_sql
+
 
 
 _DB_SCHEMA_CACHE: Optional[Dict[str, Set[str]]] = None
@@ -803,6 +806,37 @@ def _format_test_id(test_id: Any) -> str:
         return s.zfill(2) if s.isdigit() else s
 
 
+def _load_growntruth_types(path: Path) -> Dict[str, Tuple[str, str]]:
+    mapping: Dict[str, Tuple[str, str]] = {}
+    if not path.exists():
+        return mapping
+    
+    current_diff = "Unknown"
+    current_test_id = None
+    
+    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        
+        m_diff = re.match(r"^===\s*(.+?)\s*===$", line)
+        if m_diff:
+            current_diff = m_diff.group(1)
+            continue
+            
+        m_test = re.match(r"^TEST\s+(\d+)$", line, re.IGNORECASE)
+        if m_test:
+            current_test_id = str(int(m_test.group(1)))
+            continue
+            
+        if current_test_id and line.lower().startswith("question:"):
+            q_text = line[len("question:"):].strip()
+            mapping[current_test_id] = (q_text, current_diff)
+            current_test_id = None
+            
+    return mapping
+
+
 def _one_line(text: str) -> str:
     return re.sub(r"\s+", " ", (text or "").strip())
 
@@ -812,6 +846,7 @@ def main() -> int:
     parser.add_argument("--in", dest="inp", type=str, default=str(DEFAULT_TEST_OUTPUT), help="Input file (JSON Lines)")
     parser.add_argument("--out", type=str, default=str(DEFAULT_EVAL_OUTPUT), help="Output evaluation report")
     parser.add_argument("--db", type=str, default="", help="Optional SQLite DB file for execution accuracy")
+    parser.add_argument("--types", type=str, default=str(DEFAULT_GROWNTRUTH_TYPE), help="File containing question types (Easy/Medium/Hard)")
 
     # MySQL execution accuracy
     parser.add_argument("--mysql-host", type=str, default="", help="MySQL host (e.g., 127.0.0.1)")
@@ -840,6 +875,7 @@ def main() -> int:
         raise SystemExit(f"No JSONL records found in {inp_path}")
 
     db_schema = _load_db_schema_from_sql(DB_SQL_PATH)
+    type_mapping = _load_growntruth_types(Path(args.types))
 
     mysql_password = args.mysql_password or os.environ.get("MYSQL_PASSWORD", "")
     use_mysql_ex = bool(args.mysql_host and args.mysql_user and args.mysql_database)
@@ -847,6 +883,8 @@ def main() -> int:
     ex_available = use_mysql_ex or sqlite_ex_available
 
     total_tp = total_fp = total_fn = 0
+    runtime_s_total = 0.0
+    runtime_s_count = 0
 
     join_tp = join_fp = join_fn = 0
     nojoin_tp = nojoin_fp = nojoin_fn = 0
@@ -856,20 +894,62 @@ def main() -> int:
 
     ex_hits = 0
     ex_total = 0
+    ex_count_1 = 0
+    ex_count_0 = 0
+    ex_count_err = 0
+
     join_ex_hits = 0
     join_ex_total = 0
     nojoin_ex_hits = 0
     nojoin_ex_total = 0
+
+    from collections import defaultdict
+    type_tp = defaultdict(int)
+    type_fp = defaultdict(int)
+    type_fn = defaultdict(int)
+    type_n = defaultdict(int)
+    type_ex_hits = defaultdict(int)
+    type_ex_total = defaultdict(int)
+    type_rt_total = defaultdict(float)
+    type_rt_count = defaultdict(int)
 
     schema_valid_hits = 0
     schema_invalid_preview: List[Tuple[str, str]] = []
 
     for rec in records:
         test_id = rec.get("test_id")
+        q_type = rec.get("type", "Unknown")
         question = rec.get("question", "")
         gold_sql = rec.get("gold_sql", "")
         pred_sql = rec.get("pred_sql", "")
         error = rec.get("error")
+        runtime_s = rec.get("runtime_s")
+        if runtime_s is not None:
+            try:
+                runtime_s_total += float(runtime_s)
+                runtime_s_count += 1
+            except ValueError:
+                pass
+
+        if test_id is not None:
+            try:
+                test_id_str = str(int(test_id))
+            except ValueError:
+                test_id_str = str(test_id).strip()
+            
+            if test_id_str in type_mapping:
+                mapped_q, diff = type_mapping[test_id_str]
+                if _one_line(mapped_q).strip(" .").lower() == _one_line(question).strip(" .").lower():
+                    q_type = diff
+
+        type_n[q_type] += 1
+        
+        if runtime_s is not None:
+            try:
+                type_rt_total[q_type] += float(runtime_s)
+                type_rt_count[q_type] += 1
+            except ValueError:
+                pass
 
         is_join = _is_join_query(gold_sql)
         if is_join:
@@ -895,6 +975,10 @@ def main() -> int:
             nojoin_fp += fp
             nojoin_fn += fn
 
+        type_tp[q_type] += tp
+        type_fp[q_type] += fp
+        type_fn[q_type] += fn
+
         ex_value: Optional[bool] = None
         ex_error: Optional[str] = None
         if ex_available and pred_sql and gold_sql and not error:
@@ -915,6 +999,12 @@ def main() -> int:
                 ex_total += 1
                 if ex_value:
                     ex_hits += 1
+                    ex_count_1 += 1
+                else:
+                    if ex_error:
+                        ex_count_err += 1
+                    else:
+                        ex_count_0 += 1
 
                 if is_join:
                     join_ex_total += 1
@@ -924,6 +1014,10 @@ def main() -> int:
                     nojoin_ex_total += 1
                     if ex_value:
                         nojoin_ex_hits += 1
+
+                type_ex_total[q_type] += 1
+                if ex_value:
+                    type_ex_hits[q_type] += 1
 
         schema_valid = 0
         schema_violations: List[str] = []
@@ -940,6 +1034,7 @@ def main() -> int:
         per_test.append(
             {
                 "test_id": test_id,
+                "type": q_type,
                 "component_f1": round(score.f1, 4),
                 "component_precision": round(score.precision, 4),
                 "component_recall": round(score.recall, 4),
@@ -985,6 +1080,8 @@ def main() -> int:
         f.write("Evaluation Report (growntruth)\n")
         f.write("===========================\n\n")
         f.write(f"Records: {len(records)}\n")
+        avg_runtime_s = (runtime_s_total / runtime_s_count) if runtime_s_count > 0 else 0.0
+        f.write(f"Average Inference Time (s): {avg_runtime_s:.4f}\n")
         f.write(f"Component Matching (micro) Precision: {micro_precision:.4f}\n")
         f.write(f"Component Matching (micro) Recall:    {micro_recall:.4f}\n")
         f.write(f"Component Matching (micro) F1:        {micro_f1:.4f}\n")
@@ -1003,31 +1100,65 @@ def main() -> int:
             f"(TP={join_tp}, FP={join_fp}, FN={join_fn})\n"
         )
 
-        if ex_available:
-            if nojoin_ex_total:
-                f.write(f"- Execution Accuracy (No JOIN): {nojoin_ex_rate:.4f}  (evaluated {nojoin_ex_total} items)\n")
-            else:
-                f.write("- Execution Accuracy (No JOIN): N/A (no evaluated items)\n")
-            if join_ex_total:
-                f.write(f"- Execution Accuracy (JOIN):    {join_ex_rate:.4f}  (evaluated {join_ex_total} items)\n")
-            else:
-                f.write("- Execution Accuracy (JOIN):    N/A (no evaluated items)\n")
+        f.write("\n")
+
+        f.write("Component Matching Breakdown (by Type):\n")
+        for t in sorted(type_n.keys()):
+            n = type_n[t]
+            t_tp, t_fp, t_fn = type_tp[t], type_fp[t], type_fn[t]
+            p = t_tp / (t_tp + t_fp) if (t_tp + t_fp) else 0.0
+            r = t_tp / (t_tp + t_fn) if (t_tp + t_fn) else 0.0
+            f1 = (2 * p * r / (p + r)) if (p + r) else 0.0
+            
+            t_rt_avg = (type_rt_total[t] / type_rt_count[t]) if type_rt_count[t] > 0 else 0.0
+            
+            f.write(
+                f"- {t:<10}: n={n:<3} | P={p:.4f} | R={r:.4f} | F1={f1:.4f} | Avg Inf Time={t_rt_avg:.4f}s "
+                f"(TP={t_tp}, FP={t_fp}, FN={t_fn})\n"
+            )
+
         f.write("\n")
 
         if use_mysql_ex:
-            if ex_rate is None:
-                f.write("Execution Accuracy (MySQL): N/A (could not evaluate any items)\n")
-            else:
-                f.write(f"Execution Accuracy (MySQL): {ex_rate:.4f}  (evaluated {ex_total} items)\n")
-            f.write(f"MySQL: {args.mysql_user}@{args.mysql_host}:{int(args.mysql_port)}/{args.mysql_database}\n")
+            f.write("Execution Accuracy Breakdown (MySQL):\n")
         elif sqlite_ex_available:
-            if ex_rate is None:
-                f.write("Execution Accuracy (SQLite): N/A (could not evaluate any items)\n")
-            else:
-                f.write(f"Execution Accuracy (SQLite): {ex_rate:.4f}  (evaluated {ex_total} items)\n")
-            f.write(f"DB: {db_path}\n")
+            f.write("Execution Accuracy Breakdown (SQLite):\n")
         else:
-            f.write("Execution Accuracy: N/A (provide MySQL params or --db for SQLite)\n")
+            f.write("Execution Accuracy Breakdown:\n")
+
+        if ex_available:
+            if ex_rate is None:
+                f.write("- AVG:      N/A (could not evaluate any items)\n")
+            else:
+                f.write(f"- AVG:      {ex_rate:.4f}  (evaluated {ex_total} items | EX=1: {ex_count_1}, EX=0: {ex_count_0}, Error: {ex_count_err})\n")
+
+            if nojoin_ex_total:
+                f.write(f"- No JOIN:  {nojoin_ex_rate:.4f}  (evaluated {nojoin_ex_total} items)\n")
+            else:
+                f.write("- No JOIN:  N/A (no evaluated items)\n")
+
+            if join_ex_total:
+                f.write(f"- JOIN:     {join_ex_rate:.4f}  (evaluated {join_ex_total} items)\n")
+            else:
+                f.write("- JOIN:     N/A (no evaluated items)\n")
+                
+            f.write("\nExecution Accuracy Breakdown (by Type):\n")
+            for t in sorted(type_n.keys()):
+                t_tot = type_ex_total[t]
+                t_hits = type_ex_hits[t]
+                if t_tot > 0:
+                    t_rate = t_hits / t_tot
+                    f.write(f"- {t:<10}: {t_rate:.4f}  (evaluated {t_tot} items)\n")
+                else:
+                    f.write(f"- {t:<10}: N/A (no evaluated items)\n")
+        else:
+            f.write("- N/A (provide MySQL params or --db for SQLite)\n")
+
+        if use_mysql_ex:
+            f.write(f"\nMySQL DB: {args.mysql_user}@{args.mysql_host}:{int(args.mysql_port)}/{args.mysql_database}\n")
+        elif sqlite_ex_available:
+            f.write(f"\nSQLite DB: {db_path}\n")
+
         f.write("\n")
 
         f.write("Per-test details:\n\n")
@@ -1035,7 +1166,7 @@ def main() -> int:
             test_id_txt = _format_test_id(row.get("test_id"))
             ex_txt = "N/A" if row["execution_accuracy"] is None else ("1" if row["execution_accuracy"] else "0")
 
-            f.write(f"TEST {test_id_txt}\n")
+            f.write(f"TEST {test_id_txt} [{row.get('type', 'Unknown')}]\n")
             f.write(f"question: {_one_line(row.get('question', ''))}\n")
 
             f.write(f"schema_valid: {int(row.get('schema_valid') or 0)}\n")

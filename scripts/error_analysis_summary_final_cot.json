@@ -81,11 +81,11 @@
       3
     ],
     [
-      "GROUP:employee_data.last_name",
+      "GROUP:employee_data.first_name",
       3
     ],
     [
-      "GROUP:employee_data.first_name",
+      "GROUP:employee_data.last_name",
       3
     ],
     [
@@ -181,11 +181,11 @@
       1
     ],
     [
-      "SEL:count(employee_engagement.id)",
+      "ORDER:count(employee_engagement.id)",
       1
     ],
     [
-      "ORDER:count(employee_engagement.id)",
+      "SEL:count(employee_engagement.id)",
       1
     ],
     [
@@ -215,11 +215,11 @@
       2
     ],
     [
-      "SEL:employee_engagement.employee_id",
+      "SEL:employee_data.last_name",
       2
     ],
     [
-      "SEL:employee_data.last_name",
+      "SEL:employee_engagement.employee_id",
       2
     ],
     [
@@ -227,11 +227,11 @@
       2
     ],
     [
-      "GROUP:employee_data.employee_classification_type",
+      "SEL:employee_data.title",
       2
     ],
     [
-      "SEL:employee_data.title",
+      "GROUP:employee_data.employee_classification_type",
       2
     ],
     [
@@ -259,11 +259,11 @@
       1
     ],
     [
-      "GROUP:employee_data.emp_id",
+      "SEL:employee_data.employee_status",
       1
     ],
     [
-      "SEL:employee_data.employee_status",
+      "GROUP:employee_data.emp_id",
       1
     ],
     [
@@ -271,11 +271,11 @@
       1
     ],
     [
-      "GROUP:employee_data.employee_type",
+      "SEL:employee_data.employee_type",
       1
     ],
     [
-      "SEL:employee_data.employee_type",
+      "GROUP:employee_data.employee_type",
       1
     ],
     [
@@ -283,39 +283,11 @@
       1
     ],
     [
-      "SEL:employee_data.exit_date",
+      "GROUP:employee_engagement.engagement_score",
       1
     ],
     [
       "SEL:employee_data.performance_score",
-      1
-    ],
-    [
-      "SEL:employee_data.current_employee_rating",
-      1
-    ],
-    [
-      "GROUP:employee_engagement.satisfaction_score",
-      1
-    ],
-    [
-      "SEL:employee_engagement.satisfaction_score",
-      1
-    ],
-    [
-      "TABLE:employee_engagement",
-      1
-    ],
-    [
-      "GROUP:employee_data.exit_date",
-      1
-    ],
-    [
-      "JOINON:employee_data.emp_id = employee_engagement.employee_id",
-      1
-    ],
-    [
-      "GROUP:employee_data.current_employee_rating",
       1
     ],
     [
@@ -327,7 +299,11 @@
       1
     ],
     [
-      "GROUP:employee_engagement.engagement_score",
+      "GROUP:employee_engagement.satisfaction_score",
+      1
+    ],
+    [
+      "TABLE:employee_engagement",
       1
     ],
     [
@@ -335,7 +311,31 @@
       1
     ],
     [
+      "GROUP:employee_data.exit_date",
+      1
+    ],
+    [
+      "JOINON:employee_data.emp_id = employee_engagement.employee_id",
+      1
+    ],
+    [
+      "SEL:employee_engagement.satisfaction_score",
+      1
+    ],
+    [
       "GROUP:employee_data.performance_score",
+      1
+    ],
+    [
+      "GROUP:employee_data.current_employee_rating",
+      1
+    ],
+    [
+      "SEL:employee_data.current_employee_rating",
+      1
+    ],
+    [
+      "SEL:employee_data.exit_date",
       1
     ],
     [
@@ -367,11 +367,11 @@
       1
     ],
     [
-      "SEL:count(training_and_development.id)",
+      "ORDER:count(training_and_development.id)",
       1
     ],
     [
-      "ORDER:count(training_and_development.id)",
+      "SEL:count(training_and_development.id)",
       1
     ],
     [
@@ -383,6 +383,87 @@
       1
     ]
   ],
+  "example_errors": {
+    "Missing SELECT Component": {
+      "test_id": 1,
+      "question": "Show 10 employees with their business unit and engagement score.",
+      "gold_sql": "SELECT ed.first_name, ed.last_name, ed.business_unit, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id LIMIT 10;",
+      "pred_sql": "SELECT ed.business_unit, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id LIMIT 10;",
+      "component_example": "SEL:employee_data.last_name"
+    },
+    "Missing GROUP BY Component": {
+      "test_id": 10,
+      "question": "For employees with active status, show the average work life balance score per employee for 10 employees.",
+      "gold_sql": "SELECT ee.employee_id, AVG(ee.work_life_balance_score) AS avg_work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'Active' GROUP BY ee.employee_id LIMIT 10;",
+      "pred_sql": "SELECT ed.employee_status, AVG(ee.work_life_balance_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'Active' GROUP BY ed.emp_id ORDER BY ed.emp_id LIMIT 10;",
+      "component_example": "GROUP:employee_engagement.employee_id"
+    },
+    "Missing WHERE Clause": {
+      "test_id": 5,
+      "question": "For employees who are still working, show 20 training records with the trainer and training cost.",
+      "gold_sql": "SELECT ed.emp_id, td.trainer, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL LIMIT 20;",
+      "pred_sql": "SELECT td.trainer, td.training_cost FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' LIMIT 20;",
+      "component_example": "WHERE:employee_data.exit_date is null"
+    },
+    "Missing ORDER BY Clause": {
+      "test_id": 68,
+      "question": "Calculate the average engagement score for each division, and order the results from highest to lowest.",
+      "gold_sql": "SELECT ed.division, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.division ORDER BY avg_engagement_score DESC;",
+      "pred_sql": "SELECT ed.division, AVG(ee.engagement_score) AS avg_engagement FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.division ORDER BY avg_engagement DESC LIMIT 10;",
+      "component_example": "ORDER:avg(employee_engagement.engagement_score);"
+    },
+    "Missing LIMIT Clause": {
+      "test_id": 49,
+      "question": "Display 10 distinct states from the recruitment data.",
+      "gold_sql": "SELECT DISTINCT recruitment_data.state FROM recruitment_data ORDER BY recruitment_data.state ASC LIMIT 10;",
+      "pred_sql": "SELECT DISTINCT rd.state FROM recruitment_data AS rd;",
+      "component_example": "LIMIT:10"
+    },
+    "Missing Join Component": null,
+    "Missing Table Component": null,
+    "Extra SELECT Component": {
+      "test_id": 2,
+      "question": "Display a list of 10 employees along with their business unit and engagement survey date.",
+      "gold_sql": "SELECT ed.emp_id, ed.business_unit, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;",
+      "pred_sql": "SELECT ed.employee_classification_type, ed.start_date, ee.survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id LIMIT 10;",
+      "component_example": "SEL:employee_data.employee_classification_type"
+    },
+    "Extra GROUP BY Component": {
+      "test_id": 10,
+      "question": "For employees with active status, show the average work life balance score per employee for 10 employees.",
+      "gold_sql": "SELECT ee.employee_id, AVG(ee.work_life_balance_score) AS avg_work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'Active' GROUP BY ee.employee_id LIMIT 10;",
+      "pred_sql": "SELECT ed.employee_status, AVG(ee.work_life_balance_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'Active' GROUP BY ed.emp_id ORDER BY ed.emp_id LIMIT 10;",
+      "component_example": "GROUP:employee_data.emp_id"
+    },
+    "Extra LIMIT Clause": {
+      "test_id": 33,
+      "question": "Show how many employees there are for each performance score.",
+      "gold_sql": "SELECT employee_data.performance_score, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.performance_score;",
+      "pred_sql": "SELECT ed.employee_classification_type, ed.exit_date, ed.current_employee_rating, ee.satisfaction_score, ee.engagement_score, ee.work_life_balance_score, ed.title, ed.start_date, ed.performance_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.employee_classification_type, ed.exit_date, ed.current_employee_rating, ee.satisfaction_score, ee.engagement_score, ee.work_life_balance_score, ed.title, ed.start_date, ed.performance_score ORDER BY ed.performance_score DESC LIMIT 10;",
+      "component_example": "LIMIT:10"
+    },
+    "Extra ORDER BY Clause": {
+      "test_id": 38,
+      "question": "Display the top 10 job titles with the highest number of employees.",
+      "gold_sql": "SELECT employee_data.title, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.title LIMIT 10;",
+      "pred_sql": "SELECT ed.title FROM employee_data AS ed ORDER BY COUNT(ed.emp_id) DESC LIMIT 10;",
+      "component_example": "ORDER:count(emp_id)"
+    },
+    "Extra Join Component": {
+      "test_id": 33,
+      "question": "Show how many employees there are for each performance score.",
+      "gold_sql": "SELECT employee_data.performance_score, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.performance_score;",
+      "pred_sql": "SELECT ed.employee_classification_type, ed.exit_date, ed.current_employee_rating, ee.satisfaction_score, ee.engagement_score, ee.work_life_balance_score, ed.title, ed.start_date, ed.performance_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.employee_classification_type, ed.exit_date, ed.current_employee_rating, ee.satisfaction_score, ee.engagement_score, ee.work_life_balance_score, ed.title, ed.start_date, ed.performance_score ORDER BY ed.performance_score DESC LIMIT 10;",
+      "component_example": "JOINON:employee_data.emp_id = employee_engagement.employee_id"
+    },
+    "Extra Table Component": {
+      "test_id": 33,
+      "question": "Show how many employees there are for each performance score.",
+      "gold_sql": "SELECT employee_data.performance_score, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.performance_score;",
+      "pred_sql": "SELECT ed.employee_classification_type, ed.exit_date, ed.current_employee_rating, ee.satisfaction_score, ee.engagement_score, ee.work_life_balance_score, ed.title, ed.start_date, ed.performance_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.employee_classification_type, ed.exit_date, ed.current_employee_rating, ee.satisfaction_score, ee.engagement_score, ee.work_life_balance_score, ed.title, ed.start_date, ed.performance_score ORDER BY ed.performance_score DESC LIMIT 10;",
+      "component_example": "TABLE:employee_engagement"
+    }
+  },
   "worst_20": [
     {
       "test_id": 33,

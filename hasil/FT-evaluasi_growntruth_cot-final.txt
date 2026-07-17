@@ -11,7 +11,12 @@ Component Matching Breakdown (by JOIN usage in gold_sql):
 - No JOIN:  n=40 | P=0.8221 | R=0.9054 | F1=0.8617 (TP=134, FP=29, FN=14)
 - JOIN:     n=40 | P=0.8654 | R=0.8182 | F1=0.8411 (TP=270, FP=42, FN=60)
 
-Execution Accuracy: N/A (provide MySQL params or --db for SQLite)
+Execution Accuracy Breakdown (MySQL):
+- AVG:      0.4250  (evaluated 80 items | EX=1: 34, EX=0: 46, Error: 0)
+- No JOIN:  0.6500  (evaluated 40 items)
+- JOIN:     0.2000  (evaluated 40 items)
+
+MySQL DB: root@127.0.0.1:3306/llm_text_to_sql
 
 Per-test details:
 
@@ -20,558 +25,558 @@ question: Show 10 employees with their business unit and engagement score.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id LIMIT 10;
 pred_answer: SELECT ed.business_unit, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id LIMIT 10;
-score: EX=N/A | F1=0.8571 | P=1.0000 | R=0.7500 (TP=6, FP=0, FN=2)
+score: EX=0 | F1=0.8571 | P=1.0000 | R=0.7500 (TP=6, FP=0, FN=2)
 
 TEST 02
 question: Display a list of 10 employees along with their business unit and engagement survey date.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ed.business_unit, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;
 pred_answer: SELECT ed.employee_classification_type, ed.start_date, ee.survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id LIMIT 10;
-score: EX=N/A | F1=0.7143 | P=0.7143 | R=0.7143 (TP=5, FP=2, FN=2)
+score: EX=0 | F1=0.7143 | P=0.7143 | R=0.7143 (TP=5, FP=2, FN=2)
 
 TEST 03
 question: For employees who are still working, show 20 engagement survey results with employee ID, survey date, and engagement score.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ee.survey_date, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY ee.survey_date DESC LIMIT 20;
 pred_answer: SELECT ed.first_name, ed.last_name, ee.employee_id, ee.survey_date, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY ee.survey_date DESC LIMIT 20;
-score: EX=N/A | F1=0.7778 | P=0.7000 | R=0.8750 (TP=7, FP=3, FN=1)
+score: EX=0 | F1=0.7778 | P=0.7000 | R=0.8750 (TP=7, FP=3, FN=1)
 
 TEST 04
 question: Show 20 training records with the employee ID, training date, and training location.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, td.training_date, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 20;
 pred_answer: SELECT td.training_date, td.location, td.employee_id FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id LIMIT 20;
-score: EX=N/A | F1=0.8571 | P=0.8571 | R=0.8571 (TP=6, FP=1, FN=1)
+score: EX=0 | F1=0.8571 | P=0.8571 | R=0.8571 (TP=6, FP=1, FN=1)
 
 TEST 05
 question: For employees who are still working, show 20 training records with the trainer and training cost.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, td.trainer, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL LIMIT 20;
 pred_answer: SELECT td.trainer, td.training_cost FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' LIMIT 20;
-score: EX=N/A | F1=0.8000 | P=0.8571 | R=0.7500 (TP=6, FP=1, FN=2)
+score: EX=0 | F1=0.8000 | P=0.8571 | R=0.7500 (TP=6, FP=1, FN=2)
 
 TEST 06
 question: Show 10 training records with employee ID, first name, last name, training program name, and training date.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_program_name, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
 pred_answer: SELECT td.training_date, td.location, td.training_program_name, ed.first_name, ed.last_name FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id LIMIT 10;
-score: EX=N/A | F1=0.8889 | P=0.8889 | R=0.8889 (TP=8, FP=1, FN=1)
+score: EX=0 | F1=0.8889 | P=0.8889 | R=0.8889 (TP=8, FP=1, FN=1)
 
 TEST 07
 question: Display 10 engagement surveys including the employee first name and engagement score.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id LIMIT 10;
 pred_answer: SELECT ed.first_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id LIMIT 10;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=6, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=6, FP=0, FN=0)
 
 TEST 08
 question: For employees with performance score 'Fully Meets', show their employee ID, current rating, and engagement score.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ed.current_employee_rating, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets' ORDER BY ed.current_employee_rating DESC;
 pred_answer: SELECT ed.emp_id, ed.current_employee_rating, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets';
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
 
 TEST 09
 question: Show the 10 engagement survey records with the highest work life balance score.
 schema_valid: 1
 gold_answer: SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;
 pred_answer: SELECT ee.id, ee.satisfaction_score, ee.employee_id, ee.work_life_balance_score FROM employee_engagement AS ee ORDER BY ee.work_life_balance_score DESC LIMIT 10;
-score: EX=N/A | F1=0.8333 | P=0.7143 | R=1.0000 (TP=5, FP=2, FN=0)
+score: EX=0 | F1=0.8333 | P=0.7143 | R=1.0000 (TP=5, FP=2, FN=0)
 
 TEST 10
 question: For employees with active status, show the average work life balance score per employee for 10 employees.
 schema_valid: 1
 gold_answer: SELECT ee.employee_id, AVG(ee.work_life_balance_score) AS avg_work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'Active' GROUP BY ee.employee_id LIMIT 10;
 pred_answer: SELECT ed.employee_status, AVG(ee.work_life_balance_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'Active' GROUP BY ed.emp_id ORDER BY ed.emp_id LIMIT 10;
-score: EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500 (TP=6, FP=2, FN=2)
+score: EX=0 | F1=0.7500 | P=0.7500 | R=0.7500 (TP=6, FP=2, FN=2)
 
 TEST 11
 question: Count the total number of employees in the company.
 schema_valid: 1
 gold_answer: SELECT COUNT(*) AS employee_count FROM employee_data;
 pred_answer: SELECT COUNT(*) FROM employee_data AS ed;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 12
 question: Count the number of employees in each business unit.
 schema_valid: 1
 gold_answer: SELECT business_unit, COUNT(*) AS employee_count FROM employee_data GROUP BY business_unit;
 pred_answer: SELECT ed.business_unit FROM employee_data AS ed GROUP BY ed.business_unit;
-score: EX=N/A | F1=0.8571 | P=1.0000 | R=0.7500 (TP=3, FP=0, FN=1)
+score: EX=0 | F1=0.8571 | P=1.0000 | R=0.7500 (TP=3, FP=0, FN=1)
 
 TEST 13
 question: Display a list of distinct business units.
 schema_valid: 1
 gold_answer: SELECT DISTINCT employee_data.business_unit FROM employee_data;
 pred_answer: SELECT DISTINCT ed.business_unit FROM employee_data AS ed;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 14
 question: Count engagement surveys for each survey date.
 schema_valid: 1
 gold_answer: SELECT employee_engagement.survey_date, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.survey_date;
 pred_answer: SELECT survey_date, COUNT(*) AS engagement_survey_count FROM employee_engagement GROUP BY survey_date;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 15
 question: Count the total number of training sessions in the training and development.
 schema_valid: 1
 gold_answer: SELECT COUNT(*) AS training_count FROM training_and_development;
 pred_answer: SELECT COUNT(*) FROM training_and_development;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 16
 question: Calculate the total training cost for each training program name.
 schema_valid: 1
 gold_answer: SELECT training_and_development.training_program_name, SUM(training_and_development.training_cost) AS total_training_cost FROM training_and_development GROUP BY training_and_development.training_program_name;
 pred_answer: SELECT training_program_name , SUM(training_cost) FROM training_and_development GROUP BY training_program_name;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 17
 question: Show how many training sessions each trainer conducted.
 schema_valid: 1
 gold_answer: SELECT td.trainer, COUNT(*) AS training_count FROM training_and_development td GROUP BY td.trainer;
 pred_answer: SELECT td.trainer, COUNT(td.id) FROM training_and_development AS td GROUP BY td.trainer;
-score: EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
+score: EX=1 | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
 
 TEST 18
 question: Show the 10 applicants with the highest desired salary.
 schema_valid: 1
 gold_answer: SELECT recruitment_data.applicant_id, recruitment_data.desired_salary FROM recruitment_data ORDER BY recruitment_data.desired_salary DESC LIMIT 10;
 pred_answer: SELECT rd.desired_salary FROM recruitment_data AS rd ORDER BY rd.desired_salary DESC LIMIT 10;
-score: EX=N/A | F1=0.8889 | P=1.0000 | R=0.8000 (TP=4, FP=0, FN=1)
+score: EX=0 | F1=0.8889 | P=1.0000 | R=0.8000 (TP=4, FP=0, FN=1)
 
 TEST 19
 question: Find the maximum desired salary among applicants.
 schema_valid: 1
 gold_answer: SELECT MAX(recruitment_data.desired_salary) AS max_desired_salary FROM recruitment_data;
 pred_answer: SELECT MAX(rd.desired_salary) FROM recruitment_data AS rd;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 20
 question: List the employee ID, department type, and the total count of training sessions for the 10 employees who have attended the most trainings.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ed.department_type, COUNT(td.id) AS training_count FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.department_type ORDER BY training_count DESC LIMIT 10;
 pred_answer: SELECT ed.emp_id, ed.employee_type, COUNT(td.id) AS training_count FROM employee_data AS ed JOIN training_and_development AS td ON ed.emp_id = td.employee_id GROUP BY ed.emp_id, ed.employee_type ORDER BY training_count DESC LIMIT 10;
-score: EX=N/A | F1=0.8000 | P=0.8000 | R=0.8000 (TP=8, FP=2, FN=2)
+score: EX=0 | F1=0.8000 | P=0.8000 | R=0.8000 (TP=8, FP=2, FN=2)
 
 TEST 21
 question: Show 10 training records with the highest cost.
 schema_valid: 1
 gold_answer: SELECT training_and_development.employee_id, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
 pred_answer: SELECT td.id, td.training_cost FROM training_and_development AS td ORDER BY td.training_cost DESC LIMIT 10;
-score: EX=N/A | F1=0.8000 | P=0.8000 | R=0.8000 (TP=4, FP=1, FN=1)
+score: EX=0 | F1=0.8000 | P=0.8000 | R=0.8000 (TP=4, FP=1, FN=1)
 
 TEST 22
 question: For each business unit, find the highest current employee rating
 schema_valid: 1
 gold_answer: SELECT business_unit, MAX(current_employee_rating) AS max_current_employee_rating FROM employee_data GROUP BY business_unit;
 pred_answer: SELECT ed.business_unit, MAX(ed.current_employee_rating) AS highest_rating FROM employee_data AS ed GROUP BY ed.business_unit;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 23
 question: Display a list of 10 employees including their ID, first name, and last name.
 schema_valid: 1
 gold_answer: SELECT emp_id, first_name, last_name FROM employee_data ORDER BY emp_id ASC LIMIT 10;
-pred_answer: SELECT ed.emp_id, ed.first_name, ed.last_name FROM employee_data AS ed ORDER BY ed.start_date DESC LIMIT 10;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=5, FP=0, FN=0)
+pred_answer: SELECT ed.emp_id, ed.first_name, ed.last_name FROM employee_data AS ed ORDER BY ed.emp_id DESC LIMIT 10;
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=5, FP=0, FN=0)
 
 TEST 24
 question: Calculate the average training cost.
 schema_valid: 1
 gold_answer: SELECT AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development;
 pred_answer: SELECT AVG(td.training_cost) FROM training_and_development AS td;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 25
 question: Calculate the overall average desired salary.
 schema_valid: 1
 gold_answer: SELECT AVG(recruitment_data.desired_salary) AS avg_desired_salary FROM recruitment_data;
 pred_answer: SELECT AVG(rd.desired_salary) AS avg_desired_salary FROM recruitment_data AS rd;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 26
 question: Show the distinct termination types.
 schema_valid: 1
 gold_answer: SELECT DISTINCT termination_type FROM employee_data;
 pred_answer: SELECT DISTINCT ed.termination_type FROM employee_data AS ed;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 27
 question: What is the average engagement score per survey date.
 schema_valid: 1
 gold_answer: SELECT employee_engagement.survey_date, AVG(employee_engagement.engagement_score) AS avg_engagement_score FROM employee_engagement GROUP BY employee_engagement.survey_date;
 pred_answer: SELECT AVG(ee.engagement_score) , ee.survey_date FROM employee_engagement AS ee GROUP BY ee.survey_date;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 28
 question: Show how many training records there are for each location.
 schema_valid: 1
 gold_answer: SELECT td.location, COUNT(*) AS training_count FROM training_and_development td GROUP BY td.location;
 pred_answer: SELECT COUNT(*) , location FROM training_and_development AS td GROUP BY location;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 29
 question: Count the total number of applicants in the recruitment.
 schema_valid: 1
 gold_answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data;
 pred_answer: SELECT COUNT(*) FROM recruitment_data AS rd;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 30
 question: Calculate the average training cost for each training type.
 schema_valid: 1
 gold_answer: SELECT training_and_development.training_type, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_type;
 pred_answer: SELECT td.training_type, AVG(td.training_cost) AS avg_training_cost FROM training_and_development AS td GROUP BY td.training_type;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 31
 question: Count employees in each division.
 schema_valid: 1
 gold_answer: SELECT employee_data.division, COUNT(employee_data.emp_id) FROM employee_data GROUP BY employee_data.division;
 pred_answer: SELECT ed.division , COUNT(ed.emp_id) FROM employee_data AS ed GROUP BY ed.division;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 32
 question: Calculate the average current employee rating grouped by gender code.
 schema_valid: 1
 gold_answer: SELECT employee_data.gender_code, AVG(employee_data.current_employee_rating) AS avg_rating FROM employee_data GROUP BY employee_data.gender_code ORDER BY avg_rating DESC;
 pred_answer: SELECT ed.current_employee_rating , ed.gender_code FROM employee_data AS ed GROUP BY ed.gender_code ORDER BY ed.gender_code;
-score: EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
+score: EX=0 | F1=0.7500 | P=0.7500 | R=0.7500 (TP=3, FP=1, FN=1)
 
 TEST 33
 question: Show how many employees there are for each performance score.
 schema_valid: 1
 gold_answer: SELECT employee_data.performance_score, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.performance_score;
 pred_answer: SELECT ed.employee_classification_type, ed.exit_date, ed.current_employee_rating, ee.satisfaction_score, ee.engagement_score, ee.work_life_balance_score, ed.title, ed.start_date, ed.performance_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.employee_classification_type, ed.exit_date, ed.current_employee_rating, ee.satisfaction_score, ee.engagement_score, ee.work_life_balance_score, ed.title, ed.start_date, ed.performance_score ORDER BY ed.performance_score DESC LIMIT 10;
-score: EX=N/A | F1=0.0769 | P=0.0455 | R=0.2500 (TP=1, FP=21, FN=3)
+score: EX=0 | F1=0.0769 | P=0.0455 | R=0.2500 (TP=1, FP=21, FN=3)
 
 TEST 34
 question: Count engagement surveys where the satisfaction score equals 5.
 schema_valid: 1
 gold_answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_engagement.satisfaction_score = 5;
 pred_answer: SELECT COUNT(*) FROM employee_engagement AS ee WHERE ee.satisfaction_score = 5;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=3, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=3, FP=0, FN=0)
 
 TEST 35
 question: Count training sessions grouped by training outcome.
 schema_valid: 1
 gold_answer: SELECT training_and_development.training_outcome, COUNT(*) AS training_count FROM training_and_development GROUP BY training_and_development.training_outcome;
 pred_answer: SELECT training_outcome , COUNT(*) FROM training_and_development AS td GROUP BY training_outcome;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 36
 question: Show each country along with the total count of applicants from that country.
 schema_valid: 1
 gold_answer: SELECT country, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY country;
 pred_answer: SELECT rd.country , COUNT(rd.applicant_id) FROM recruitment_data AS rd GROUP BY rd.country;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 37
 question: Display the employee ID, first name, last name, and termination type for employees who have an involuntary termination type.
 schema_valid: 1
 gold_answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.termination_type FROM employee_data WHERE employee_data.termination_type = 'Involuntary';
 pred_answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ed.termination_type FROM employee_data AS ed WHERE ed.termination_type = 'Involuntary';
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=6, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=6, FP=0, FN=0)
 
 TEST 38
 question: Display the top 10 job titles with the highest number of employees.
 schema_valid: 1
 gold_answer: SELECT employee_data.title, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.title LIMIT 10;
 pred_answer: SELECT ed.title FROM employee_data AS ed ORDER BY COUNT(ed.emp_id) DESC LIMIT 10;
-score: EX=N/A | F1=0.6667 | P=0.7500 | R=0.6000 (TP=3, FP=1, FN=2)
+score: EX=0 | F1=0.6667 | P=0.7500 | R=0.6000 (TP=3, FP=1, FN=2)
 
 TEST 39
 question: Count engagement surveys where the engagement score equals 1.
 schema_valid: 1
 gold_answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_engagement.engagement_score = 1;
 pred_answer: SELECT COUNT(*) FROM employee_engagement AS ee WHERE ee.engagement_score = 1;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=3, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=3, FP=0, FN=0)
 
 TEST 40
 question: Calculate the average training duration (in days) for each training type.
 schema_valid: 1
 gold_answer: SELECT training_and_development.training_type, AVG(training_and_development.training_duration_days) AS avg_duration_days FROM training_and_development GROUP BY training_and_development.training_type;
 pred_answer: SELECT td.training_type, AVG(td.training_duration_days) AS avg_training_duration FROM training_and_development AS td GROUP BY td.training_type;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 41
 question: Show 10 training sessions with the highest training cost.
 schema_valid: 1
 gold_answer: SELECT training_and_development.employee_id, training_and_development.training_date, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
 pred_answer: SELECT td.id , td.training_cost FROM training_and_development AS td ORDER BY td.training_cost DESC LIMIT 10;
-score: EX=N/A | F1=0.7273 | P=0.8000 | R=0.6667 (TP=4, FP=1, FN=2)
+score: EX=0 | F1=0.7273 | P=0.8000 | R=0.6667 (TP=4, FP=1, FN=2)
 
 TEST 42
 question: Count applicants for each education level.
 schema_valid: 1
 gold_answer: SELECT education_level, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY education_level;
 pred_answer: SELECT rd.education_level , COUNT(rd.applicant_id) FROM recruitment_data AS rd GROUP BY rd.education_level;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 43
 question: Display a list of 20 active employees (where exit_date is NULL), including their IDs and names.
 schema_valid: 1
 gold_answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.exit_date FROM employee_data WHERE employee_data.exit_date IS NULL LIMIT 20;
 pred_answer: SELECT ed.emp_id, ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.exit_date IS NULL LIMIT 20;
-score: EX=N/A | F1=0.9231 | P=1.0000 | R=0.8571 (TP=6, FP=0, FN=1)
+score: EX=0 | F1=0.9231 | P=1.0000 | R=0.8571 (TP=6, FP=0, FN=1)
 
 TEST 44
 question: Calculate the average training cost for each training outcome.
 schema_valid: 1
 gold_answer: SELECT training_and_development.training_outcome, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_outcome;
 pred_answer: SELECT td.training_outcome, AVG(td.training_cost) AS avg_training_cost FROM training_and_development AS td GROUP BY td.training_outcome;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 45
 question: Count the number of applicants who have at least 5 years of experience.
 schema_valid: 1
 gold_answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data WHERE recruitment_data.years_of_experience >= 5;
 pred_answer: SELECT COUNT(*) FROM recruitment_data AS rd WHERE rd.years_of_experience >= 5;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=3, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=3, FP=0, FN=0)
 
 TEST 46
 question: Display 10 engagement surveys including the employee ID and engagement score.
 schema_valid: 1
 gold_answer: SELECT employee_engagement.employee_id, employee_engagement.engagement_score FROM employee_engagement LIMIT 10;
 pred_answer: SELECT ee.id, ee.employee_id, ee.engagement_score FROM employee_engagement AS ee LIMIT 10;
-score: EX=N/A | F1=0.8889 | P=0.8000 | R=1.0000 (TP=4, FP=1, FN=0)
+score: EX=0 | F1=0.8889 | P=0.8000 | R=1.0000 (TP=4, FP=1, FN=0)
 
 TEST 47
 question: Count how many engagement surveys there are for each engagement score.
 schema_valid: 1
 gold_answer: SELECT employee_engagement.engagement_score, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.engagement_score;
 pred_answer: SELECT engagement_score, COUNT(*) AS num_surveys FROM employee_engagement GROUP BY engagement_score;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=4, FP=0, FN=0)
 
 TEST 48
 question: What is the total number of unique employees who participated in the engagement survey.
 schema_valid: 1
 gold_answer: SELECT COUNT(DISTINCT employee_id) AS num_employees_with_survey FROM employee_engagement;
 pred_answer: SELECT COUNT(DISTINCT ee.employee_id) FROM employee_engagement AS ee;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 49
 question: Display 10 distinct states from the recruitment data.
 schema_valid: 1
 gold_answer: SELECT DISTINCT recruitment_data.state FROM recruitment_data ORDER BY recruitment_data.state ASC LIMIT 10;
 pred_answer: SELECT DISTINCT rd.state FROM recruitment_data AS rd;
-score: EX=N/A | F1=0.8000 | P=1.0000 | R=0.6667 (TP=2, FP=0, FN=1)
+score: EX=0 | F1=0.8000 | P=1.0000 | R=0.6667 (TP=2, FP=0, FN=1)
 
 TEST 50
 question: Calculate the total training cost.
 schema_valid: 1
 gold_answer: SELECT SUM(training_and_development.training_cost) AS total_training_cost FROM training_and_development;
 pred_answer: SELECT SUM(td.training_cost) FROM training_and_development AS td;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=2, FP=0, FN=0)
 
 TEST 51
 question: Show 10 engagement survey records with employee first name, last name, and engagement score.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id ORDER BY ee.engagement_score DESC LIMIT 10;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
 
 TEST 52
 question: Show 10 training records with employee first name, last name, and training program name.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, td.training_program_name FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
 pred_answer: SELECT td.training_program_name, ed.first_name, ed.last_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id LIMIT 10;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
 
 TEST 53
 question: Show 10 active employees with their employee ID, first name, and survey date.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ed.first_name, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.survey_date DESC LIMIT 10;
 pred_answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.exit_date IS NULL LIMIT 10;
-score: EX=N/A | F1=0.8235 | P=0.7778 | R=0.8750 (TP=7, FP=2, FN=1)
+score: EX=0 | F1=0.8235 | P=0.7778 | R=0.8750 (TP=7, FP=2, FN=1)
 
 TEST 54
 question: Show 20 training records with employee name, business unit, and training date.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 20;
 pred_answer: SELECT td.training_date, ed.employee_classification_type FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id LIMIT 20;
-score: EX=N/A | F1=0.7143 | P=0.8333 | R=0.6250 (TP=5, FP=1, FN=3)
+score: EX=0 | F1=0.7143 | P=0.8333 | R=0.6250 (TP=5, FP=1, FN=3)
 
 TEST 55
 question: Show 10 training records with employee first name, last name, and trainer.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, td.trainer FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name, td.trainer FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id LIMIT 10;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
 
 TEST 56
 question: Show employees with satisfaction score 5 and include their employee ID, first name, last name, and engagement score.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ed.first_name, ed.last_name, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.satisfaction_score = 5;
 pred_answer: SELECT ed.first_name, ed.last_name, ee.employee_id, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 5;
-score: EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500 (TP=6, FP=2, FN=2)
+score: EX=0 | F1=0.7500 | P=0.7500 | R=0.7500 (TP=6, FP=2, FN=2)
 
 TEST 57
 question: Show 10 training records with employee first name, last name, and training cost.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_cost DESC LIMIT 10;
 pred_answer: SELECT td.training_date, td.location, td.trainer, ed.employee_classification_type, td.training_cost FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id LIMIT 10;
-score: EX=N/A | F1=0.6250 | P=0.5556 | R=0.7143 (TP=5, FP=4, FN=2)
+score: EX=0 | F1=0.6250 | P=0.5556 | R=0.7143 (TP=5, FP=4, FN=2)
 
 TEST 58
 question: Show 20 training records with employee ID, title, and training outcome.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ed.title, td.training_outcome FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 20;
 pred_answer: SELECT td.employee_id, ed.title, td.training_outcome FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id LIMIT 20;
-score: EX=N/A | F1=0.8571 | P=0.8571 | R=0.8571 (TP=6, FP=1, FN=1)
+score: EX=1 | F1=0.8571 | P=0.8571 | R=0.8571 (TP=6, FP=1, FN=1)
 
 TEST 59
 question: Show employees with engagement score 1 and include their first name, last name, and work life balance score.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ee.work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 1;
 pred_answer: SELECT ed.first_name, ed.last_name, ee.work_life_balance_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 1;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
 
 TEST 60
 question: Show the average engagement score for each business unit.
 schema_valid: 1
 gold_answer: SELECT ed.business_unit, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY avg_engagement_score DESC;
 pred_answer: SELECT ed.business_unit, AVG(ee.engagement_score) FROM employee_engagement AS ee JOIN employee_data AS ed ON ee.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY ed.business_unit;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=6, FP=0, FN=0)
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=6, FP=0, FN=0)
 
 TEST 61
 question: Show 10 survey records with employee name, division, and survey date.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.division, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
 pred_answer: SELECT ed.title , ee.survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id LIMIT 10;
-score: EX=N/A | F1=0.7143 | P=0.8333 | R=0.6250 (TP=5, FP=1, FN=3)
+score: EX=0 | F1=0.7143 | P=0.8333 | R=0.6250 (TP=5, FP=1, FN=3)
 
 TEST 62
 question: Show 10 training records with employee ID, first name, and training duration in days.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ed.first_name, td.training_duration_days FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_duration_days DESC LIMIT 10;
 pred_answer: SELECT td.training_duration_days, ed.employee_classification_type, td.employee_id FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id LIMIT 10;
-score: EX=N/A | F1=0.7143 | P=0.7143 | R=0.7143 (TP=5, FP=2, FN=2)
+score: EX=0 | F1=0.7143 | P=0.7143 | R=0.7143 (TP=5, FP=2, FN=2)
 
 TEST 63
 question: Show the first name, last name, and training location for the 10 most recent training records of active employees.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, td.location FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_date DESC LIMIT 10;
 pred_answer: SELECT ed.first_name , ed.last_name , td.location FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 10;
-score: EX=N/A | F1=0.9412 | P=1.0000 | R=0.8889 (TP=8, FP=0, FN=1)
+score: EX=0 | F1=0.9412 | P=1.0000 | R=0.8889 (TP=8, FP=0, FN=1)
 
 TEST 64
 question: Show employees with performance score Fully Meets and include their employee ID, current rating, and satisfaction score.
 schema_valid: 1
 gold_answer: SELECT ed.emp_id, ed.current_employee_rating, ee.satisfaction_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.performance_score = 'Fully Meets';
 pred_answer: SELECT ed.emp_id, ed.current_employee_rating, ee.satisfaction_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id;
-score: EX=N/A | F1=0.9231 | P=1.0000 | R=0.8571 (TP=6, FP=0, FN=1)
+score: EX=0 | F1=0.9231 | P=1.0000 | R=0.8571 (TP=6, FP=0, FN=1)
 
 TEST 65
 question: Display only the employee's first name, last name, and training type for 10 training sessions.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, td.training_type FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name, td.training_type FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id ORDER BY td.training_duration_days DESC LIMIT 10;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
+score: EX=0 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
 
 TEST 66
 question: Find the 10 active employees with the highest engagement scores. Display their first name, last name, title, business unit, and their engagement score.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.title, ed.business_unit, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.engagement_score DESC LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name, ed.title, ed.location_code, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id ORDER BY ee.engagement_score DESC LIMIT 10;
-score: EX=N/A | F1=0.8571 | P=0.9000 | R=0.8182 (TP=9, FP=1, FN=2)
+score: EX=0 | F1=0.8571 | P=0.9000 | R=0.8182 (TP=9, FP=1, FN=2)
 
 TEST 67
 question: Select strictly these 5 columns: first name, last name, department type, training outcome, and training date. Order by training date descending and limit the output to 10.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.department_type, td.training_outcome, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 10;
 pred_answer: SELECT td.training_program_name, td.training_date, ed.last_name FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 10;
-score: EX=N/A | F1=0.7778 | P=0.8750 | R=0.7000 (TP=7, FP=1, FN=3)
+score: EX=0 | F1=0.7778 | P=0.8750 | R=0.7000 (TP=7, FP=1, FN=3)
 
 TEST 68
 question: Calculate the average engagement score for each division, and order the results from highest to lowest.
 schema_valid: 1
 gold_answer: SELECT ed.division, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.division ORDER BY avg_engagement_score DESC;
 pred_answer: SELECT ed.division, AVG(ee.engagement_score) AS avg_engagement FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.division ORDER BY avg_engagement DESC LIMIT 10;
-score: EX=N/A | F1=0.8000 | P=0.7500 | R=0.8571 (TP=6, FP=2, FN=1)
+score: EX=0 | F1=0.8000 | P=0.7500 | R=0.8571 (TP=6, FP=2, FN=1)
 
 TEST 69
 question: For each employee, find the maximum value of their survey date. Display the employee's first name, the employee's last name, the employee's business unit, and this calculated maximum survey date. Order the results by this maximum date in descending order and limit to 10.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, MAX(ee.survey_date) AS latest_survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY latest_survey_date DESC LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name, ed.location_code, MAX(ee.survey_date) AS max_survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.emp_id ORDER BY max_survey_date DESC LIMIT 10;
-score: EX=N/A | F1=0.7826 | P=0.9000 | R=0.6923 (TP=9, FP=1, FN=4)
+score: EX=0 | F1=0.7826 | P=0.9000 | R=0.6923 (TP=9, FP=1, FN=4)
 
 TEST 70
 question: Display the business unit and the total count of training sessions for each business unit in the employee data. Group the results by business unit and order the count in descending order.
 schema_valid: 1
 gold_answer: SELECT ed.business_unit, COUNT(*) AS training_count FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY training_count DESC;
 pred_answer: SELECT ed.business_unit, COUNT(td.id) AS training_count FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY COUNT(td.id) DESC LIMIT 10;
-score: EX=N/A | F1=0.6667 | P=0.6250 | R=0.7143 (TP=5, FP=3, FN=2)
+score: EX=1 | F1=0.6667 | P=0.6250 | R=0.7143 (TP=5, FP=3, FN=2)
 
 TEST 71
 question: Calculate the sum of training costs for each employee. Display the first name, last name, department type, and the sum of training costs for the top 10 highest costs.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.department_type, SUM(td.training_cost) AS total_training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.department_type ORDER BY total_training_cost DESC LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name, td.training_program_name, SUM(td.training_cost) AS total_training_cost FROM employee_data AS ed JOIN training_and_development AS td ON ed.emp_id = td.employee_id GROUP BY ed.emp_id ORDER BY total_training_cost DESC LIMIT 10;
-score: EX=N/A | F1=0.7826 | P=0.9000 | R=0.6923 (TP=9, FP=1, FN=4)
+score: EX=0 | F1=0.7826 | P=0.9000 | R=0.6923 (TP=9, FP=1, FN=4)
 
 TEST 72
 question: What is the average training duration in days for each employee division? Display the division and the average duration, grouped by division and ordered from longest to shortest.
 schema_valid: 1
 gold_answer: SELECT ed.division, AVG(td.training_duration_days) AS avg_training_duration_days FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.division ORDER BY avg_training_duration_days DESC;
 pred_answer: SELECT ed.employee_classification_type, AVG(td.training_duration_days) FROM employee_data AS ed JOIN training_and_development AS td ON ed.emp_id = td.employee_id GROUP BY ed.employee_classification_type ORDER BY AVG(td.training_duration_days) DESC LIMIT 10;
-score: EX=N/A | F1=0.6154 | P=0.5714 | R=0.6667 (TP=4, FP=3, FN=2)
+score: EX=0 | F1=0.6154 | P=0.5714 | R=0.6667 (TP=4, FP=3, FN=2)
 
 TEST 73
 question: List the first name, last name, survey date, and work life balance score for the 10 active employees with the highest work life balance scores.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ee.survey_date, ee.work_life_balance_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.work_life_balance_score DESC LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name, ee.survey_date, ee.work_life_balance_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'active' ORDER BY ee.work_life_balance_score DESC LIMIT 10;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=10, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=10, FP=0, FN=0)
 
 TEST 74
 question: For employees who received an engagement score of 5, display only their first name, last name, department type, and satisfaction score.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.department_type, ee.satisfaction_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 5;
 pred_answer: SELECT ed.first_name, ed.last_name, ee.engagement_score, ed.employee_classification_type FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 5;
-score: EX=N/A | F1=0.7500 | P=0.7500 | R=0.7500 (TP=6, FP=2, FN=2)
+score: EX=0 | F1=0.7500 | P=0.7500 | R=0.7500 (TP=6, FP=2, FN=2)
 
 TEST 75
 question: Calculate the sum of training costs per employee division. Display only the division and the total training cost, ordered from the highest total cost to the lowest.
 schema_valid: 1
 gold_answer: SELECT ed.division, SUM(td.training_cost) AS total_training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.division ORDER BY total_training_cost DESC;
 pred_answer: SELECT ed.division, SUM(td.training_cost) AS total_training_cost FROM employee_data AS ed JOIN training_and_development AS td ON ed.emp_id = td.employee_id GROUP BY ed.division ORDER BY total_training_cost DESC LIMIT 10;
-score: EX=N/A | F1=0.8000 | P=0.7500 | R=0.8571 (TP=6, FP=2, FN=1)
+score: EX=0 | F1=0.8000 | P=0.7500 | R=0.8571 (TP=6, FP=2, FN=1)
 
 TEST 76
 question: Retrieve exactly 10 training records, displaying only the employee title, training type, and trainer.
 schema_valid: 1
 gold_answer: SELECT ed.title, td.training_type, td.trainer FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
 pred_answer: SELECT ed.title, td.training_type, td.trainer FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id LIMIT 10;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
 
 TEST 77
 question: What is the average engagement score per department type? Display the department type and the average score, sorted in descending order by the average score.
 schema_valid: 1
 gold_answer: SELECT ed.department_type, AVG(ee.engagement_score) AS avg_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.department_type ORDER BY avg_engagement_score DESC;
 pred_answer: SELECT ed.department_type, AVG(ee.engagement_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.department_type ORDER BY AVG(ee.engagement_score) DESC;
-score: EX=N/A | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
+score: EX=1 | F1=1.0000 | P=1.0000 | R=1.0000 (TP=7, FP=0, FN=0)
 
 TEST 78
 question: Identify the 10 employees with the highest number of engagement survey records. Display their first name, last name, business unit, and the total count of their surveys.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, COUNT(ee.id) AS survey_count FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY survey_count DESC LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id ORDER BY COUNT(ee.survey_date) DESC LIMIT 10;
-score: EX=N/A | F1=0.6667 | P=0.8750 | R=0.5385 (TP=7, FP=1, FN=6)
+score: EX=0 | F1=0.6667 | P=0.8750 | R=0.5385 (TP=7, FP=1, FN=6)
 
 TEST 79
 question: Retrieve exactly 10 of the most recent training records for active employees. Display only their first name, last name, training date, and trainer.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, td.training_date, td.trainer FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY td.training_date DESC LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name, td.training_date, td.trainer FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id ORDER BY td.training_date DESC LIMIT 10;
-score: EX=N/A | F1=0.9474 | P=1.0000 | R=0.9000 (TP=9, FP=0, FN=1)
+score: EX=0 | F1=0.9474 | P=1.0000 | R=0.9000 (TP=9, FP=0, FN=1)
 
 TEST 80
 question: Find the top 10 employees based on their highest engagement score. You must select the employee's first name, the employee's last name, the employee's business unit, and the calculated maximum engagement score. Group the results by the employee attributes and sort descending by the max score.
 schema_valid: 1
 gold_answer: SELECT ed.first_name, ed.last_name, ed.business_unit, MAX(ee.engagement_score) AS max_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY max_engagement_score DESC LIMIT 10;
 pred_answer: SELECT ed.first_name, ed.last_name, MAX(ee.engagement_score) AS max_engagement FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.first_name, ed.last_name ORDER BY max_engagement DESC LIMIT 10;
-score: EX=N/A | F1=0.8696 | P=1.0000 | R=0.7692 (TP=10, FP=0, FN=3)
+score: EX=0 | F1=0.8696 | P=1.0000 | R=0.7692 (TP=10, FP=0, FN=3)
 

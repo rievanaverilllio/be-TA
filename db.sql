@@ -16,7 +16,7 @@
 
 
 -- Dumping database structure for llm_text_to_sql
-CREATE DATABASE IF NOT EXISTS `llm_text_to_sql` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+CREATE DATABASE IF NOT EXISTS `llm_text_to_sql` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 USE `llm_text_to_sql`;
 
 -- Dumping structure for table llm_text_to_sql.employee_data

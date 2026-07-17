@@ -7,8 +7,12 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+EVAL_DIR = PROJECT_ROOT / "evaluasi-growntruth"
+if str(EVAL_DIR) not in sys.path:
+    sys.path.insert(0, str(EVAL_DIR))
 
-import evaluasi_growntruth as eg
+# pyrefly: ignore [missing-import]
+import evaluasi_growntruth_type as eg
 
 
 def _parse_block(block: str) -> dict:
@@ -25,14 +29,15 @@ def _parse_block(block: str) -> dict:
 
 
 def main() -> None:
-    eval_path = Path("evaluasi_growntruth.txt")
+    eval_path = EVAL_DIR / "evaluasi_growntruth_type.txt"
     if not eval_path.exists():
         raise SystemExit(f"Missing file: {eval_path}")
 
     text = eval_path.read_text(encoding="utf-8")
 
     # re.split gives: preamble, id1, block1, id2, block2, ...
-    parts = re.split(r"^TEST\s+(\d+)\s*$", text, flags=re.MULTILINE)
+    # Match lines like: 'TEST 01 [Medium]' or 'TEST 1'
+    parts = re.split(r"^TEST\s+(\d+)\b.*$", text, flags=re.MULTILINE)
 
     missing_by_kind: Counter[str] = Counter()
     extra_by_kind: Counter[str] = Counter()
@@ -94,10 +99,11 @@ def main() -> None:
         ],
     }
 
-    Path("error_analysis_summary.json").write_text(
-        json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    print("wrote error_analysis_summary.json")
+    output_path = PROJECT_ROOT / "error_analysis_summary.json"
+    output_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {output_path}")
+
+
 
 
 if __name__ == "__main__":

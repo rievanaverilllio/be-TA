@@ -7,10 +7,11 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-DEFAULT_GROUNDTRUTH = PROJECT_ROOT / "growntruth.txt"
-DEFAULT_OUTPUT = PROJECT_ROOT / "test_growntruth.txt"
-INFERENCE_SCRIPT = PROJECT_ROOT / "resoning_and_inference" / "01-query_under_standing.py"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_GROUNDTRUTH = PROJECT_ROOT / "test-growntruth" / "growntruth" / "growntruth_type.txt"
+DEFAULT_OUTPUT = PROJECT_ROOT / "test-growntruth" / "output" / "test_growntruth_type.txt"
+INFERENCE_SCRIPT = PROJECT_ROOT / "resoning_and_inference" / "01-query_under_standing - cot resoning.py"
+
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,7 @@ class GroundTruthItem:
     test_id: int
     question: str
     gold_sql: str
+    difficulty_type: str = "Unknown"
 
 
 def _clean_sql(sql_text: str) -> str:
@@ -51,18 +53,23 @@ def _clean_sql(sql_text: str) -> str:
 
 def parse_growntruth(path: Path) -> List[GroundTruthItem]:
     text = path.read_text(encoding="utf-8")
-    pattern = re.compile(r"^TEST\s+(\d+)\s*$", re.MULTILINE)
+    pattern = re.compile(r"^(?:===\s*(.*?)\s*===|TEST\s+(\d+)\s*)$", re.MULTILINE)
     matches = list(pattern.finditer(text))
     if not matches:
         raise ValueError(f"No TEST blocks found in {path}")
 
     items: List[GroundTruthItem] = []
+    current_type = "Unknown"
     for idx, match in enumerate(matches):
+        if match.group(1) is not None:
+            current_type = match.group(1).strip()
+            continue
+
         start = match.start()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
         block = text[start:end].strip()
 
-        test_id = int(match.group(1))
+        test_id = int(match.group(2))
 
         q_match = re.search(r"^question:\s*(.+)$", block, flags=re.MULTILINE | re.IGNORECASE)
         if not q_match:
@@ -79,7 +86,7 @@ def parse_growntruth(path: Path) -> List[GroundTruthItem]:
         gold_sql_raw = (sql_first_line + "\n" + sql_rest).strip()
         gold_sql = _clean_sql(gold_sql_raw)
 
-        items.append(GroundTruthItem(test_id=test_id, question=question, gold_sql=gold_sql))
+        items.append(GroundTruthItem(test_id=test_id, question=question, gold_sql=gold_sql, difficulty_type=current_type))
 
     return items
 
@@ -236,6 +243,17 @@ def main() -> int:
         default=0,
         help="Run only a single test_id (e.g. --test 2). Use 0 to run all tests.",
     )
+    parser.add_argument(
+        "--script",
+        type=str,
+        default=str(INFERENCE_SCRIPT),
+        help="Path to inference script to run",
+    )
+    parser.add_argument("--easy", action="store_true", help="Run only Easy level tests")
+    parser.add_argument("--medium", action="store_true", help="Run only Medium level tests")
+    parser.add_argument("--hard", action="store_true", help="Run only Hard level tests")
+    parser.add_argument("--extra", action="store_true", help="Run only Extra (Nested Query) level tests")
+
 
     # Pass-through options (match inference CLI)
     parser.add_argument("--top_k", type=int, default=20)
@@ -258,6 +276,21 @@ def main() -> int:
     out_path = Path(args.out)
 
     items = parse_growntruth(growntruth_path)
+
+    # Filter items by level if selected
+    selected_levels = []
+    if args.easy:
+        selected_levels.append("Easy")
+    if args.medium:
+        selected_levels.append("Medium")
+    if args.hard:
+        selected_levels.append("Hard")
+    if args.extra:
+        selected_levels.append("Extra (Nested Query)")
+
+    if selected_levels:
+        items = [item for item in items if item.difficulty_type in selected_levels]
+
 
     if args.test:
         items = [item for item in items if item.test_id == int(args.test)]
@@ -306,7 +339,7 @@ def main() -> int:
     os.chdir(PROJECT_ROOT)
 
     try:
-        mod = _load_inference_module(INFERENCE_SCRIPT)
+        mod = _load_inference_module(Path(args.script))
     except Exception as exc:
         raise SystemExit(f"Failed to load inference module: {exc}")
 
@@ -323,6 +356,7 @@ def main() -> int:
             started = time.time()
             record: Dict[str, Any] = {
                 "test_id": item.test_id,
+                "type": item.difficulty_type,
                 "question": item.question,
                 "gold_sql": item.gold_sql,
             }

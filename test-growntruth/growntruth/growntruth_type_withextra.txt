@@ -1,0 +1,407 @@
+=== Easy ===
+
+TEST 001
+question: Display the title and department type of employees located in state 'MA'.
+answer: SELECT title, department_type FROM employee_data WHERE state = 'MA';
+
+TEST 002
+question: Show 10 training records with the highest cost.
+answer: SELECT training_and_development.employee_id, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
+
+TEST 003
+question: Show the 10 engagement survey records with the highest work life balance score.
+answer: SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;
+
+TEST 004
+question: Display a list of 20 active employees (where exit_date is NULL), including their IDs and names.
+answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.exit_date FROM employee_data WHERE employee_data.exit_date IS NULL LIMIT 20;
+
+TEST 005
+question: Show 10 training sessions with the highest training cost.
+answer: SELECT training_and_development.employee_id, training_and_development.training_date, training_and_development.training_cost FROM training_and_development ORDER BY training_and_development.training_cost DESC LIMIT 10;
+
+TEST 006
+question: Show the ID and work life balance score of the first 10 engagement surveys recorded.
+answer: SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;
+
+TEST 007
+question: Display a list of 10 employees including their ID, first name, and last name.
+answer: SELECT emp_id, first_name, last_name FROM employee_data ORDER BY emp_id ASC LIMIT 10;
+
+TEST 008
+question: Find the total number of training sessions that took place in 'Port Greg'.
+answer: SELECT COUNT(*) FROM training_and_development WHERE location = 'Port Greg';
+
+TEST 009
+question: Show the 10 applicants with the highest desired salary.
+answer: SELECT recruitment_data.applicant_id, recruitment_data.desired_salary FROM recruitment_data ORDER BY recruitment_data.desired_salary DESC LIMIT 10;
+
+TEST 010
+question: Find the first name, last name, and division of employees who have 'Resignation' as their termination type, ordered by their exit date descending.
+answer: SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY exit_date DESC;
+
+TEST 011
+question: Show the 5 most recent application dates from the recruitment data.
+answer: SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;
+
+TEST 012
+question: Retrieve the first name, last name, and ad_email of employees whose title contains 'Software Engineer'.
+answer: SELECT first_name, last_name, ad_email FROM employee_data WHERE title LIKE '%Software Engineer%';
+
+TEST 013
+question: Display a list of distinct business units.
+answer: SELECT DISTINCT employee_data.business_unit FROM employee_data;
+
+TEST 014
+question: Count the number of active employees.
+answer: SELECT COUNT(*) FROM employee_data WHERE employee_status = 'Active';
+
+TEST 015
+question: List the first name and last name of employees who have 'Unk' as their termination type and are 'Contract' workers.
+answer: SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_type = 'Contract';
+
+TEST 016
+question: List the email addresses of applicants who have a Master's degree.
+answer: SELECT email FROM recruitment_data WHERE education_level = 'Master';
+
+TEST 017
+question: List the first name and last name of all female employees.
+answer: SELECT first_name, last_name FROM employee_data WHERE gender_code = 'Female';
+
+TEST 018
+question: Display 10 distinct states from the recruitment data.
+answer: SELECT DISTINCT recruitment_data.state FROM recruitment_data ORDER BY recruitment_data.state ASC LIMIT 10;
+
+TEST 019
+question: Show the distinct termination types.
+answer: SELECT DISTINCT termination_type FROM employee_data;
+
+TEST 020
+question: Display the employee ID, first name, last name, and termination type for employees who have an involuntary termination type.
+answer: SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, employee_data.termination_type FROM employee_data WHERE employee_data.termination_type = 'Involuntary';
+
+TEST 021
+question: Show the first name, last name, and hire date of employees who started after 2021-01-01.
+answer: SELECT first_name, last_name, start_date FROM employee_data WHERE start_date > '2021-01-01';
+
+TEST 022
+question: What is the maximum training duration in days recorded in the training dataset?
+answer: SELECT MAX(training_duration_days) FROM training_and_development;
+
+TEST 023
+question: Display 10 engagement surveys including the employee ID and engagement score.
+answer: SELECT employee_engagement.employee_id, employee_engagement.engagement_score FROM employee_engagement LIMIT 10;
+
+TEST 024
+question: Show the first name, last name, and age (calculated from dob) of the 5 oldest active employees.
+answer: SELECT first_name, last_name, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age FROM employee_data WHERE employee_status = 'Active' ORDER BY dob ASC LIMIT 5;
+
+TEST 025
+question: Display all distinct pay zones available in the employee data.
+answer: SELECT DISTINCT pay_zone FROM employee_data;
+
+=== Medium ===
+
+TEST 026
+question: Count the total number of employees in the company.
+answer: SELECT COUNT(*) AS employee_count FROM employee_data;
+
+TEST 027
+question: Count engagement surveys for each survey date.
+answer: SELECT employee_engagement.survey_date, COUNT(*) AS survey_count FROM employee_engagement GROUP BY employee_engagement.survey_date;
+
+TEST 028
+question: For employees who received an engagement score of 5, display only their first name, last name, department type, and satisfaction score.
+answer: SELECT ed.first_name, ed.last_name, ed.department_type, ee.satisfaction_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 5;
+
+TEST 029
+question: Show 10 training records with employee first name, last name, and training cost.
+answer: SELECT ed.first_name, ed.last_name, td.training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id ORDER BY td.training_cost DESC LIMIT 10;
+
+TEST 030
+question: Calculate the average training cost for each training outcome.
+answer: SELECT training_and_development.training_outcome, AVG(training_and_development.training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_and_development.training_outcome;
+
+TEST 031
+question: Count the number of employees in each business unit.
+answer: SELECT business_unit, COUNT(*) AS employee_count FROM employee_data GROUP BY business_unit;
+
+TEST 032
+question: Count employees in each division.
+answer: SELECT employee_data.division, COUNT(employee_data.emp_id) FROM employee_data GROUP BY employee_data.division;
+
+TEST 033
+question: Display the total number of training sessions grouped by the training outcome.
+answer: SELECT training_outcome, COUNT(*) AS outcome_count FROM training_and_development GROUP BY training_outcome;
+
+TEST 034
+question: For employees who are still working, show 20 engagement survey results with employee ID, survey date, and engagement score.
+answer: SELECT ed.emp_id, ee.survey_date, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL ORDER BY ee.survey_date DESC LIMIT 20;
+
+TEST 035
+question: Show 10 employees with their business unit and engagement score.
+answer: SELECT ed.first_name, ed.last_name, ed.business_unit, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id LIMIT 10;
+
+TEST 036
+question: What is the average engagement score per survey date.
+answer: SELECT employee_engagement.survey_date, AVG(employee_engagement.engagement_score) AS avg_engagement_score FROM employee_engagement GROUP BY employee_engagement.survey_date;
+
+TEST 037
+question: Count engagement surveys where the satisfaction score equals 5.
+answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_engagement.satisfaction_score = 5;
+
+TEST 038
+question: Show how many training sessions each trainer conducted.
+answer: SELECT td.trainer, COUNT(*) AS training_count FROM training_and_development td GROUP BY td.trainer;
+
+TEST 039
+question: Find the number of employees who started in the year 2020 and have an engagement score of 5.
+answer: SELECT COUNT(*) AS employee_count FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE YEAR(ed.start_date) = 2020 AND ee.engagement_score = 5;
+
+TEST 040
+question: Display the business unit and the total count of training sessions for each business unit in the employee data. Group the results by business unit and order the count in descending order.
+answer: SELECT ed.business_unit, COUNT(*) AS training_count FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY training_count DESC;
+
+TEST 041
+question: Show 10 training records with employee first name, last name, and training program name.
+answer: SELECT ed.first_name, ed.last_name, td.training_program_name FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+
+TEST 042
+question: Show 10 training records with employee ID, first name, last name, training program name, and training date.
+answer: SELECT ed.emp_id, ed.first_name, ed.last_name, td.training_program_name, td.training_date FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id LIMIT 10;
+
+TEST 043
+question: Find the 10 active employees with the highest engagement scores. Display their first name, last name, title, business unit, and their engagement score.
+answer: SELECT ed.first_name, ed.last_name, ed.title, ed.business_unit, ee.engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' ORDER BY ee.engagement_score DESC LIMIT 10;
+
+TEST 044
+question: Find the maximum desired salary among applicants.
+answer: SELECT MAX(recruitment_data.desired_salary) AS max_desired_salary FROM recruitment_data;
+
+TEST 045
+question: Show 10 survey records with employee name, division, and survey date.
+answer: SELECT ed.first_name, ed.last_name, ed.division, ee.survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
+
+TEST 046
+question: Show how many employees there are for each performance score.
+answer: SELECT employee_data.performance_score, COUNT(*) AS employee_count FROM employee_data GROUP BY employee_data.performance_score;
+
+TEST 047
+question: Count applicants for each education level.
+answer: SELECT education_level, COUNT(applicant_id) AS num_applicants FROM recruitment_data GROUP BY education_level;
+
+TEST 048
+question: Count engagement surveys where the engagement score equals 1.
+answer: SELECT COUNT(*) AS survey_count FROM employee_engagement WHERE employee_engagement.engagement_score = 1;
+
+TEST 049
+question: Calculate the sum of training costs per employee division. Display only the division and the total training cost, ordered from the highest total cost to the lowest.
+answer: SELECT ed.division, SUM(td.training_cost) AS total_training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.division ORDER BY total_training_cost DESC;
+
+TEST 050
+question: Count the total number of applicants in the recruitment.
+answer: SELECT COUNT(*) AS applicant_count FROM recruitment_data;
+
+=== Hard ===
+
+TEST 051
+question: Which training programs have a total training cost exceeding 10000? Show the program name and total cost.
+answer: SELECT training_program_name, SUM(training_cost) AS total_cost FROM training_and_development GROUP BY training_program_name HAVING SUM(training_cost) > 10000;
+
+TEST 052
+question: List the department types and their total training costs, but only include departments with more than 10 employees.
+answer: SELECT ed.department_type, SUM(td.training_cost) AS total_cost FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id GROUP BY ed.department_type HAVING COUNT(DISTINCT ed.emp_id) > 10;
+
+TEST 053
+question: For each pay zone, calculate the maximum performance score's equivalent or just show the pay zones where the count of 'Fully Meets' employees is greater than 20.
+answer: SELECT pay_zone FROM employee_data WHERE performance_score = 'Fully Meets' GROUP BY pay_zone HAVING COUNT(*) > 20;
+
+TEST 054
+question: Identify the employee IDs of those who have attended more than 3 training sessions and have an average training score (if applicable) or total training duration greater than 10 days.
+answer: SELECT employee_id FROM training_and_development GROUP BY employee_id HAVING COUNT(*) > 3 AND SUM(training_duration_days) > 10;
+
+TEST 055
+question: For each business unit, find the total number of employees and only show business units with more than 50 employees, ordered by count descending.
+answer: SELECT business_unit, COUNT(*) AS employee_count FROM employee_data GROUP BY business_unit HAVING COUNT(*) > 50 ORDER BY employee_count DESC;
+
+TEST 056
+question: Find the 3 trainers who have conducted the most training sessions, but only consider those who taught more than 2 sessions.
+answer: SELECT trainer, COUNT(*) AS session_count FROM training_and_development GROUP BY trainer HAVING COUNT(*) > 2 ORDER BY session_count DESC LIMIT 3;
+
+TEST 057
+question: List the first name, last name, and total training cost for each employee, but only for those whose total training cost exceeds 500. Order by total cost descending.
+answer: SELECT ed.first_name, ed.last_name, SUM(td.training_cost) AS total_cost FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id GROUP BY ed.emp_id, ed.first_name, ed.last_name HAVING SUM(td.training_cost) > 500 ORDER BY total_cost DESC;
+
+TEST 058
+question: Calculate the sum of training costs for each employee. Display the first name, last name, department type, and the sum of training costs for the top 10 highest costs.
+answer: SELECT ed.first_name, ed.last_name, ed.department_type, SUM(td.training_cost) AS total_training_cost FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.department_type ORDER BY total_training_cost DESC LIMIT 10;
+
+TEST 059
+question: For each employee, find the maximum value of their survey date. Display the employee's first name, the employee's last name, the employee's business unit, and this calculated maximum survey date. Order the results by this maximum date in descending order and limit to 10.
+answer: SELECT ed.first_name, ed.last_name, ed.business_unit, MAX(ee.survey_date) AS latest_survey_date FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY latest_survey_date DESC LIMIT 10;
+
+TEST 060
+question: Which 3 job function descriptions have the highest average current employee rating?
+answer: SELECT job_function_description, AVG(current_employee_rating) AS avg_rating FROM employee_data GROUP BY job_function_description ORDER BY avg_rating DESC LIMIT 3;
+
+TEST 061
+question: Find the department types where the average current employee rating is less than 3, and display the department and the average rating.
+answer: SELECT department_type, AVG(current_employee_rating) AS avg_rating FROM employee_data GROUP BY department_type HAVING AVG(current_employee_rating) < 3;
+
+TEST 062
+question: Find the top 10 employees based on their highest engagement score. You must select the employee's first name, the employee's last name, the employee's business unit, and the calculated maximum engagement score. Group the results by the employee attributes and sort descending by the max score.
+answer: SELECT ed.first_name, ed.last_name, ed.business_unit, MAX(ee.engagement_score) AS max_engagement_score FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY max_engagement_score DESC LIMIT 10;
+
+TEST 063
+question: List the states where the average engagement score of employees is strictly greater than 4.
+answer: SELECT ed.state FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id GROUP BY ed.state HAVING AVG(ee.engagement_score) > 4;
+
+TEST 064
+question: Identify the 10 employees with the highest number of engagement survey records. Display their first name, last name, business unit, and the total count of their surveys.
+answer: SELECT ed.first_name, ed.last_name, ed.business_unit, COUNT(ee.id) AS survey_count FROM employee_data ed JOIN employee_engagement ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.first_name, ed.last_name, ed.business_unit ORDER BY survey_count DESC LIMIT 10;
+
+TEST 065
+question: Find the job titles in recruitment data that have an average desired salary above 70000, ordered by the highest average salary.
+answer: SELECT job_title, AVG(desired_salary) AS avg_salary FROM recruitment_data GROUP BY job_title HAVING AVG(desired_salary) > 70000 ORDER BY avg_salary DESC;
+
+TEST 066
+question: List the education levels in recruitment data that have at least 15 applicants with a desired salary below 50000.
+answer: SELECT education_level FROM recruitment_data WHERE desired_salary < 50000 GROUP BY education_level HAVING COUNT(*) >= 15;
+
+TEST 067
+question: Which locations hosted more than 5 training sessions? Display the location and the number of sessions.
+answer: SELECT location, COUNT(*) AS session_count FROM training_and_development GROUP BY location HAVING COUNT(*) > 5;
+
+TEST 068
+question: Display the supervisor names who manage more than 10 employees, and list them alphabetically.
+answer: SELECT supervisor FROM employee_data GROUP BY supervisor HAVING COUNT(*) > 10 ORDER BY supervisor ASC;
+
+TEST 069
+question: Show the top 5 supervisors by the number of employees they supervise, including the supervisor name and the count of employees.
+answer: SELECT supervisor, COUNT(*) AS employee_count FROM employee_data GROUP BY supervisor ORDER BY employee_count DESC LIMIT 5;
+
+TEST 070
+question: Show the marital status groups (marital_desc) that have an average satisfaction score above 3.5.
+answer: SELECT ed.marital_desc FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id GROUP BY ed.marital_desc HAVING AVG(ee.satisfaction_score) > 3.5;
+
+TEST 071
+question: Show the 5 most frequent trainers and the count of training sessions they have conducted.
+answer: SELECT trainer, COUNT(*) AS session_count FROM training_and_development GROUP BY trainer ORDER BY session_count DESC LIMIT 5;
+
+TEST 072
+question: Which division has the lowest average work life balance score among divisions that have at least 10 survey responses?
+answer: SELECT ed.division FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id GROUP BY ed.division HAVING COUNT(ee.id) >= 10 ORDER BY AVG(ee.work_life_balance_score) ASC LIMIT 1;
+
+TEST 073
+question: List the business units where the average satisfaction score is below 3, along with their average satisfaction score.
+answer: SELECT ed.business_unit, AVG(ee.satisfaction_score) AS avg_satisfaction FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id GROUP BY ed.business_unit HAVING AVG(ee.satisfaction_score) < 3;
+
+TEST 074
+question: List the employee ID, department type, and the total count of training sessions for the 10 employees who have attended the most trainings.
+answer: SELECT ed.emp_id, ed.department_type, COUNT(td.id) AS training_count FROM employee_data ed JOIN training_and_development td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id, ed.department_type ORDER BY training_count DESC LIMIT 10;
+
+TEST 075
+question: Find the business units where the sum of training costs for its employees exceeds 5000, ordered by total cost.
+answer: SELECT ed.business_unit, SUM(td.training_cost) AS total_cost FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id GROUP BY ed.business_unit HAVING SUM(td.training_cost) > 5000 ORDER BY total_cost DESC;
+
+=== Extra (Nested Query) ===
+
+TEST 076
+question: Find the employee ID of those who had a training duration longer than the maximum training duration of employees in the 'Software Engineering' department.
+answer: SELECT td.employee_id FROM training_and_development td WHERE td.training_duration_days > (SELECT MAX(td2.training_duration_days) FROM training_and_development td2 JOIN employee_data ed ON td2.employee_id = ed.emp_id WHERE ed.department_type = 'Software Engineering');
+
+TEST 077
+question: What is the first name and last name of the employee who has the highest training cost among all employees in the 'Engineers' division?
+answer: SELECT ed.first_name, ed.last_name FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id WHERE ed.division = 'Engineers' AND td.training_cost = (SELECT MAX(td2.training_cost) FROM training_and_development td2 JOIN employee_data ed2 ON td2.employee_id = ed2.emp_id WHERE ed2.division = 'Engineers');
+
+TEST 078
+question: Show the first name and last name of employees who attended the 'Leadership Training' and have a performance score of 'Fully Meets'.
+answer: SELECT first_name, last_name FROM employee_data WHERE performance_score = 'Fully Meets' AND emp_id IN (SELECT employee_id FROM training_and_development WHERE training_program_name = 'Leadership Training');
+
+TEST 079
+question: Retrieve the email addresses of applicants who have more years of experience than the applicant with ID 1005.
+answer: SELECT email FROM recruitment_data WHERE years_of_experience > (SELECT years_of_experience FROM recruitment_data WHERE applicant_id = 1005);
+
+TEST 080
+question: Find the first names of employees whose training cost is exactly the minimum training cost recorded.
+answer: SELECT ed.first_name FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id WHERE td.training_cost = (SELECT MIN(training_cost) FROM training_and_development);
+
+TEST 081
+question: Identify the employee IDs of employees who have a work life balance score of 1 but their current employee rating is higher than the average current rating.
+answer: SELECT ed.emp_id FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ee.work_life_balance_score = 1 AND ed.current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data);
+
+TEST 082
+question: Show the first name and last name of employees who have a satisfaction score lower than the average satisfaction score of active employees.
+answer: SELECT ed.first_name, ed.last_name FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ee.satisfaction_score < (SELECT AVG(ee2.satisfaction_score) FROM employee_engagement ee2 JOIN employee_data ed2 ON ee2.employee_id = ed2.emp_id WHERE ed2.employee_status = 'Active');
+
+TEST 083
+question: Find the first names of employees who have an engagement score equal to the maximum engagement score recorded.
+answer: SELECT ed.first_name FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ee.engagement_score = (SELECT MAX(engagement_score) FROM employee_engagement);
+
+TEST 084
+question: What is the first name and last name of the employee who has the maximum training duration?
+answer: SELECT ed.first_name, ed.last_name FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id WHERE td.training_duration_days = (SELECT MAX(training_duration_days) FROM training_and_development);
+
+TEST 085
+question: List the states that have an average employee rating higher than the average rating in 'MA'.
+answer: SELECT state FROM employee_data GROUP BY state HAVING AVG(current_employee_rating) > (SELECT AVG(current_employee_rating) FROM employee_data WHERE state = 'MA');
+
+TEST 086
+question: Find the first name and last name of applicants whose desired salary is higher than the average desired salary of all applicants.
+answer: SELECT first_name, last_name FROM recruitment_data WHERE desired_salary > (SELECT AVG(desired_salary) FROM recruitment_data);
+
+TEST 087
+question: Find the first name and last name of the employees who had a training session with the trainer 'Amanda Daniels' and have an active status.
+answer: SELECT first_name, last_name FROM employee_data WHERE employee_status = 'Active' AND emp_id IN (SELECT employee_id FROM training_and_development WHERE trainer = 'Amanda Daniels');
+
+TEST 088
+question: Display the business unit of the employee who has the lowest current employee rating.
+answer: SELECT business_unit FROM employee_data WHERE current_employee_rating = (SELECT MIN(current_employee_rating) FROM employee_data);
+
+TEST 089
+question: Which employees have the same pay zone as the employee named 'Edward TRUE'? Show their first name and last name.
+answer: SELECT first_name, last_name FROM employee_data WHERE pay_zone = (SELECT pay_zone FROM employee_data WHERE first_name = 'Edward' AND last_name = 'TRUE');
+
+TEST 090
+question: Which applicants requested the exact minimum desired salary? Show their applicant ID and first name.
+answer: SELECT applicant_id, first_name FROM recruitment_data WHERE desired_salary = (SELECT MIN(desired_salary) FROM recruitment_data);
+
+TEST 091
+question: List the first names of employees whose training cost is above the average training cost.
+answer: SELECT ed.first_name FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id WHERE td.training_cost > (SELECT AVG(training_cost) FROM training_and_development);
+
+TEST 092
+question: List the department types that have an average current employee rating greater than the overall company average rating.
+answer: SELECT department_type FROM employee_data GROUP BY department_type HAVING AVG(current_employee_rating) > (SELECT AVG(current_employee_rating) FROM employee_data);
+
+TEST 093
+question: Retrieve the first name and last name of employees whose training cost is less than the average training cost.
+answer: SELECT ed.first_name, ed.last_name FROM employee_data ed JOIN training_and_development td ON ed.emp_id = td.employee_id WHERE td.training_cost < (SELECT AVG(training_cost) FROM training_and_development);
+
+TEST 094
+question: Display the first name, last name, and department type of employees who have taken training in 'Port Greg'.
+answer: SELECT first_name, last_name, department_type FROM employee_data WHERE emp_id IN (SELECT employee_id FROM training_and_development WHERE location = 'Port Greg');
+
+TEST 095
+question: Display the first name and last name of employees who share the same title as employee ID 1005.
+answer: SELECT first_name, last_name FROM employee_data WHERE title = (SELECT title FROM employee_data WHERE emp_id = 1005);
+
+TEST 096
+question: Find the first name and last name of the employee with the lowest work life balance score.
+answer: SELECT ed.first_name, ed.last_name FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ee.work_life_balance_score = (SELECT MIN(work_life_balance_score) FROM employee_engagement);
+
+TEST 097
+question: Show the first name and last name of employees who work in the same state as 'Susan Exantus'.
+answer: SELECT first_name, last_name FROM employee_data WHERE state = (SELECT state FROM employee_data WHERE first_name = 'Susan' AND last_name = 'Exantus');
+
+TEST 098
+question: Show the first name and last name of employees who have the same supervisor as 'Luke Patronick'.
+answer: SELECT first_name, last_name FROM employee_data WHERE supervisor = (SELECT supervisor FROM employee_data WHERE first_name = 'Luke' AND last_name = 'Patronick');
+
+TEST 099
+question: List the titles of employees who have a current rating greater than the average rating of employees in the 'CCDR' business unit.
+answer: SELECT title FROM employee_data WHERE current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data WHERE business_unit = 'CCDR');
+
+TEST 100
+question: List the names of employees who have an engagement score equal to the average engagement score of their own department.
+answer: SELECT ed.first_name, ed.last_name FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ee.engagement_score = (SELECT AVG(ee2.engagement_score) FROM employee_engagement ee2 JOIN employee_data ed2 ON ee2.employee_id = ed2.emp_id WHERE ed2.department_type = ed.department_type);
