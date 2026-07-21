@@ -73,7 +73,7 @@ def get_llm() -> Llama:
             n_ctx=_llm_ctx,
             n_threads=8,
             n_batch=2048,
-            use_mlock=True,
+            use_mlock=False,
             n_gpu_layers=0,
             verbose=False,
         )

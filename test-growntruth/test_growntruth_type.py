@@ -268,7 +268,7 @@ def main() -> int:
     parser.add_argument("--splade-no-table-desc-in-col", action="store_true")
     parser.add_argument("--static-rules", action="store_true")
     parser.add_argument("--no-store", action="store_true")
-    parser.add_argument("--ctx", type=int, default=131072)
+    parser.add_argument("--ctx", type=int, default=8192)
 
     args = parser.parse_args()
 

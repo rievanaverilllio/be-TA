@@ -56,8 +56,9 @@ def _build_reasoning_trace_json_schema(
     return {
         "type": "object",
         "additionalProperties": True,
-        "required": ["intent", "required_tables", "selected_columns", "join_needed", "nested_needed", "advanced_aggregation_needed"],
+        "required": ["reasoning_steps", "intent", "required_tables", "selected_columns", "join_needed", "nested_needed", "advanced_aggregation_needed"],
         "properties": {
+            "reasoning_steps": {"type": "string"},
             "intent": {"type": "string"},
             "required_tables": {
                 "type": "array",
@@ -72,7 +73,11 @@ def _build_reasoning_trace_json_schema(
             },
             "join_needed": {"type": "boolean"},
             "nested_needed": {"type": "boolean"},
-            "advanced_aggregation_needed": {"type": "boolean"}
+            "advanced_aggregation_needed": {"type": "boolean"},
+            "nested_pattern": {
+                "type": "string",
+                "enum": ["none", "scalar_comparison", "in_subquery", "correlated_lookup", "having_subquery"]
+            }
         }
     }
 
@@ -106,7 +111,7 @@ def get_llm() -> Llama:
             n_ctx=_llm_ctx,
             n_threads=8,
             n_batch=2048,
-            use_mlock=True,
+            use_mlock=False,
             n_gpu_layers=0,
             verbose=False,
         )
@@ -1233,52 +1238,110 @@ def _build_reasoning_prompt(
     feedback_block = f"\nFeedback for correction:\n{feedback}\n" if feedback.strip() else ""
 
     return f"""
-You are a Text-to-SQL planner.
+You are a Text-to-SQL planner for an HR database.
 Produce exactly one JSON object.
 
 Planning rules:
-- Select up to {limit} columns in selected_columns.
+- First, write a detailed step-by-step reasoning in "reasoning_steps" explaining: (1) what the query wants, (2) which tables are needed, (3) what conditions or aggregations apply, (4) whether a subquery is required.
+- Select up to {limit} columns in selected_columns. Choose ONLY columns directly relevant to the query intent.
 - Keep selected_columns as exact items from CANDIDATE COLUMNS.
 - Keep required_tables as exact items from ALLOWED TABLES.
 - CRITICAL: Set join_needed=false if all selected_columns belong to the EXACT SAME table.
 - CRITICAL: Set join_needed=true ONLY if selected_columns come from DIFFERENT tables.
-- CRITICAL: Set nested_needed=true ONLY if the query requires a subquery or nested query (e.g., WHERE col = (SELECT MAX...), IN (SELECT ...)).
-- CRITICAL: Set advanced_aggregation_needed=true ONLY if the query requires advanced aggregation (e.g., HAVING clause, multi-level aggregations).
+- CRITICAL: Set nested_needed=true if the query requires any subquery pattern:
+    * "same X as [person/entity]" → need correlated lookup: WHERE col = (SELECT col FROM ... WHERE name='X')
+    * "above/below average" or "higher/lower than average" → scalar comparison: WHERE col > (SELECT AVG(col) FROM ...)
+    * "more/less experience/salary than [person]" → scalar comparison: WHERE col > (SELECT col FROM ... WHERE id=X)
+    * "whose X equals maximum/minimum" → scalar comparison: WHERE col = (SELECT MAX/MIN(col) FROM ...)
+    * "whose training/score equals the average of [subset]" → scalar comparison with filter
+    * "who attended/trained by/worked in" → IN subquery: WHERE id IN (SELECT id FROM ... WHERE ...)
+    * "which groups/departments have average X higher than overall average" → HAVING with subquery
+- CRITICAL: DO NOT use nested_needed=false for any of the above patterns. Subqueries are required.
+- Set advanced_aggregation_needed=true ONLY if the query requires HAVING clause or multi-level aggregation.
+- Set nested_pattern to one of: "none", "scalar_comparison", "in_subquery", "correlated_lookup", "having_subquery".
 
-Few-shot example 1:
+Few-shot example 1 (Easy — no join, no subquery):
 Query: Count active users per city.
 Output:
 {{
+  "reasoning_steps": "The user wants a count grouped by city. Only users table needed. No subquery required.",
   "intent": "Count active users by city",
   "required_tables": ["users"],
   "selected_columns": ["users.city", "users.status"],
   "join_needed": false,
   "nested_needed": false,
-  "advanced_aggregation_needed": false
+  "advanced_aggregation_needed": false,
+  "nested_pattern": "none"
 }}
 
-Few-shot example 2:
-Query: Show book titles and author names.
+Few-shot example 2 (Medium — join needed):
+Query: Show employee first name and their engagement score.
 Output:
 {{
-  "intent": "List books with author names",
-  "required_tables": ["books", "authors"],
-  "selected_columns": ["books.title", "authors.author_name", "books.author_id", "authors.id"],
+  "reasoning_steps": "First name is in employee_data, engagement_score is in employee_engagement. I need a JOIN. No subquery needed.",
+  "intent": "List employees with engagement score",
+  "required_tables": ["employee_data", "employee_engagement"],
+  "selected_columns": ["employee_data.first_name", "employee_engagement.engagement_score", "employee_engagement.employee_id", "employee_data.emp_id"],
   "join_needed": true,
   "nested_needed": false,
-  "advanced_aggregation_needed": false
+  "advanced_aggregation_needed": false,
+  "nested_pattern": "none"
 }}
 
-Few-shot example 3:
-Query: Find the user with the highest salary.
+Few-shot example 3 (Extra — scalar comparison subquery):
+Query: Find employees whose current rating is higher than the company average.
 Output:
 {{
-  "intent": "Find user with maximum salary",
-  "required_tables": ["users"],
-  "selected_columns": ["users.name", "users.salary"],
+  "reasoning_steps": "The user wants employees with rating above the overall average. This requires a scalar subquery: WHERE current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data). nested_needed=true.",
+  "intent": "Find employees with above-average rating",
+  "required_tables": ["employee_data"],
+  "selected_columns": ["employee_data.emp_id", "employee_data.current_employee_rating"],
   "join_needed": false,
   "nested_needed": true,
-  "advanced_aggregation_needed": false
+  "advanced_aggregation_needed": false,
+  "nested_pattern": "scalar_comparison"
+}}
+
+Few-shot example 4 (Extra — IN subquery):
+Query: Show first names of employees who attended Leadership Training.
+Output:
+{{
+  "reasoning_steps": "The user wants employees in training_and_development with a specific program. This is an IN subquery: WHERE emp_id IN (SELECT employee_id FROM training_and_development WHERE training_program_name='Leadership Training'). nested_needed=true.",
+  "intent": "Find employees who attended Leadership Training",
+  "required_tables": ["employee_data", "training_and_development"],
+  "selected_columns": ["employee_data.first_name", "employee_data.emp_id", "training_and_development.employee_id", "training_and_development.training_program_name"],
+  "join_needed": false,
+  "nested_needed": true,
+  "advanced_aggregation_needed": false,
+  "nested_pattern": "in_subquery"
+}}
+
+Few-shot example 5 (Extra — correlated lookup subquery):
+Query: Show first and last names of employees in the same pay zone as 'Edward TRUE'.
+Output:
+{{
+  "reasoning_steps": "The user wants employees with the same pay_zone as Edward TRUE. I must first look up Edward TRUE's pay_zone via a subquery: WHERE pay_zone = (SELECT pay_zone FROM employee_data WHERE first_name='Edward' AND last_name='TRUE'). nested_needed=true, nested_pattern=correlated_lookup.",
+  "intent": "Find employees with same pay zone as Edward TRUE",
+  "required_tables": ["employee_data"],
+  "selected_columns": ["employee_data.first_name", "employee_data.last_name", "employee_data.pay_zone"],
+  "join_needed": false,
+  "nested_needed": true,
+  "advanced_aggregation_needed": false,
+  "nested_pattern": "correlated_lookup"
+}}
+
+Few-shot example 6 (Extra — HAVING with subquery):
+Query: Which departments have an average rating higher than the overall average?
+Output:
+{{
+  "reasoning_steps": "The user wants departments where average rating > overall average. This needs GROUP BY department + HAVING AVG(rating) > (SELECT AVG(rating) FROM employee_data). nested_needed=true, advanced_aggregation_needed=true.",
+  "intent": "Find departments with above-average employee rating",
+  "required_tables": ["employee_data"],
+  "selected_columns": ["employee_data.department_type", "employee_data.current_employee_rating"],
+  "join_needed": false,
+  "nested_needed": true,
+  "advanced_aggregation_needed": true,
+  "nested_pattern": "having_subquery"
 }}
 
 USER QUERY:
@@ -1294,12 +1357,48 @@ CANDIDATE COLUMNS:
 Return one JSON object only.
 """
 
+# -------------------------------------------------------
+# Heuristic nested-query pattern detector
+# -------------------------------------------------------
+_NESTED_PATTERNS: List[tuple[re.Pattern, str]] = [
+    # "same X as [person]" — correlated lookup
+    (re.compile(r"\bsame\b.+\bas\b", re.IGNORECASE), "correlated_lookup"),
+    # "more/less/higher/lower ... than [applicant/employee N / 'Name']" — scalar comparison
+    (re.compile(r"\b(more|less|higher|lower|greater|fewer)\b.+\bthan\b.+\b(employee|applicant|person|user)\b", re.IGNORECASE), "scalar_comparison"),
+    (re.compile(r"\b(more|less|higher|lower|greater|fewer)\s+(experience|salary|rating|score|cost|duration)\b.+\bthan\b", re.IGNORECASE), "scalar_comparison"),
+    # "above/below average" — scalar comparison
+    (re.compile(r"\b(above|below|higher than|lower than|exceeds?)\b.+\baverage\b", re.IGNORECASE), "scalar_comparison"),
+    (re.compile(r"\baverage\b.+\b(above|below|higher|lower|exceed)\b", re.IGNORECASE), "scalar_comparison"),
+    # "whose X equals the maximum/minimum" — scalar comparison
+    (re.compile(r"\b(equals?|equal to|is exactly|matches?|is)\s+the\s+(maximum|minimum|max|min|lowest|highest)\b", re.IGNORECASE), "scalar_comparison"),
+    (re.compile(r"\b(maximum|minimum|highest|lowest|max|min)\b.+\b(recorded|training|cost|duration|score|rating|salary)\b", re.IGNORECASE), "scalar_comparison"),
+    # "who attended / trained by / worked in [place] / took a training in" — IN subquery
+    (re.compile(r"\b(who|whose|employees who)\b.+\b(attended|trained by|trained|completed|took a training|work(ed)? in|are in)\b", re.IGNORECASE), "in_subquery"),
+    # "which groups/departments have average X higher than overall average" — HAVING subquery
+    (re.compile(r"\b(which|what)\b.+\b(department|group|division|state|business unit)\b.+\b(average|avg)\b.+\b(higher|above|greater|more|lower|below|less)\b", re.IGNORECASE), "having_subquery"),
+    (re.compile(r"\b(average|avg)\b.+\b(higher|lower|greater|less)\b.+\b(than|overall|company|all)\b", re.IGNORECASE), "having_subquery"),
+]
+
+
+def _infer_nested_from_query(query: str) -> tuple[bool, str]:
+    """Heuristic: detect if query likely requires a subquery and which pattern.
+
+    Returns (nested_needed: bool, nested_pattern: str).
+    """
+    q = (query or "").strip()
+    for pattern, nested_pattern in _NESTED_PATTERNS:
+        if pattern.search(q):
+            return True, nested_pattern
+    return False, "none"
+
+
 def _normalize_reasoning_trace(
     trace: Dict[str, Any],
     *,
     candidates: Sequence[str],
     candidate_tables: Sequence[str],
     limit: int,
+    query: str = "",
 ) -> Dict[str, Any]:
     candidate_map = {str(c).strip().lower(): str(c).strip() for c in (candidates or []) if str(c).strip()}
     table_map = {str(t).strip().lower(): str(t).strip() for t in (candidate_tables or []) if str(t).strip()}
@@ -1311,11 +1410,13 @@ def _normalize_reasoning_trace(
     required_tables = [t for t in required_tables if t]
 
     sanitized = {
+        "reasoning_steps": str(trace.get("reasoning_steps") or "").strip(),
         "intent": str(trace.get("intent") or "").strip(),
         "required_tables": required_tables,
         "selected_columns": selected_columns,
         "join_needed": trace.get("join_needed"),
         "nested_needed": trace.get("nested_needed"),
+        "nested_pattern": str(trace.get("nested_pattern") or "none").strip(),
         "advanced_aggregation_needed": trace.get("advanced_aggregation_needed"),
         "filters": [],
         "aggregations": [],
@@ -1330,6 +1431,24 @@ def _normalize_reasoning_trace(
     selected_tables = _tables_from_columns(sanitized["selected_columns"])
     if not sanitized["required_tables"]:
         sanitized["required_tables"] = selected_tables
+
+    # ==========================================
+    # HEURISTIC OVERRIDE: Deteksi Nested Query
+    # Jika LLM tidak mendeteksi nested_needed=true padahal pola bahasa query
+    # menunjukkan subquery diperlukan, override berdasarkan heuristic.
+    # ==========================================
+    trace_pattern = sanitized["nested_pattern"]
+    heuristic_nested, heuristic_pattern = _infer_nested_from_query(query)
+
+    if trace_pattern and trace_pattern != "none":
+        # LLM sudah mendeteksi pola nested — pakai hasilnya.
+        sanitized["nested_needed"] = True
+    elif heuristic_nested and not sanitized.get("nested_needed"):
+        # Heuristic mendeteksi pola nested tapi LLM tidak — override.
+        sanitized["nested_needed"] = True
+        sanitized["nested_pattern"] = heuristic_pattern
+    elif sanitized["nested_needed"] is None:
+        sanitized["nested_needed"] = False
 
     # ==========================================
     # SILENT OVERRIDE: Mencegah Halusinasi JOIN
@@ -1593,6 +1712,7 @@ def _build_reasoning_trace(
             candidates=candidates,
             candidate_tables=allowed_tables_clean,
             limit=limit,
+            query=query,
         )
 
         violations = _validate_reasoning_trace(
@@ -1711,6 +1831,34 @@ def _rank_columns_for_no_join(query: str, table: str, columns: Sequence[str]) ->
         if any(tok in q_tokens for tok in ["active", "status", "terminated", "termination"]) and "status" in column_name:
             score += 3
 
+        # Aggregation signals — boost ID cols for COUNT queries (COUNT(emp_id), COUNT(id))
+        _agg_q = any(tok in q_tokens for tok in ["many", "count", "total", "number", "how"])
+        if _agg_q and (column_name.endswith("_id") or column_name == "id"):
+            score += 5  # COUNT(emp_id) pattern
+        if _agg_q and any(tok in q_tokens for tok in ["average", "avg", "mean", "sum"]):
+            # Boost numeric-type columns for AVG/SUM
+            col_type = str(meta.get("type") or "").lower()
+            if any(t in col_type for t in ("int", "float", "decimal", "double", "numeric")):
+                score += 4
+
+        # GROUP BY signals — boost categorical columns (varchar/enum) for "per/by/each" queries
+        _grp_q = any(tok in q_tokens for tok in ["per", "each", "group", "by", "unit", "division",
+                                                   "department", "zone", "type", "level", "outcome"])
+        if _grp_q:
+            col_type = str(meta.get("type") or "").lower()
+            if any(t in col_type for t in ("varchar", "char", "text", "enum")):
+                score += 3
+
+        # HAVING/threshold signals — boost aggregable numeric columns
+        _having_q = any(tok in q_tokens for tok in ["more", "over", "exceed", "above", "less", "below",
+                                                      "highest", "lowest", "top", "best", "worst"])
+        if _having_q:
+            col_type = str(meta.get("type") or "").lower()
+            if any(t in col_type for t in ("int", "float", "decimal", "double")):
+                score += 3
+            if column_name.endswith("_id") or column_name == "id":
+                score += 2  # COUNT(id) for HAVING COUNT(...) > N
+
         # Prefer primary identifiers and direct measures to appear early.
         if column_name == "emp_id" or column_name == "employee_id" or column_name.endswith("_id"):
             score += 2
@@ -1777,11 +1925,15 @@ def _normalize_no_join_context(
                 seen.add(cc)
         return out
 
-    # For NO-JOIN, give the model the full schema of the primary table.
-    # This improves exact column choice without allowing cross-table leakage.
+    # For NO-JOIN, rank all schema columns of primary table but cap to TOP_N.
+    # Sending all 40+ columns overwhelms the LLM and causes irrelevant column selection.
+    _TOP_N_NO_JOIN = 20
     primary_schema_cols = _all_schema_columns_for_table(primary) if primary else []
-    columns_1 = _rank_columns_for_no_join(query, primary, primary_schema_cols or _keep_only_table(columns))
-    columns_for_sql_1 = _rank_columns_for_no_join(query, primary, primary_schema_cols or _keep_only_table(columns_for_sql))
+    ranked_full = _rank_columns_for_no_join(
+        query, primary, primary_schema_cols or _keep_only_table(columns)
+    )
+    columns_1 = ranked_full[:_TOP_N_NO_JOIN]
+    columns_for_sql_1 = ranked_full[:_TOP_N_NO_JOIN]
 
     return selected_1, columns_1, columns_for_sql_1
 
@@ -1832,6 +1984,86 @@ def _normalize_join_context(
     return selected_keep, columns_1, columns_for_sql_1
 
 
+def _normalize_nested_context(
+    *,
+    query: str,
+    selected_tables: Sequence[str],
+    allowed_tables: Sequence[str],
+    columns: Sequence[str],
+    columns_for_sql: Sequence[str],
+    nested_pattern: str = "none",
+) -> tuple[List[str], List[str], List[str]]:
+    """Context for queries that need subqueries (nested_needed=True, join_needed=False).
+
+    Unlike _normalize_no_join_context (single table only), this function keeps columns
+    from ALL relevant tables because subqueries may reference a second table
+    (e.g., IN subquery: WHERE emp_id IN (SELECT employee_id FROM training_and_development ...)).
+    """
+
+    schema = _load_db_schema_from_db_sql()
+
+    # Collect all candidate tables from selected + allowed, preserving order, filtering by schema.
+    _seen_t: set[str] = set()
+    all_candidate = []
+    for _t in list(selected_tables) + list(allowed_tables):
+        _tl = str(_t).strip().lower()
+        if _tl and _tl in schema and _tl not in _seen_t:
+            all_candidate.append(_tl)
+            _seen_t.add(_tl)
+
+    if not all_candidate:
+        all_candidate = list(schema.keys())[:2]
+
+    valid_set = set(all_candidate)
+
+    def _keep_valid(cols: Sequence[str]) -> List[str]:
+        out: List[str] = []
+        seen: set[str] = set()
+        for c in cols or []:
+            cc = (c or "").strip().lower()
+            if not cc or "." not in cc:
+                continue
+            t = cc.split(".", 1)[0]
+            if t in valid_set and cc not in seen:
+                out.append(cc)
+                seen.add(cc)
+        return out
+
+    columns_1 = _keep_valid(columns)
+    columns_for_sql_1 = _keep_valid(columns_for_sql)
+
+    primary_table = all_candidate[0] if all_candidate else ""
+
+    # For scalar_comparison / having_subquery: self-subquery on primary table.
+    # Ensure all primary table columns are available (subquery AVG/MAX needs them).
+    if nested_pattern in ("scalar_comparison", "having_subquery") and primary_table:
+        _primary_cols = _all_schema_columns_for_table(primary_table)
+        _seen_col = set(columns_for_sql_1)
+        for _col in _primary_cols[:30]:
+            if _col not in _seen_col:
+                columns_for_sql_1.append(_col)
+                _seen_col.add(_col)
+
+    # For in_subquery / correlated_lookup: needs a second table in the subquery.
+    elif nested_pattern in ("in_subquery", "correlated_lookup") and len(all_candidate) >= 2:
+        _subquery_table = all_candidate[1]
+        _sub_cols = _all_schema_columns_for_table(_subquery_table)
+        _seen_col = set(columns_for_sql_1)
+        for _col in _sub_cols[:20]:
+            if _col not in _seen_col:
+                columns_for_sql_1.append(_col)
+                _seen_col.add(_col)
+        # Also ensure primary table has all columns available
+        if primary_table:
+            _primary_cols = _all_schema_columns_for_table(primary_table)
+            for _col in _primary_cols[:20]:
+                if _col not in _seen_col:
+                    columns_for_sql_1.append(_col)
+                    _seen_col.add(_col)
+
+    return all_candidate, columns_1, columns_for_sql_1
+
+
 def _clean_sql(sql_text: str) -> str:
     sql_text = sql_text.strip().strip("`")
     lines = [line.strip() for line in sql_text.splitlines() if line.strip()]
@@ -1842,6 +2074,8 @@ def _clean_sql(sql_text: str) -> str:
         if not in_statement and lowered.startswith("select"):
             in_statement = True
         if in_statement:
+            # Only break on a second top-level SELECT (not a subquery) in multi-line input.
+            # For single-line SQL with subqueries, the depth-aware check below handles it.
             if lowered.startswith("select") and statement:
                 break
             if line.startswith("```"):
@@ -1852,13 +2086,47 @@ def _clean_sql(sql_text: str) -> str:
     cleaned = " ".join(statement).strip() or sql_text
     cleaned = cleaned.strip("`")
     if ";" in cleaned:
+        # Take only the SQL part before the first semicolon, then re-append it.
+        # Strip trailing prose/notes that the LLM sometimes adds after ';'.
         cleaned = cleaned.split(";", 1)[0].strip() + ";"
+    # Further strip anything after ';' — e.g. "Note: ...", comments, explanation prose.
+    _semi_idx = cleaned.find(";")
+    if _semi_idx != -1:
+        cleaned = cleaned[:_semi_idx + 1].strip()
     lowered_all = cleaned.lower()
     first = lowered_all.find("select")
     if first != -1:
-        second = lowered_all.find("select", first + 6)
-        if second != -1:
-            cleaned = cleaned[:second].rstrip()
+        # Find the SECOND SELECT that is at parenthesis depth 0 (not inside a subquery).
+        # This prevents cutting subqueries like: WHERE id IN (SELECT ... FROM ...).
+        _depth = 0
+        _in_sq = False
+        _in_dq = False
+        _pos = first + 6
+        _second_top = -1
+        while _pos < len(cleaned):
+            _ch = cleaned[_pos]
+            if _ch == "'" and not _in_dq:
+                _in_sq = not _in_sq
+            elif _ch == '"' and not _in_sq:
+                _in_dq = not _in_dq
+            if not _in_sq and not _in_dq:
+                if _ch == "(":
+                    _depth += 1
+                elif _ch == ")":
+                    _depth = max(0, _depth - 1)
+                elif _depth == 0 and lowered_all[_pos:_pos + 6] == "select":
+                    _pre_ok = _pos == 0 or not (
+                        lowered_all[_pos - 1].isalnum() or lowered_all[_pos - 1] == "_"
+                    )
+                    _post_ok = (_pos + 6 >= len(cleaned)) or not (
+                        lowered_all[_pos + 6].isalnum() or lowered_all[_pos + 6] == "_"
+                    )
+                    if _pre_ok and _post_ok:
+                        _second_top = _pos
+                        break
+            _pos += 1
+        if _second_top != -1:
+            cleaned = cleaned[:_second_top].rstrip()
             if not cleaned.endswith(";"):
                 cleaned += ";"
     return cleaned
@@ -1881,39 +2149,71 @@ def _dedup_boolean_conditions(sql: str) -> str:
         where_body = sql[where_idx + 7 : end_idx]
         tail = sql[end_idx:]
 
-        parts = re.split(r"\s+(OR|AND)\s+", where_body, flags=re.IGNORECASE)
-        if not parts:
+        # Depth-aware split: only split AND/OR at parenthesis depth 0.
+        # Prevents corruption of subqueries: WHERE a=(SELECT ... WHERE x AND y)
+        cond_parts: List[str] = []
+        conn_parts: List[str] = []
+        _dep = 0
+        _insq = False
+        _indq = False
+        _cur: List[str] = []
+        _i = 0
+        _wbl = where_body.lower()
+        while _i < len(where_body):
+            _c = where_body[_i]
+            if _c == "'" and not _indq:
+                _insq = not _insq
+            elif _c == '"' and not _insq:
+                _indq = not _indq
+            if not _insq and not _indq:
+                if _c == "(":
+                    _dep += 1
+                elif _c == ")":
+                    _dep = max(0, _dep - 1)
+                elif _dep == 0:
+                    _m = None
+                    for _kw in (" and ", " or "):
+                        if _wbl[_i:_i + len(_kw)] == _kw:
+                            _m = _kw.strip().upper()
+                            break
+                    if _m:
+                        _piece = "".join(_cur).strip()
+                        if _piece:
+                            cond_parts.append(_piece)
+                        conn_parts.append(_m)
+                        _cur = []
+                        _i += len(_m) + 2
+                        continue
+            _cur.append(_c)
+            _i += 1
+        _last = "".join(_cur).strip()
+        if _last:
+            cond_parts.append(_last)
+
+        if not cond_parts:
             return sql
 
         def normalize(condition: str) -> str:
             return re.sub(r"\s+", " ", condition.strip()).lower()
 
-        seen = set()
+        seen: set[str] = set()
         conditions: List[str] = []
         connectors: List[str] = []
-
-        first_condition = parts[0].strip()
-        if first_condition:
-            conditions.append(first_condition)
-            seen.add(normalize(first_condition))
-
-        index = 1
-        while index + 1 < len(parts):
-            connector = parts[index]
-            condition = parts[index + 1].strip()
-            normalized = normalize(condition)
-            if condition and normalized not in seen:
-                connectors.append(connector.upper())
-                conditions.append(condition)
-                seen.add(normalized)
-            index += 2
+        for _j, _piece in enumerate(cond_parts):
+            _n = normalize(_piece)
+            if _n not in seen:
+                seen.add(_n)
+                conditions.append(_piece)
+                if _j > 0 and (_j - 1) < len(conn_parts):
+                    connectors.append(conn_parts[_j - 1])
 
         if not conditions:
             return sql
 
         rebuilt = conditions[0]
         for idx, condition in enumerate(conditions[1:]):
-            rebuilt += f" {connectors[idx]} {condition}"
+            conn = connectors[idx] if idx < len(connectors) else "AND"
+            rebuilt += f" {conn} {condition}"
         return head + rebuilt + tail
     except Exception:
         return sql
@@ -2002,35 +2302,123 @@ def _build_sql_prompt(
     """
 
     return f"""
-You are a Text-to-SQL generator for a constrained schema.
+You are a Text-to-SQL generator for an HR database with tables:
+employee_data (alias: ed), employee_engagement (alias: ee), training_and_development (alias: td), recruitment_data (alias: rd).
 
 Produce one SQL statement that answers the user query.
 
 Generation rules:
-1. Return only SQL text.
+1. Return only SQL text — no explanations, no markdown. NEVER add notes, comments, or prose.
 2. Use tables from this list: {tables_str}.
 3. Use columns from this list: {cols_str}.
 4. Keep every column fully qualified with table name or canonical alias.
 5. Use canonical aliases exactly as listed:
 {canonical_alias_block}
-6. Keep SQL structure simple and aligned with query intent.
+6. Keep SQL structure aligned with query intent.
 7. Add WHERE, GROUP BY, ORDER BY, LIMIT when requested by intent.
 8. Keep JOIN conditions aligned with the provided foreign keys.
-9. If reasoning trace has nested_needed=true, you MUST use a subquery. If false, try to avoid subqueries.
-10. If reasoning trace has advanced_aggregation_needed=true, you will likely need a HAVING clause or complex group conditions.
+9. SUBQUERY RULES (CRITICAL):
+   - If reasoning trace has nested_needed=true, you MUST include a subquery — DO NOT use ORDER BY ... LIMIT 1 as replacement.
+   - nested_pattern="scalar_comparison": Use WHERE col OP (SELECT AGG(col) FROM ...).
+   - nested_pattern="in_subquery": Use WHERE col IN (SELECT col FROM ... WHERE ...).
+   - nested_pattern="correlated_lookup": Use WHERE col = (SELECT col FROM tbl WHERE name='X').
+   - nested_pattern="having_subquery": Use GROUP BY ... HAVING AGG(col) OP (SELECT AGG(col) FROM ...).
+   - NEVER leave a subquery open: every '(' MUST have a matching ')'.
+10. AGGREGATION RULES (CRITICAL):
+    - "how many" / "count" / "total number" → use COUNT(specific_col) NOT COUNT(*). Use the primary ID column of the table (e.g. COUNT(ed.emp_id), COUNT(ee.id), COUNT(td.id)).
+    - "average" / "avg" / "mean" → use AVG(col) directly. NEVER use ORDER BY LIMIT 1.
+    - "total" / "sum" → use SUM(col).
+    - "highest" / "maximum" / "max value" of a SINGLE column → use MAX(col). NEVER use ORDER BY DESC LIMIT 1 as a substitute for MAX.
+    - "lowest" / "minimum" / "min value" of a SINGLE column → use MIN(col). NEVER use ORDER BY ASC LIMIT 1.
+    - "for each" / "per" / "by X" / "in each" / "each X" → MUST use GROUP BY. The grouped column MUST also appear in SELECT.
+    - HAVING is required when filtering ON aggregated results (e.g., "more than X", "over Y", "exceed Z", "less than Z").
+    - Single-table aggregation (AVG, SUM, COUNT on one table) does NOT need a JOIN.
+11. GROUP BY SELECT RULE (CRITICAL):
+    - When using GROUP BY, the column(s) in GROUP BY MUST ALSO appear in the SELECT list.
+    - WRONG: SELECT COUNT(*) FROM t GROUP BY x  (x missing from SELECT)
+    - CORRECT: SELECT x, COUNT(t.id) FROM t GROUP BY x
+12. DISTINCT RULES:
+    - "unique" / "distinct" / "different" / "all unique" → add SELECT DISTINCT.
+    - DO NOT omit DISTINCT when the query asks for unique values.
+13. If advanced_aggregation_needed=true, use HAVING clause.
+14. Output SQL as one complete statement on a single line ending with semicolon. STOP after the semicolon.
 
 {join_policy}
 {join_required_block}
 {extra_hard}
 {violation_block}
 
-Few-shot example 1:
-Query: List first and last name of employees.
-SQL: SELECT ed.first_name, ed.last_name FROM employee_data AS ed;
+Few-shot example 1 (Easy — SELECT with WHERE):
+Query: List first and last name of employees in state 'MA'.
+SQL: SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.state = 'MA';
 
-Few-shot example 2:
-Query: Show employee names with engagement score.
-SQL: SELECT ed.first_name, ed.last_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id;
+Few-shot example 2 (Easy — DISTINCT):
+Query: List all unique business units from employee data.
+SQL: SELECT DISTINCT ed.business_unit FROM employee_data AS ed;
+
+Few-shot example 3 (Medium — COUNT no join):
+Query: How many employees are there in total?
+SQL: SELECT COUNT(ed.emp_id) FROM employee_data AS ed;
+
+Few-shot example 4 (Medium — COUNT with WHERE):
+Query: How many engagement surveys have a satisfaction score of 5?
+SQL: SELECT COUNT(ee.id) FROM employee_engagement AS ee WHERE ee.satisfaction_score = 5;
+
+Few-shot example 5 (Medium — MAX single aggregate):
+Query: What is the highest desired salary among all applicants?
+SQL: SELECT MAX(rd.desired_salary) FROM recruitment_data AS rd;
+
+Few-shot example 6 (Medium — AVG per group, GROUP BY with SELECT):
+Query: What is the average training cost for each training outcome?
+SQL: SELECT td.training_outcome, AVG(td.training_cost) FROM training_and_development AS td GROUP BY td.training_outcome;
+
+Few-shot example 7 (Medium — AVG per group date, GROUP BY with SELECT):
+Query: What is the average engagement score for each survey date?
+SQL: SELECT ee.survey_date, AVG(ee.engagement_score) FROM employee_engagement AS ee GROUP BY ee.survey_date;
+
+Few-shot example 8 (Medium — COUNT GROUP BY, column in SELECT):
+Query: How many training sessions did each trainer conduct?
+SQL: SELECT td.trainer, COUNT(td.id) FROM training_and_development AS td GROUP BY td.trainer;
+
+Few-shot example 9 (Medium — GROUP BY with COUNT, col in SELECT):
+Query: How many employees are in each business unit?
+SQL: SELECT ed.business_unit, COUNT(ed.emp_id) FROM employee_data AS ed GROUP BY ed.business_unit;
+
+Few-shot example 10 (Medium — JOIN with GROUP BY + SUM, col in SELECT):
+Query: What is the total training cost for each division?
+SQL: SELECT ed.division, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.division;
+
+Few-shot example 11 (Medium — JOIN COUNT, group col in SELECT):
+Query: How many training sessions were attended by employees in each business unit?
+SQL: SELECT ed.business_unit, COUNT(td.id) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.business_unit;
+
+Few-shot example 12 (Hard — HAVING with GROUP BY, both cols in SELECT):
+Query: Which training programs have a total cost over 10000? Show the program name and total cost.
+SQL: SELECT td.training_program_name, SUM(td.training_cost) FROM training_and_development AS td GROUP BY td.training_program_name HAVING SUM(td.training_cost) > 10000;
+
+Few-shot example 13 (Hard — GROUP BY + HAVING COUNT + ORDER, col in SELECT):
+Query: Show business units with more than 50 employees, ordered by highest count.
+SQL: SELECT ed.business_unit, COUNT(ed.emp_id) FROM employee_data AS ed GROUP BY ed.business_unit HAVING COUNT(ed.emp_id) > 50 ORDER BY COUNT(ed.emp_id) DESC;
+
+Few-shot example 14 (Hard — GROUP BY + HAVING dual condition, no JOIN needed):
+Query: Find the IDs of employees who attended more than 3 training sessions and have an average training duration over 10 days.
+SQL: SELECT td.employee_id FROM training_and_development AS td GROUP BY td.employee_id HAVING COUNT(td.id) > 3 AND AVG(td.training_duration_days) > 10;
+
+Few-shot example 15 (Hard — JOIN + GROUP + HAVING MAX + ORDER):
+Query: Show pay zones that have more than 20 employees and their maximum current employee rating.
+SQL: SELECT ed.pay_zone, MAX(ed.current_employee_rating) FROM employee_data AS ed GROUP BY ed.pay_zone HAVING COUNT(ed.emp_id) > 20;
+
+Few-shot example 16 (Extra — scalar_comparison subquery):
+Query: Find employees whose current rating is higher than the company average.
+SQL: SELECT ed.emp_id, ed.first_name FROM employee_data AS ed WHERE ed.current_employee_rating > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2);
+
+Few-shot example 17 (Extra — in_subquery):
+Query: Show first names of employees who attended Leadership Training.
+SQL: SELECT ed.first_name FROM employee_data AS ed WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td WHERE td.training_program_name = 'Leadership Training');
+
+Few-shot example 18 (Extra — correlated_lookup subquery):
+Query: Show first and last names of employees in the same pay zone as 'Edward TRUE'.
+SQL: SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.pay_zone = (SELECT ed2.pay_zone FROM employee_data AS ed2 WHERE ed2.first_name = 'Edward' AND ed2.last_name = 'TRUE');
 
 ALLOWED JOIN RELATIONSHIPS:
 {join_relations_block or '(none)'}
@@ -2044,17 +2432,25 @@ REASONING TRACE (JSON):
 COLUMN INFORMATION:
 {selected_desc_block}
 
-CRITICAL INSTRUCTIONS - AVOID FATAL ERRORS:
-1. STRICT SCHEMA ENFORCEMENT: You are STRICTLY FORBIDDEN from inventing or guessing column names. If a column is NOT explicitly listed in ALLOWED COLUMNS BY TABLE, DO NOT write it in the SELECT, WHERE, GROUP BY, or ORDER BY clauses.
-2. NO STATUS HALLUCINATION: NEVER invent columns like 'active', 'is_active', or 'status' just because the user asks for "active employees". Read the COLUMN INFORMATION to find the actual column (e.g., 'employee_status' or 'exit_date') and use exactly that.
-3. DO NOT copy columns from the few-shot examples! Use strictly what is provided in the schema context.
-4. NEVER guess join keys. You MUST use the exact ON clauses provided in ALLOWED JOIN RELATIONSHIPS.
-5. If the query asks for "recent/latest", apply ORDER BY [date_column] DESC. If it asks for "top X" or "list 10", append the LIMIT clause.
+CRITICAL INSTRUCTIONS — AVOID FATAL ERRORS:
+1. STRICT SCHEMA ENFORCEMENT: NEVER invent column names. Use ONLY columns from ALLOWED COLUMNS BY TABLE.
+2. NO STATUS HALLUCINATION: NEVER invent columns like 'active', 'is_active'. Use 'employee_status' or 'exit_date'.
+3. DO NOT copy columns from few-shot examples. Use schema context only.
+4. NEVER guess join keys. Use exact ON clauses from ALLOWED JOIN RELATIONSHIPS.
+5. If reasoning trace has nested_needed=true, always include (SELECT ...) subquery. NEVER substitute with ORDER BY LIMIT.
+6. ALWAYS close every open parenthesis: if you write '(' you must write ')'.
+7. GENDER: use 'gender_code' column with values 'Female' or 'Male' (NOT 'race_desc').
+8. If query says "Master's", use LIKE '%Master%' — NEVER break SQL with unescaped apostrophes.
+9. TERMINATION MAPPING: "resigned" → termination_type = 'Resignation' | "involuntary" → termination_type = 'Involuntary' | "Unk" → termination_type = 'Unk'. NEVER use employee_status for termination type queries.
+10. HIRE DATE: "hired after / hired before / start date" → use start_date column, NOT exit_date or created_at.
+11. OLDEST/YOUNGEST by birth: "oldest" → ORDER BY dob ASC | "youngest" → ORDER BY dob DESC. Use simple ORDER BY, not subquery.
+12. GROUP BY MUST SELECT: Every column in GROUP BY MUST also appear in SELECT list.
+13. NO TRAILING TEXT: Output ONLY the SQL statement ending with ';'. Do NOT add any text after ';'.
 
 USER QUERY:
 {query}
 
-Return one SQL statement.
+Return one complete SQL statement ending with ';'. Output NOTHING after the semicolon.
 """
 
 
@@ -2068,11 +2464,25 @@ def _generate_sql_with_retry(
     selected_desc_block: str,
     sql_max_tokens: int,
     join_needed: bool,
+    all_allowed_tables: Optional[Sequence[str]] = None,
     max_attempts: int = 3,
 ) -> str:
     """Generate SQL and retry if it violates critical join/table constraints."""
 
-    allowed_table_set = {t.strip() for t in selected_tables if str(t).strip()}
+    allowed_table_set = {t.strip().lower() for t in selected_tables if str(t).strip()}
+    # nested_needed_flag computed once (reused in both subquery check and table validator)
+    nested_needed_flag = bool(
+        reasoning_trace.get("nested_needed") if isinstance(reasoning_trace, dict) else False
+    )
+    # When nested_needed=True, subqueries may reference additional tables.
+    # Expand the effective table set to include all pre-approved tables from SPLADE retrieval.
+    if nested_needed_flag and all_allowed_tables:
+        effective_table_set = allowed_table_set | {
+            str(t).strip().lower() for t in all_allowed_tables if str(t).strip()
+        }
+    else:
+        effective_table_set = allowed_table_set
+
     violations: List[str] = []
     last_raw = ""
 
@@ -2137,6 +2547,28 @@ def _generate_sql_with_retry(
         s = re.sub(r"\s+", " ", sql.strip()).lower()
         return " in (" in s and not s.rstrip().endswith(");")
 
+    def _is_sql_truncated(sql: str) -> bool:
+        """Detect SQL that is truncated mid-subquery, e.g. ends with 'IN (' or '= ('."""
+        s = re.sub(r"\s+", " ", (sql or "").strip()).lower().rstrip(";")
+        # Ends with open subquery marker
+        truncated_patterns = [
+            r"in\s*\($",             # ends with IN (
+            r"=\s*\($",             # ends with = (
+            r"<\s*\($",             # ends with < (
+            r">\s*\($",             # ends with > (
+            r"\(\s*select\s*$",     # ends with (SELECT
+            r"select\s+[\w.]+\s+from\s*$",  # truncated SELECT col FROM
+        ]
+        for pat in truncated_patterns:
+            if re.search(pat, s):
+                return True
+        return False
+
+    def _sql_has_subquery(sql: str) -> bool:
+        """Check if SQL contains a subquery (SELECT inside parentheses)."""
+        s = (sql or "").lower()
+        return bool(re.search(r"\(\s*select\b", s))
+
     for attempt in range(1, max(1, max_attempts) + 1):
         violation_hint = "" if attempt == 1 else "\n".join(violations[-5:])
         prompt = _build_sql_prompt(
@@ -2160,7 +2592,11 @@ def _generate_sql_with_retry(
         sql_final = _dedup_boolean_conditions(_clean_sql(last_raw))
 
         attempt_violations: List[str] = []
-        if not _paren_balance_ok(sql_final):
+        if _is_sql_truncated(sql_final):
+            attempt_violations.append(
+                "SQL is truncated mid-subquery (ends with open parenthesis). Complete the subquery properly."
+            )
+        elif not _paren_balance_ok(sql_final):
             attempt_violations.append("Unbalanced parentheses detected.")
         if _looks_dangling_in(sql_final):
             attempt_violations.append("Dangling IN (...) clause detected.")
@@ -2171,6 +2607,16 @@ def _generate_sql_with_retry(
         if require_join and not _sql_contains_join(sql_final):
             attempt_violations.append("Missing JOIN but multiple tables are required.")
 
+        # Nested query mandatory check (nested_needed_flag already computed above)
+        if nested_needed_flag and not _sql_has_subquery(sql_final):
+            nested_pat = str(
+                reasoning_trace.get("nested_pattern") if isinstance(reasoning_trace, dict) else "none"
+            )
+            attempt_violations.append(
+                f"nested_needed=true but SQL has no subquery (nested_pattern={nested_pat}). "
+                "You MUST include (SELECT ...) in the WHERE, HAVING, or FROM clause."
+            )
+
         unknown_cols = _unknown_qualified_columns(sql_final, allowed_columns)
         if unknown_cols:
             attempt_violations.append(
@@ -2178,15 +2624,16 @@ def _generate_sql_with_retry(
             )
 
         referenced_tables = _extract_table_tokens_from_sql(sql_final)
-        if referenced_tables and allowed_table_set:
-            bad_tables = [t for t in referenced_tables if t not in allowed_table_set]
+        if referenced_tables and effective_table_set:
+            bad_tables = [t for t in referenced_tables if t not in effective_table_set]
             if bad_tables:
                 attempt_violations.append(
                     "Referenced tables not in allowed list: " + ", ".join(sorted(set(bad_tables)))
                 )
 
-        # If join_needed=false, also ensure only one distinct FROM/JOIN table.
-        if not join_needed and referenced_tables:
+        # If join_needed=false AND nested_needed=false, enforce single-table constraint.
+        # When nested=true, subqueries are allowed to reference additional tables.
+        if not join_needed and not nested_needed_flag and referenced_tables:
             distinct = []
             seen = set()
             for t in referenced_tables:
@@ -2215,8 +2662,8 @@ def ask(
     top_k: int = 10,
     limit: int = 5,
     max_tokens: int = 128,
-    reasoning_max_tokens: int = 768,
-    sql_max_tokens: int = 512,
+    reasoning_max_tokens: int = 1024,
+    sql_max_tokens: int = 2048,
     include_desc: bool = True,
     use_static_rules: bool = False,
     top_k_tables: int = 5,
@@ -2354,6 +2801,11 @@ def ask(
             "nested_needed": False,
             "advanced_aggregation_needed": False
         }
+        # Apply heuristic override for nested even in fallback mode
+        _fb_nested, _fb_pattern = _infer_nested_from_query(query)
+        if _fb_nested:
+            reasoning_trace["nested_needed"] = True
+            reasoning_trace["nested_pattern"] = _fb_pattern
     columns = list(reasoning_trace["selected_columns"])
 
     selected_tables = (
@@ -2383,9 +2835,11 @@ def ask(
             seen.add(col)
 
     join_needed = bool(reasoning_trace.get("join_needed")) if isinstance(reasoning_trace, dict) else False
+    nested_needed = bool(reasoning_trace.get("nested_needed")) if isinstance(reasoning_trace, dict) else False
+    nested_pattern_val = str(reasoning_trace.get("nested_pattern") or "none") if isinstance(reasoning_trace, dict) else "none"
 
     # =========================
-    # Pipeline split: NO-JOIN vs JOIN
+    # Pipeline split: JOIN / NESTED / NO-JOIN
     # =========================
     if join_needed:
         if emit_step_trace:
@@ -2395,6 +2849,18 @@ def ask(
             allowed_tables=allowed_tables,
             columns=columns,
             columns_for_sql=columns_for_sql,
+        )
+    elif nested_needed:
+        # Nested subquery — keep columns from ALL relevant tables (outer + subquery table)
+        if emit_step_trace:
+            _emit(f"[Pipeline Mode] NESTED ({nested_pattern_val})")
+        selected_tables, columns, columns_for_sql = _normalize_nested_context(
+            query=query,
+            selected_tables=selected_tables,
+            allowed_tables=allowed_tables,
+            columns=columns,
+            columns_for_sql=columns_for_sql,
+            nested_pattern=nested_pattern_val,
         )
     else:
         if emit_step_trace:
@@ -2443,6 +2909,7 @@ def ask(
         selected_desc_block=selected_desc_block,
         sql_max_tokens=sql_max_tokens,
         join_needed=join_needed,
+        all_allowed_tables=allowed_tables,
         max_attempts=3,
     )
 
@@ -2460,10 +2927,19 @@ def ask(
         )
         guidance_block = ("\n\nSchema hints (from db.sql):\n" + schema_guidance) if schema_guidance else ""
 
+        _nested_for_retry = bool(reasoning_trace.get("nested_needed")) if isinstance(reasoning_trace, dict) else False
+        _npat_for_retry = str(reasoning_trace.get("nested_pattern") or "none") if isinstance(reasoning_trace, dict) else "none"
+        _nested_hint = ""
+        if _nested_for_retry:
+            _nested_hint = (
+                f"\n\nSUBQUERY REQUIREMENT: This query requires a subquery (nested_pattern={_npat_for_retry}). "
+                "You MUST include (SELECT ...) in the WHERE or HAVING clause. DO NOT substitute with ORDER BY ... LIMIT 1."
+            )
         violation_hint = (
             "FATAL ERROR: Your previous SQL hallucinated non-existent columns!\n"
             + "\n".join([f"- {v}" for v in (schema_violations or [])])
             + guidance_block
+            + _nested_hint
             + "\n\nCRITICAL FIX RULES:\n"
             + "1. YOU MUST DELETE the invalid hallucinated columns mentioned above.\n"
             + "2. DO NOT guess word translations (e.g., translating 'active' to an 'active' column). Look at the ALLOWED COLUMNS list for the correct database field (like employee_status or exit_date).\n"
@@ -2552,13 +3028,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--reasoning_max_tokens",
         type=int,
-        default=768,
+        default=1024,
         help="Maksimal token untuk reasoning trace JSON (disarankan >= 512)",
     )
     parser.add_argument(
         "--sql_max_tokens",
         type=int,
-        default=512,
+        default=2048,
         help="Maksimal token untuk generasi SQL",
     )
     parser.add_argument(
