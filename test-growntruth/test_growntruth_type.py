@@ -22,6 +22,23 @@ class GroundTruthItem:
     difficulty_type: str = "Unknown"
 
 
+def _is_valid_sql_start(line: str) -> bool:
+    """Return True if the line looks like a real SELECT clause, not prose."""
+    stripped = line.strip()
+    lowered = stripped.lower()
+    if not lowered.startswith("select"):
+        return False
+    after_select = stripped[6:].lstrip()
+    if not after_select:
+        return False  # bare "SELECT" with nothing after
+    prose_starts = ("-", "#", "*", "Note", "note", "Step", "step",
+                    "The", "the", "We", "we", "This", "this",
+                    "To", "to", "In", "//", "/*")
+    if after_select.startswith(prose_starts):
+        return False
+    return True
+
+
 def _clean_sql(sql_text: str) -> str:
     sql_text = (sql_text or "").strip().strip("`")
     lines = [line.rstrip() for line in sql_text.splitlines() if line.strip()]
@@ -30,10 +47,17 @@ def _clean_sql(sql_text: str) -> str:
     in_statement = False
     for line in lines:
         lowered = line.strip().lower()
-        if not in_statement and lowered.startswith("select"):
-            in_statement = True
+        if not in_statement:
+            if lowered.startswith("select") and _is_valid_sql_start(line.strip()):
+                in_statement = True
+            else:
+                continue  # skip prose before SQL
         if in_statement:
+            if lowered.startswith("select") and statement and _is_valid_sql_start(line.strip()):
+                break
             if line.strip().startswith("```"):
+                break
+            if statement and line.strip().startswith(("#", "Note:", "note:", "--", "/*", "Step", "step")):
                 break
             statement.append(line.strip())
             if line.strip().endswith(";"):
@@ -48,7 +72,18 @@ def _clean_sql(sql_text: str) -> str:
         cleaned = cleaned.split(";", 1)[0].strip() + ";"
     elif not cleaned.endswith(";"):
         cleaned += ";"
+
+    # Detect degenerate case: result is just "SELECT;" (no columns) → fallback
+    _bare = cleaned.lower().rstrip()
+    if _bare in ("select;", "select") or (_bare.startswith("select") and len(_bare) < 10):
+        for line in lines:
+            ls = line.strip()
+            if ls.lower().startswith("select") and _is_valid_sql_start(ls):
+                cleaned = ls if ls.endswith(";") else ls + ";"
+                break
+
     return cleaned
+
 
 
 def parse_growntruth(path: Path) -> List[GroundTruthItem]:
@@ -200,6 +235,8 @@ def run_inference_import(
     static_rules: bool,
     no_store: bool,
     ctx: int,
+    disable_splade: bool,
+    disable_decomp: bool,
 ) -> Dict[str, Any]:
     # Configure ctx like CLI does
     mod.__dict__["_llm_ctx"] = int(ctx)
@@ -218,6 +255,8 @@ def run_inference_import(
         splade_use_desc=not splade_no_desc,
         splade_include_table_desc_in_col=not splade_no_table_desc_in_col,
         use_vector_store=not no_store,
+        disable_splade=disable_splade,
+        disable_decomp=disable_decomp,
     )
     return result
 
@@ -261,7 +300,7 @@ def main() -> int:
     parser.add_argument("--restrict", action="store_true")
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--max_tokens", type=int, default=128)
-    parser.add_argument("--reasoning_max_tokens", type=int, default=768)
+    parser.add_argument("--reasoning_max_tokens", type=int, default=512)
     parser.add_argument("--sql_max_tokens", type=int, default=512)
     parser.add_argument("--no-desc", action="store_true")
     parser.add_argument("--splade-no-desc", action="store_true")
@@ -269,6 +308,8 @@ def main() -> int:
     parser.add_argument("--static-rules", action="store_true")
     parser.add_argument("--no-store", action="store_true")
     parser.add_argument("--ctx", type=int, default=8192)
+    parser.add_argument("--disable-splade", action="store_true", help="Bypass splade dan gunakan seluruh schema")
+    parser.add_argument("--disable-decomp", action="store_true", help="Bypass reasoning trace dan gunakan dummy neutral trace")
 
     args = parser.parse_args()
 
@@ -378,6 +419,8 @@ def main() -> int:
                     static_rules=args.static_rules,
                     no_store=args.no_store,
                     ctx=args.ctx,
+                    disable_splade=args.disable_splade,
+                    disable_decomp=args.disable_decomp,
                 )
 
                 record.update(
