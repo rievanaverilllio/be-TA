@@ -310,8 +310,39 @@ def main() -> int:
     parser.add_argument("--ctx", type=int, default=8192)
     parser.add_argument("--disable-splade", action="store_true", help="Bypass splade dan gunakan seluruh schema")
     parser.add_argument("--disable-decomp", action="store_true", help="Bypass reasoning trace dan gunakan dummy neutral trace")
+    parser.add_argument(
+        "--disable-both",
+        action="store_true",
+        help="Kondisi 3: Bypass SPLADE dan Reasoning (baseline — no SPLADE, no decomp)",
+    )
+    parser.add_argument(
+        "--mode",
+        type=str,
+        default=None,
+        help=(
+            "Label eksperimen untuk dicatat di output record. "
+            "Contoh: --mode cot_splade | --mode only_cot | --mode only_splade | --mode baseline. "
+            "Jika tidak diisi, akan diturunkan otomatis dari flag disable-splade/disable-decomp."
+        ),
+    )
 
     args = parser.parse_args()
+
+    # --disable-both adalah shortcut untuk --disable-splade + --disable-decomp
+    if args.disable_both:
+        args.disable_splade = True
+        args.disable_decomp = True
+
+    # Turunkan mode label otomatis jika tidak diisi
+    if args.mode is None:
+        if not args.disable_splade and not args.disable_decomp:
+            args.mode = "cot_splade"       # Kondisi 4: Full pipeline (SPLADE + CoT)
+        elif args.disable_splade and not args.disable_decomp:
+            args.mode = "only_cot"         # Kondisi 1: Hanya CoT, tanpa SPLADE
+        elif not args.disable_splade and args.disable_decomp:
+            args.mode = "only_splade"      # Kondisi 2: Hanya SPLADE, tanpa CoT
+        else:
+            args.mode = "baseline"         # Kondisi 3: Tanpa SPLADE dan tanpa CoT
 
     growntruth_path = Path(args.growntruth)
     out_path = Path(args.out)
@@ -386,6 +417,12 @@ def main() -> int:
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
+    # Print experiment mode banner
+    print(f"[EXPERIMENT MODE] {args.mode.upper()} "
+          f"(disable_splade={args.disable_splade}, disable_decomp={args.disable_decomp})")
+    print(f"[OUTPUT] -> {out_path}")
+    print()
+
     wrote_any = False
     with out_path.open("a", encoding="utf-8") as f:
         for item in scheduled_items:
@@ -393,10 +430,11 @@ def main() -> int:
                 print(f"[SKIP] TEST {item.test_id:02d} (already in output)")
                 continue
 
-            print(f"[RUN] TEST {item.test_id:02d} ...")
+            print(f"[RUN] TEST {item.test_id:02d} ({item.difficulty_type}) ...")
             started = time.time()
             record: Dict[str, Any] = {
                 "test_id": item.test_id,
+                "mode": args.mode,
                 "type": item.difficulty_type,
                 "question": item.question,
                 "gold_sql": item.gold_sql,

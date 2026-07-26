@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """Query understanding and SQL generation pipeline using SPLADE + Llama."""
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ VECTOR_STORE_DIR = BASE / "pre-processing-model" / ".vector_store"
 
 # ====================================
 # BLOK 1: FINE-TUNING (MODEL LIFECYCLE)
-# Training Dataset → LLM Fine Tuned → Runtime Loader
+# Training Dataset -> LLM Fine Tuned -> Runtime Loader
 # ====================================
 _llm: Optional[Llama] = None
 _llm_ctx = 4096  # default context size (can be overridden by CLI)
@@ -84,7 +85,7 @@ def _build_reasoning_trace_json_schema(
 
 # ===============================================
 # BLOK 2: PRE-PROCESSING (SCHEMA & INDEXING ASSETS)
-# Database Schema → Schema Description → Embedding → Text Indexing
+# Database Schema -> Schema Description -> Embedding -> Text Indexing
 # ===============================================
 
 
@@ -1170,13 +1171,13 @@ def get_splade_candidates(
 
 # ===========================================
 # BLOK 3: CHAIN OF THOUGHT (QUERY EXECUTION)
-# Query User → LLM Fine Tuned → Query Understanding → Schema Linking
-# → Value Retrieval Execution → Answer ↔ Validation
+# Query User -> LLM Fine Tuned -> Query Understanding -> Schema Linking
+# -> Value Retrieval Execution -> Answer ↔ Validation
 # ===========================================
 
 # -------------------------------
 # Query Understanding Utilities
-# (Query User → Query Understanding)
+# (Query User -> Query Understanding)
 # -------------------------------
 def _collect_candidate_tables(candidates: Iterable[str]) -> List[str]:
     seen = set()
@@ -1286,14 +1287,25 @@ STEP 1 -- What does the query want?
 
 STEP 2 -- Which tables are needed?
   Rule A: If ALL columns needed are in ONE table -> single table, join_needed=false.
-  Rule B: If columns come from TWO tables simultaneously -> JOIN, join_needed=true.
+  Rule B: If columns come from TWO tables simultaneously AND you need to show columns from both -> JOIN, join_needed=true.
   Rule C: "employees who attended/trained by/completed program X" -> IN subquery (NOT a JOIN) -> join_needed=false.
-  Rule D: supervisor, trainer queries -> usually single table (employee_data or training_and_development), no JOIN.
+  Rule D: 'trainer' is a COLUMN in training_and_development -- do NOT join employee_data to get trainer names.
+  Rule E: 'department_type' is a COLUMN in employee_data -- do NOT use recruitment_data for department.
+  Rule F: If the query asks for IDs from a training context ("employee IDs who attended..."), use training_and_development.employee_id directly -- no need to join employee_data.
+  Rule G: When GROUP BY + HAVING uses only one table's columns -> single table, join_needed=false even if result seems related to employees.
 
 STEP 3 -- Which exact columns to select?
   For COUNT: always pick the id/PK column (id, emp_id, applicant_id) -- NOT the column being grouped.
   For GROUP BY: the grouped column MUST be in selected_columns.
   For DISTINCT: note to use SELECT DISTINCT keyword (not GROUP BY).
+  For HAVING vs WHERE:
+    WHERE = filter individual ROWS before grouping (e.g., WHERE training_cost > 500 filters each row).
+    HAVING = filter GROUPS after aggregation (e.g., HAVING SUM(training_cost) > 500 filters whole groups).
+    "whose total X exceeds Y" -> HAVING SUM(col) > Y (NOT WHERE col > Y).
+    "departments with more than N employees" -> HAVING COUNT(emp_id) > N.
+  For MAX/MIN in SELECT vs subquery:
+    "show the maximum X" -> SELECT MAX(col) -- this is just aggregation in SELECT, NOT a subquery.
+    "whose X equals the maximum" -> WHERE col=(SELECT MAX(col) FROM tbl) -- this IS a subquery.
   Pick ONLY the columns the query actually asks for -- no extras.
 
 STEP 4 -- Is a subquery required?
@@ -1303,6 +1315,7 @@ STEP 4 -- Is a subquery required?
   d) "employees who attended / trained by / completed [specific program or trainer]" -> in_subquery: WHERE emp_id IN (SELECT employee_id FROM training_and_development WHERE ...)
   e) "which groups/divisions have average X higher than the overall average" -> having_subquery
   f) HAVING with a NUMERIC LITERAL (>10, >3, >50) -> NOT a subquery -> nested_needed=false, advanced_aggregation_needed=true
+  g) "show maximum X" in SELECT alongside GROUP BY -> NOT a subquery, just SELECT MAX(col) -- nested_needed=false.
 
 STEP 5 -- Final decision:
   [] join_needed: true only if columns span 2+ tables AND it is NOT an in_subquery pattern
@@ -1311,114 +1324,73 @@ STEP 5 -- Final decision:
   [] advanced_aggregation_needed: true if HAVING clause is needed
 
 ---
-FEW-SHOT EXAMPLES (study reasoning_steps carefully):
+FEW-SHOT EXAMPLES (follow the compact S1/S2/S3/S4/S5 format):
 
-Example A (Easy -- single table, termination mapping):
+Example 1 (Easy -- single table, value mapping):
 Query: List first and last names of employees who resigned, sorted by start date.
 {{{{
-  "reasoning_steps": "STEP1: Want first_name, last_name, ORDER BY start_date. 'Resigned' maps to termination_type='Resignation' NOT employee_status. STEP2: All needed columns in employee_data -- single table. STEP3: Need first_name, last_name, start_date, termination_type. STEP4: No subquery -- direct WHERE termination_type='Resignation'. STEP5: join_needed=false, nested_needed=false, advanced_aggregation_needed=false.",
-  "intent": "List resigned employees ordered by start date",
+  "reasoning_steps": "S1:want first_name,last_name,ORDER BY start_date; resigned->termination_type='Resignation'(NOT employee_status). S2:all in employee_data(single). S3:first_name,last_name,start_date,termination_type. S4:no subquery. S5:join=F,nested=F,agg=F.",
+  "intent": "Resigned employees ordered by start date",
   "required_tables": ["employee_data"],
   "selected_columns": ["employee_data.first_name", "employee_data.last_name", "employee_data.start_date", "employee_data.termination_type"],
   "join_needed": false, "nested_needed": false, "advanced_aggregation_needed": false, "nested_pattern": "none"
 }}}}
 
-Example B (Easy -- DISTINCT not GROUP BY):
-Query: Show 10 unique states from recruitment data in alphabetical order.
-{{{{
-  "reasoning_steps": "STEP1: Want unique states, LIMIT 10, ORDER BY state alphabetically. 'Unique' means SELECT DISTINCT -- NOT GROUP BY. STEP2: recruitment_data only -- single table. STEP3: Need state column only. STEP4: No subquery. STEP5: join_needed=false, nested_needed=false, advanced_aggregation_needed=false.",
-  "intent": "10 unique recruitment states alphabetically",
-  "required_tables": ["recruitment_data"],
-  "selected_columns": ["recruitment_data.state"],
-  "join_needed": false, "nested_needed": false, "advanced_aggregation_needed": false, "nested_pattern": "none"
-}}}}
-
-Example C (Easy -- gender_code not race_desc):
-Query: List first and last names of all female employees.
-{{{{
-  "reasoning_steps": "STEP1: Want first_name, last_name of female employees. 'Female' -> gender_code='Female' (column is gender_code NOT race_desc). STEP2: employee_data only -- single table. STEP3: Need first_name, last_name, gender_code. STEP4: No subquery. STEP5: join_needed=false, nested_needed=false, advanced_aggregation_needed=false.",
-  "intent": "Female employees by name",
-  "required_tables": ["employee_data"],
-  "selected_columns": ["employee_data.first_name", "employee_data.last_name", "employee_data.gender_code"],
-  "join_needed": false, "nested_needed": false, "advanced_aggregation_needed": false, "nested_pattern": "none"
-}}}}
-
-Example D (Medium -- COUNT(id) per group, GROUP col in SELECT):
-Query: How many training sessions resulted in each outcome?
-{{{{
-  "reasoning_steps": "STEP1: COUNT sessions per training_outcome group. 'Each outcome' -> GROUP BY training_outcome. STEP2: All in training_and_development -- single table. STEP3: Need training_outcome (GROUP BY and SELECT) + id (for COUNT -- NOT training_outcome). Rule: COUNT the id column, not the grouped column. STEP4: No subquery -- direct grouping with literal count. STEP5: join_needed=false, nested_needed=false, advanced_aggregation_needed=false.",
-  "intent": "Count training sessions per outcome",
-  "required_tables": ["training_and_development"],
-  "selected_columns": ["training_and_development.training_outcome", "training_and_development.id"],
-  "join_needed": false, "nested_needed": false, "advanced_aggregation_needed": false, "nested_pattern": "none"
-}}}}
-
-Example E (Medium -- JOIN for cross-table columns):
+Example 2 (Medium -- JOIN, cross-table columns):
 Query: Show first name and satisfaction score for employees with engagement score of 5.
 {{{{
-  "reasoning_steps": "STEP1: Want first_name (employee_data) and satisfaction_score WHERE engagement_score=5 (employee_engagement). Both columns needed simultaneously -> JOIN. STEP2: Two tables -> join on emp_id=employee_id. Note: satisfaction_score and engagement_score live in employee_engagement ONLY. STEP3: Need first_name, satisfaction_score, engagement_score, emp_id, employee_id (for join). STEP4: No subquery -- direct WHERE value. STEP5: join_needed=true, nested_needed=false, advanced_aggregation_needed=false.",
-  "intent": "Employees with engagement_score=5 and their satisfaction scores",
+  "reasoning_steps": "S1:want first_name+satisfaction_score WHERE engagement_score=5. S2:first_name in employee_data,satisfaction_score+engagement_score in employee_engagement->JOIN on emp_id=employee_id. S3:first_name,satisfaction_score,engagement_score,emp_id,employee_id. S4:no subquery. S5:join=T,nested=F,agg=F.",
+  "intent": "Employees with engagement_score=5 and satisfaction scores",
   "required_tables": ["employee_data", "employee_engagement"],
   "selected_columns": ["employee_data.first_name", "employee_engagement.satisfaction_score", "employee_engagement.engagement_score", "employee_data.emp_id", "employee_engagement.employee_id"],
   "join_needed": true, "nested_needed": false, "advanced_aggregation_needed": false, "nested_pattern": "none"
 }}}}
 
-Example F (Hard -- HAVING literal threshold NOT subquery):
-Query: Find employee IDs who attended more than 3 training sessions and average duration over 10 days.
-{{{{
-  "reasoning_steps": "STEP1: Want employee_id WHERE COUNT(sessions)>3 AND AVG(duration)>10. STEP2: training_and_development only -- single table. STEP3: Need employee_id (GROUP BY+SELECT), id (COUNT), training_duration_days (AVG). STEP4: Thresholds 3 and 10 are NUMERIC LITERALS -- this is HAVING with literal values, NOT a subquery average comparison. nested_needed=false. advanced_aggregation_needed=true for HAVING. STEP5: join_needed=false, nested_needed=false, advanced_aggregation_needed=true.",
-  "intent": "Employee IDs attending >3 sessions with avg duration >10 days",
-  "required_tables": ["training_and_development"],
-  "selected_columns": ["training_and_development.employee_id", "training_and_development.id", "training_and_development.training_duration_days"],
-  "join_needed": false, "nested_needed": false, "advanced_aggregation_needed": true, "nested_pattern": "none"
-}}}}
-
-Example G (Hard -- single table only, supervisor query, no JOIN):
+Example 3 (Hard -- HAVING literal, named-column GROUP BY, no JOIN):
 Query: List supervisors who manage more than 10 employees, in alphabetical order.
 {{{{
-  "reasoning_steps": "STEP1: Want supervisor names HAVING COUNT(employees)>10, ORDER BY supervisor. STEP2: supervisor is a column in employee_data. All needed data in employee_data -- single table, NO JOIN to other tables. STEP3: Need supervisor (GROUP BY+SELECT), emp_id (COUNT). STEP4: Literal threshold 10 -- no subquery. HAVING clause needed. STEP5: join_needed=false, nested_needed=false, advanced_aggregation_needed=true.",
+  "reasoning_steps": "S1:want supervisor,COUNT,HAVING COUNT>10,ORDER BY. S2:RuleD/G:supervisor/trainer/department_type are COLUMNs in their table->single table,NO JOIN to other tables. S3:supervisor(GROUP+SELECT),emp_id(COUNT). S4:literal 10->HAVING,NOT subquery;'total X exceeds Y'->HAVING SUM,NOT WHERE. S5:join=F,nested=F,agg=T.",
   "intent": "Supervisors managing more than 10 employees",
   "required_tables": ["employee_data"],
   "selected_columns": ["employee_data.supervisor", "employee_data.emp_id"],
   "join_needed": false, "nested_needed": false, "advanced_aggregation_needed": true, "nested_pattern": "none"
 }}}}
 
-Example H (Extra -- IN subquery NOT JOIN):
+Example 4 (Extra -- IN subquery, NOT JOIN):
 Query: Show first and last names of employees who attended 'Leadership Training'.
 {{{{
-  "reasoning_steps": "STEP1: Want first_name, last_name WHERE employee attended specific training. STEP2: 'Who attended program X' -> in_subquery pattern: WHERE emp_id IN (SELECT employee_id FROM training_and_development WHERE training_program_name='Leadership Training'). Do NOT use JOIN. join_needed=false. STEP3: Need first_name, last_name, emp_id (outer) + employee_id, training_program_name (inner subquery). STEP4: nested_needed=true, pattern=in_subquery. STEP5: join_needed=false, nested_needed=true, advanced_aggregation_needed=false.",
+  "reasoning_steps": "S1:want first_name,last_name WHERE attended specific training. S2:'attended program X'->in_subquery,NOT JOIN. S3:first_name,last_name,emp_id(outer);employee_id,training_program_name(inner). S4:nested=T,pattern=in_subquery. S5:join=F,nested=T,agg=F.",
   "intent": "Employees who attended Leadership Training",
   "required_tables": ["employee_data", "training_and_development"],
   "selected_columns": ["employee_data.first_name", "employee_data.last_name", "employee_data.emp_id", "training_and_development.employee_id", "training_and_development.training_program_name"],
   "join_needed": false, "nested_needed": true, "advanced_aggregation_needed": false, "nested_pattern": "in_subquery"
 }}}}
 
-Example I (Extra -- scalar_comparison subquery):
+Example 5 (Extra -- scalar_comparison subquery):
 Query: Find employees whose current rating is higher than the company average.
 {{{{
-  "reasoning_steps": "STEP1: Want emp_id WHERE current_employee_rating > company average. 'Higher than the average' -> scalar_comparison subquery needed. STEP2: employee_data only -- self-comparison. STEP3: Need emp_id, current_employee_rating. STEP4: nested_needed=true -- subquery: WHERE current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data). STEP5: join_needed=false, nested_needed=true, advanced_aggregation_needed=false, pattern=scalar_comparison.",
+  "reasoning_steps": "S1:want emp_id WHERE current_employee_rating>company average. S2:employee_data only,self-compare. S3:emp_id,current_employee_rating. S4:'higher than average'->scalar_comparison:WHERE col>(SELECT AVG(col) FROM tbl). S5:join=F,nested=T,agg=F,pattern=scalar_comparison.",
   "intent": "Employees with above-average current rating",
   "required_tables": ["employee_data"],
   "selected_columns": ["employee_data.emp_id", "employee_data.current_employee_rating"],
   "join_needed": false, "nested_needed": true, "advanced_aggregation_needed": false, "nested_pattern": "scalar_comparison"
 }}}}
 
-Example J (Extra -- correlated_lookup same X as person):
+Example 6 (Extra -- correlated_lookup):
 Query: Show first and last names of employees in the same pay zone as 'Edward TRUE'.
 {{{{
-  "reasoning_steps": "STEP1: Want first_name, last_name WHERE pay_zone equals Edward TRUE's pay_zone. 'Same X as [person]' -> correlated_lookup. STEP2: employee_data only -- single table self-lookup. STEP3: Need first_name, last_name, pay_zone. STEP4: nested_needed=true -- lookup: WHERE pay_zone=(SELECT pay_zone FROM employee_data WHERE first_name='Edward' AND last_name='TRUE'). STEP5: join_needed=false, nested_needed=true, advanced_aggregation_needed=false, pattern=correlated_lookup.",
+  "reasoning_steps": "S1:want first_name,last_name WHERE pay_zone=Edward TRUE's zone. S2:employee_data only,self-lookup. S3:first_name,last_name,pay_zone. S4:'same X as person'->correlated_lookup:WHERE pay_zone=(SELECT pay_zone FROM employee_data WHERE name='X'). S5:join=F,nested=T,agg=F,pattern=correlated_lookup.",
   "intent": "Employees sharing pay zone with Edward TRUE",
   "required_tables": ["employee_data"],
   "selected_columns": ["employee_data.first_name", "employee_data.last_name", "employee_data.pay_zone"],
   "join_needed": false, "nested_needed": true, "advanced_aggregation_needed": false, "nested_pattern": "correlated_lookup"
 }}}}
-
 ---
 {feedback_block}
 USER QUERY:
 {query}
 
-Apply the 5-step reasoning protocol above. Think carefully step by step. Output ONE JSON object only.
+Be concise (S1/S2/S3/S4/S5 format). Output ONE JSON object only.
 """
 
 
@@ -1426,20 +1398,20 @@ Apply the 5-step reasoning protocol above. Think carefully step by step. Output 
 # Heuristic nested-query pattern detector
 # -------------------------------------------------------
 _NESTED_PATTERNS: List[tuple[re.Pattern, str]] = [
-    # "same X as [person]" — correlated lookup
+    # "same X as [person]" - correlated lookup
     (re.compile(r"\bsame\b.+\bas\b", re.IGNORECASE), "correlated_lookup"),
-    # "more/less/higher/lower ... than [applicant/employee N / 'Name']" — scalar comparison
+    # "more/less/higher/lower ... than [applicant/employee N / 'Name']" - scalar comparison
     (re.compile(r"\b(more|less|higher|lower|greater|fewer)\b.+\bthan\b.+\b(employee|applicant|person|user)\b", re.IGNORECASE), "scalar_comparison"),
     (re.compile(r"\b(more|less|higher|lower|greater|fewer)\s+(experience|salary|rating|score|cost|duration)\b.+\bthan\b", re.IGNORECASE), "scalar_comparison"),
-    # "above/below average" — scalar comparison
+    # "above/below average" - scalar comparison
     (re.compile(r"\b(above|below|higher than|lower than|exceeds?)\b.+\baverage\b", re.IGNORECASE), "scalar_comparison"),
     (re.compile(r"\baverage\b.+\b(above|below|higher|lower|exceed)\b", re.IGNORECASE), "scalar_comparison"),
-    # "whose X equals the maximum/minimum" — scalar comparison
+    # "whose X equals the maximum/minimum" - scalar comparison
     (re.compile(r"\b(equals?|equal to|is exactly|matches?|is)\s+the\s+(maximum|minimum|max|min|lowest|highest)\b", re.IGNORECASE), "scalar_comparison"),
     (re.compile(r"\b(maximum|minimum|highest|lowest|max|min)\b.+\b(recorded|training|cost|duration|score|rating|salary)\b", re.IGNORECASE), "scalar_comparison"),
-    # "who attended / trained by / worked in [place] / took a training in" — IN subquery
+    # "who attended / trained by / worked in [place] / took a training in" - IN subquery
     (re.compile(r"\b(who|whose|employees who)\b.+\b(attended|trained by|trained|completed|took a training|work(ed)? in|are in)\b", re.IGNORECASE), "in_subquery"),
-    # "which groups/departments have average X higher than overall average" — HAVING subquery
+    # "which groups/departments have average X higher than overall average" - HAVING subquery
     (re.compile(r"\b(which|what)\b.+\b(department|group|division|state|business unit)\b.+\b(average|avg)\b.+\b(higher|above|greater|more|lower|below|less)\b", re.IGNORECASE), "having_subquery"),
     (re.compile(r"\b(average|avg)\b.+\b(higher|lower|greater|less)\b.+\b(than|overall|company|all)\b", re.IGNORECASE), "having_subquery"),
 ]
@@ -1455,7 +1427,6 @@ def _infer_nested_from_query(query: str) -> tuple[bool, str]:
         if pattern.search(q):
             return True, nested_pattern
     return False, "none"
-
 
 def _normalize_reasoning_trace(
     trace: Dict[str, Any],
@@ -1506,10 +1477,10 @@ def _normalize_reasoning_trace(
     heuristic_nested, heuristic_pattern = _infer_nested_from_query(query)
 
     if trace_pattern and trace_pattern != "none":
-        # LLM sudah mendeteksi pola nested — pakai hasilnya.
+        # LLM sudah mendeteksi pola nested - pakai hasilnya.
         sanitized["nested_needed"] = True
     elif heuristic_nested and not sanitized.get("nested_needed"):
-        # Heuristic mendeteksi pola nested tapi LLM tidak — override.
+        # Heuristic mendeteksi pola nested tapi LLM tidak - override.
         sanitized["nested_needed"] = True
         sanitized["nested_pattern"] = heuristic_pattern
     elif sanitized["nested_needed"] is None:
@@ -1795,7 +1766,7 @@ def _build_reasoning_trace(
 
 # ---------------------------------------
 # Schema Linking & Execution Utilities
-# (Schema Linking → Value Retrieval/Answer)
+# (Schema Linking -> Value Retrieval/Answer)
 # ---------------------------------------
 def _build_selected_descriptions(columns: Sequence[str], include_desc: bool) -> str:
     if not include_desc or not columns:
@@ -1896,7 +1867,7 @@ def _rank_columns_for_no_join(query: str, table: str, columns: Sequence[str]) ->
         if any(tok in q_tokens for tok in ["active", "status", "terminated", "termination"]) and "status" in column_name:
             score += 3
 
-        # Aggregation signals — boost ID cols for COUNT queries (COUNT(emp_id), COUNT(id))
+        # Aggregation signals - boost ID cols for COUNT queries (COUNT(emp_id), COUNT(id))
         _agg_q = any(tok in q_tokens for tok in ["many", "count", "total", "number", "how"])
         if _agg_q and (column_name.endswith("_id") or column_name == "id"):
             score += 5  # COUNT(emp_id) pattern
@@ -1906,7 +1877,7 @@ def _rank_columns_for_no_join(query: str, table: str, columns: Sequence[str]) ->
             if any(t in col_type for t in ("int", "float", "decimal", "double", "numeric")):
                 score += 4
 
-        # GROUP BY signals — boost categorical columns (varchar/enum) for "per/by/each" queries
+        # GROUP BY signals - boost categorical columns (varchar/enum) for "per/by/each" queries
         _grp_q = any(tok in q_tokens for tok in ["per", "each", "group", "by", "unit", "division",
                                                    "department", "zone", "type", "level", "outcome"])
         if _grp_q:
@@ -1914,7 +1885,7 @@ def _rank_columns_for_no_join(query: str, table: str, columns: Sequence[str]) ->
             if any(t in col_type for t in ("varchar", "char", "text", "enum")):
                 score += 3
 
-        # HAVING/threshold signals — boost aggregable numeric columns
+        # HAVING/threshold signals - boost aggregable numeric columns
         _having_q = any(tok in q_tokens for tok in ["more", "over", "exceed", "above", "less", "below",
                                                       "highest", "lowest", "top", "best", "worst"])
         if _having_q:
@@ -1991,7 +1962,7 @@ def _normalize_no_join_context(
         return out
 
     # For NO-JOIN, rank all schema columns of primary table but cap to TOP_N.
-    # Keeping only top-12 is sufficient and reduces LLM prompt size → faster inference.
+    # Keeping only top-12 is sufficient and reduces LLM prompt size -> faster inference.
     _TOP_N_NO_JOIN = 12
     primary_schema_cols = _all_schema_columns_for_table(primary) if primary else []
     ranked_full = _rank_columns_for_no_join(
@@ -2179,11 +2150,11 @@ def _clean_sql(sql_text: str) -> str:
         # Take only the SQL part before the first semicolon, then re-append it.
         # Strip trailing prose/notes that the LLM sometimes adds after ';'.
         cleaned = cleaned.split(";", 1)[0].strip() + ";"
-    # Further strip anything after ';' — e.g. "Note: ...", comments, explanation prose.
+    # Further strip anything after ';' - e.g. "Note: ...", comments, explanation prose.
     _semi_idx = cleaned.find(";")
     if _semi_idx != -1:
         cleaned = cleaned[:_semi_idx + 1].strip()
-    # Detect degenerate case: result is just "SELECT;" (no columns) → fallback to full scan
+    # Detect degenerate case: result is just "SELECT;" (no columns) -> fallback to full scan
     _bare_select = cleaned.lower().rstrip()
     if _bare_select in ("select;", "select") or (_bare_select.startswith("select") and len(_bare_select) < 10):
         # Try scanning again allowing any SELECT line regardless of prose check
@@ -2412,7 +2383,7 @@ employee_data (alias: ed), employee_engagement (alias: ee), training_and_develop
 Produce one SQL statement that answers the user query.
 
 Generation rules:
-1. Return only SQL text — no explanations, no markdown. NEVER add notes, comments, or prose.
+1. Return only SQL text - no explanations, no markdown. NEVER add notes, comments, or prose.
 2. Use tables from this list: {tables_str}.
 3. Use columns from this list: {cols_str}.
 4. Keep every column fully qualified with table name or canonical alias.
@@ -2429,13 +2400,13 @@ Generation rules:
    - nested_pattern="having_subquery": Use GROUP BY ... HAVING AGG(col) OP (SELECT AGG(col) FROM ...).
    - NEVER leave a subquery open: every '(' MUST have a matching ')'.
 10. AGGREGATION RULES (CRITICAL):
-    - "how many" / "count" / "total number" → COUNT(primary_id_col). Use the ID col of the main table: COUNT(ed.emp_id), COUNT(ee.id), COUNT(td.id), COUNT(rd.applicant_id). NEVER COUNT(*) or COUNT(the_grouped_column).
-    - "how many X resulted in each Y" → SELECT Y_col, COUNT(id_col) FROM tbl GROUP BY Y_col. COUNT the ID column, NOT the Y column.
-    - "average" / "avg" → AVG(col) directly. NEVER ORDER BY LIMIT 1.
-    - "total" / "sum" → SUM(col).
-    - "highest" / "maximum" of a SINGLE column → MAX(col). NOT ORDER BY DESC LIMIT 1.
-    - "lowest" / "minimum" of a SINGLE column → MIN(col). NOT ORDER BY ASC LIMIT 1.
-    - "for each" / "per" / "by X" / "in each" / "each X" → MUST use GROUP BY. The grouped column MUST also appear in SELECT.
+    - "how many" / "count" / "total number" -> COUNT(primary_id_col). Use the ID col of the main table: COUNT(ed.emp_id), COUNT(ee.id), COUNT(td.id), COUNT(rd.applicant_id). NEVER COUNT(*) or COUNT(the_grouped_column).
+    - "how many X resulted in each Y" -> SELECT Y_col, COUNT(id_col) FROM tbl GROUP BY Y_col. COUNT the ID column, NOT the Y column.
+    - "average" / "avg" -> AVG(col) directly. NEVER ORDER BY LIMIT 1.
+    - "total" / "sum" -> SUM(col).
+    - "highest" / "maximum" of a SINGLE column -> MAX(col). NOT ORDER BY DESC LIMIT 1.
+    - "lowest" / "minimum" of a SINGLE column -> MIN(col). NOT ORDER BY ASC LIMIT 1.
+    - "for each" / "per" / "by X" / "in each" / "each X" -> MUST use GROUP BY. The grouped column MUST also appear in SELECT.
     - HAVING is required when filtering ON aggregated results (e.g., "more than X", "over Y", "exceed Z", "less than Z").
     - Single-table aggregation does NOT need a JOIN.
 11. GROUP BY SELECT RULE (CRITICAL):
@@ -2445,11 +2416,11 @@ Generation rules:
     - WRONG: SELECT COUNT(rd.education_level) FROM recruitment_data AS rd GROUP BY rd.education_level
     - CORRECT: SELECT rd.education_level, COUNT(rd.applicant_id) FROM recruitment_data AS rd GROUP BY rd.education_level
 12. DISTINCT RULES:
-    - "unique" / "distinct" / "different" / "all unique" → SELECT DISTINCT col FROM tbl. NEVER use GROUP BY as a substitute for DISTINCT.
+    - "unique" / "distinct" / "different" / "all unique" -> SELECT DISTINCT col FROM tbl. NEVER use GROUP BY as a substitute for DISTINCT.
     - WRONG: SELECT rd.state FROM recruitment_data AS rd GROUP BY rd.state
     - CORRECT: SELECT DISTINCT rd.state FROM recruitment_data AS rd
 13. IN-SUBQUERY RULE (CRITICAL):
-    - "employees who attended X" / "employees trained by Z" / "employees who are in Y" → WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td WHERE ...).
+    - "employees who attended X" / "employees trained by Z" / "employees who are in Y" -> WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td WHERE ...).
     - DO NOT convert IN-subquery to a JOIN.
 14. NUMERIC LITERAL RULE (CRITICAL):
     - When query specifies a numeric threshold directly ("over 10 days", "more than 3", "above 70000"), use the literal number in HAVING/WHERE.
@@ -2470,99 +2441,99 @@ Generation rules:
 {extra_hard}
 {violation_block}
 
-Few-shot example 1 (Easy — SELECT with WHERE):
+Few-shot example 1 (Easy - SELECT with WHERE):
 Query: List first and last name of employees in state 'MA'.
 SQL: SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.state = 'MA';
 
-Few-shot example 2 (Easy — DISTINCT, NOT GROUP BY):
+Few-shot example 2 (Easy - DISTINCT, NOT GROUP BY):
 Query: List all unique pay zones from employee data.
 SQL: SELECT DISTINCT ed.pay_zone FROM employee_data AS ed;
 
-Few-shot example 3 (Easy — DISTINCT ORDER BY LIMIT, NOT GROUP BY):
+Few-shot example 3 (Easy - DISTINCT ORDER BY LIMIT, NOT GROUP BY):
 Query: Show 10 unique states from recruitment data in alphabetical order.
 SQL: SELECT DISTINCT rd.state FROM recruitment_data AS rd ORDER BY rd.state ASC LIMIT 10;
 
-Few-shot example 4 (Easy — single table ORDER BY, no JOIN needed):
+Few-shot example 4 (Easy - single table ORDER BY, no JOIN needed):
 Query: List the top 5 highest training durations in days.
 SQL: SELECT td.training_duration_days FROM training_and_development AS td ORDER BY td.training_duration_days DESC LIMIT 5;
 
-Few-shot example 5 (Medium — COUNT single table, COUNT the id col):
+Few-shot example 5 (Medium - COUNT single table, COUNT the id col):
 Query: How many employees are there in total?
 SQL: SELECT COUNT(ed.emp_id) FROM employee_data AS ed;
 
-Few-shot example 6 (Medium — COUNT(*) WRONG, COUNT(id) CORRECT):
+Few-shot example 6 (Medium - COUNT(*) WRONG, COUNT(id) CORRECT):
 Query: How many engagement surveys have an engagement score of 1?
 SQL: SELECT COUNT(ee.id) FROM employee_engagement AS ee WHERE ee.engagement_score = 1;
 
-Few-shot example 7 (Medium — AVG GROUP BY, group col in SELECT):
+Few-shot example 7 (Medium - AVG GROUP BY, group col in SELECT):
 Query: What is the average training cost for each training outcome?
 SQL: SELECT td.training_outcome, AVG(td.training_cost) FROM training_and_development AS td GROUP BY td.training_outcome;
 
-Few-shot example 8 (Medium — COUNT GROUP BY, count ID col not grouped col, grouped col in SELECT):
+Few-shot example 8 (Medium - COUNT GROUP BY, count ID col not grouped col, grouped col in SELECT):
 Query: How many training sessions resulted in each outcome?
 SQL: SELECT td.training_outcome, COUNT(td.id) FROM training_and_development AS td GROUP BY td.training_outcome;
 
-Few-shot example 9 (Medium — COUNT GROUP BY, count ID col, group col in SELECT):
+Few-shot example 9 (Medium - COUNT GROUP BY, count ID col, group col in SELECT):
 Query: How many applicants are there for each education level?
 SQL: SELECT rd.education_level, COUNT(rd.applicant_id) FROM recruitment_data AS rd GROUP BY rd.education_level;
 
-Few-shot example 10 (Medium — JOIN COUNT GROUP BY, group col in SELECT):
+Few-shot example 10 (Medium - JOIN COUNT GROUP BY, group col in SELECT):
 Query: How many training sessions were attended by employees in each business unit?
 SQL: SELECT ed.business_unit, COUNT(td.id) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.business_unit;
 
-Few-shot example 11 (Hard — HAVING literal threshold, group+select col):
+Few-shot example 11 (Hard - HAVING literal threshold, group+select col):
 Query: Which training programs have a total cost over 10000? Show program name and total cost.
 SQL: SELECT td.training_program_name, SUM(td.training_cost) FROM training_and_development AS td GROUP BY td.training_program_name HAVING SUM(td.training_cost) > 10000;
 
-Few-shot example 12 (Hard — HAVING COUNT literal, group+select col):
+Few-shot example 12 (Hard - HAVING COUNT literal, group+select col):
 Query: Show business units with more than 50 employees, ordered by count.
 SQL: SELECT ed.business_unit, COUNT(ed.emp_id) FROM employee_data AS ed GROUP BY ed.business_unit HAVING COUNT(ed.emp_id) > 50 ORDER BY COUNT(ed.emp_id) DESC;
 
-Few-shot example 13 (Hard — HAVING dual literal, single table):
+Few-shot example 13 (Hard - HAVING dual literal, single table):
 Query: Find employee IDs who attended more than 3 sessions and average duration over 5 days.
 SQL: SELECT td.employee_id FROM training_and_development AS td GROUP BY td.employee_id HAVING COUNT(td.id) > 3 AND AVG(td.training_duration_days) > 5;
 
-Few-shot example 14 (Hard — JOIN HAVING literal, group+select col):
+Few-shot example 14 (Hard - JOIN HAVING literal, group+select col):
 Query: Show first name and total training cost for employees whose total exceeds 300.
 SQL: SELECT ed.first_name, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.first_name HAVING SUM(td.training_cost) > 300 ORDER BY SUM(td.training_cost) DESC;
 
-Few-shot example 15 (Hard — JOIN MAX GROUP BY top N):
+Few-shot example 15 (Hard - JOIN MAX GROUP BY top N):
 Query: Find the most recent survey date for each employee. Show top 10 with first name.
 SQL: SELECT ed.first_name, MAX(ee.survey_date) FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.first_name ORDER BY MAX(ee.survey_date) DESC LIMIT 10;
 
-Few-shot example 16 (Hard — single table GROUP BY AVG HAVING literal):
+Few-shot example 16 (Hard - single table GROUP BY AVG HAVING literal):
 Query: Which job titles have an average desired salary above 70000? Sort by highest.
 SQL: SELECT rd.job_title, AVG(rd.desired_salary) FROM recruitment_data AS rd GROUP BY rd.job_title HAVING AVG(rd.desired_salary) > 70000 ORDER BY AVG(rd.desired_salary) DESC;
 
-Few-shot example 17 (Extra — scalar_comparison, self-join subquery):
+Few-shot example 17 (Extra - scalar_comparison, self-join subquery):
 Query: Find employees whose current rating is higher than the company average.
 SQL: SELECT ed.emp_id FROM employee_data AS ed WHERE ed.current_employee_rating > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2);
 
-Few-shot example 18 (Extra — IN subquery, NOT JOIN):
+Few-shot example 18 (Extra - IN subquery, NOT JOIN):
 Query: Show first names of employees trained by 'John Smith'.
 SQL: SELECT ed.first_name FROM employee_data AS ed WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td WHERE td.trainer = 'John Smith');
 
-Few-shot example 19 (Extra — IN subquery with program name):
+Few-shot example 19 (Extra - IN subquery with program name):
 Query: Show first and last names of employees who attended 'Leadership Training'.
 SQL: SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td WHERE td.training_program_name = 'Leadership Training');
 
-Few-shot example 20 (Extra — correlated lookup):
+Few-shot example 20 (Extra - correlated lookup):
 Query: Show first names of employees in the same pay zone as 'Edward TRUE'.
 SQL: SELECT ed.first_name FROM employee_data AS ed WHERE ed.pay_zone = (SELECT ed2.pay_zone FROM employee_data AS ed2 WHERE ed2.first_name = 'Edward' AND ed2.last_name = 'TRUE');
 
-Few-shot example 21 (Extra — scalar comparison on joined col, JOIN needed):
+Few-shot example 21 (Extra - scalar comparison on joined col, JOIN needed):
 Query: Show first names of employees whose training cost is above the average training cost.
 SQL: SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE td.training_cost > (SELECT AVG(td2.training_cost) FROM training_and_development AS td2);
 
-Few-shot example 22 (Extra — GROUP BY state HAVING avg subquery, single table):
+Few-shot example 22 (Extra - GROUP BY state HAVING avg subquery, single table):
 Query: Which states have an average employee rating higher than the average in MA?
 SQL: SELECT ed.state FROM employee_data AS ed GROUP BY ed.state HAVING AVG(ed.current_employee_rating) > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2 WHERE ed2.state = 'MA');
 
-Few-shot example 23 (Extra — JOIN WHERE training col = MAX subquery):
+Few-shot example 23 (Extra - JOIN WHERE training col = MAX subquery):
 Query: Show first name of the employee with the longest training duration.
 SQL: SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE td.training_duration_days = (SELECT MAX(td2.training_duration_days) FROM training_and_development AS td2);
 
-Few-shot example 24 (Extra — single table scalar, SELECT only asked col):
+Few-shot example 24 (Extra - single table scalar, SELECT only asked col):
 Query: Show the business unit of the employee with the lowest current rating.
 SQL: SELECT ed.business_unit FROM employee_data AS ed WHERE ed.current_employee_rating = (SELECT MIN(ed2.current_employee_rating) FROM employee_data AS ed2);
 
@@ -2578,7 +2549,7 @@ REASONING TRACE (JSON):
 COLUMN INFORMATION:
 {selected_desc_block}
 
-CRITICAL INSTRUCTIONS — AVOID FATAL ERRORS:
+CRITICAL INSTRUCTIONS - AVOID FATAL ERRORS:
 1. STRICT SCHEMA ENFORCEMENT: NEVER invent column names. Use ONLY columns from ALLOWED COLUMNS BY TABLE.
 2. NO STATUS HALLUCINATION: NEVER invent columns like 'active', 'is_active'. Use 'employee_status' or 'exit_date'.
 3. DO NOT copy columns from few-shot examples. Use schema context only.
@@ -2586,21 +2557,21 @@ CRITICAL INSTRUCTIONS — AVOID FATAL ERRORS:
 5. If reasoning trace has nested_needed=true, always include (SELECT ...) subquery. NEVER substitute with ORDER BY LIMIT.
 6. ALWAYS close every open parenthesis: if you write '(' you must write ')'.
 7. GENDER: use 'gender_code' column with values 'Female' or 'Male' (NOT 'race_desc', NOT 'gender').
-8. TERMINATION MAPPING: "resigned" → termination_type = 'Resignation' | "involuntary" → termination_type = 'Involuntary' | "Unk" → termination_type = 'Unk'. NEVER use employee_status for termination type queries.
-9. HIRE DATE: "hired after / hired before / start date" → use start_date column, NOT exit_date or created_at.
-10. OLDEST/YOUNGEST by birth → ORDER BY dob ASC/DESC. Simple ORDER BY, not subquery.
+8. TERMINATION MAPPING: "resigned" -> termination_type = 'Resignation' | "involuntary" -> termination_type = 'Involuntary' | "Unk" -> termination_type = 'Unk'. NEVER use employee_status for termination type queries.
+9. HIRE DATE: "hired after / hired before / start date" -> use start_date column, NOT exit_date or created_at.
+10. OLDEST/YOUNGEST by birth -> ORDER BY dob ASC/DESC. Simple ORDER BY, not subquery.
 11. GROUP BY MUST SELECT: Every column in GROUP BY MUST appear in SELECT. COUNT the id column, NOT the grouped column.
-12. DISTINCT ≠ GROUP BY: Use SELECT DISTINCT for uniqueness. Do NOT use GROUP BY as DISTINCT substitute.
+12. DISTINCT != GROUP BY: Use SELECT DISTINCT for uniqueness. Do NOT use GROUP BY as DISTINCT substitute.
 13. NO TRAILING TEXT: Output ONLY the SQL statement ending with ';'. Do NOT add any text after ';'.
 14. COLUMN-TABLE MAPPING:
-    - current_employee_rating → employee_data only (NOT employee_engagement)
-    - work_life_balance_score, engagement_score, satisfaction_score → employee_engagement only
-    - training_duration_days, trainer, training_cost, training_outcome → training_and_development only
-    - supervisor → employee_data only
-    - department_type → employee_data (NOT 'department')
-    - emp_id → employee_data PK | employee_id → FK in other tables
+    - current_employee_rating -> employee_data only (NOT employee_engagement)
+    - work_life_balance_score, engagement_score, satisfaction_score -> employee_engagement only
+    - training_duration_days, trainer, training_cost, training_outcome -> training_and_development only
+    - supervisor -> employee_data only
+    - department_type -> employee_data (NOT 'department')
+    - emp_id -> employee_data PK | employee_id -> FK in other tables
 15. SINGLE-TABLE ECONOMY: No JOIN if all needed cols are in one table.
-16. IN-SUBQUERY: nested_pattern="in_subquery" → WHERE col IN (SELECT ...) never JOIN.
+16. IN-SUBQUERY: nested_pattern="in_subquery" -> WHERE col IN (SELECT ...) never JOIN.
 17. EXACT EDUCATION MATCH: education_level = 'Master' NOT LIKE '%Master%' (unless fuzzy matching requested).
 
 USER QUERY:
@@ -2941,15 +2912,18 @@ def ask(
 
     if disable_decomp:
         if emit_step_trace:
-            _emit_llm_job("Bypass Reasoning Trace (Using Dummy Neutral Trace)")
+            _emit_llm_job("Bypass Reasoning Trace (Using Dummy Neutral Trace + Heuristic Nested Detection)")
+        # Gunakan heuristic untuk nested_needed agar kondisi only-SPLADE tetap adil
+        # dalam mendeteksi subquery tanpa bantuan LLM reasoning.
+        _dummy_nested, _dummy_pattern = _infer_nested_from_query(query)
         reasoning_trace = {
             "intent": query,
             "required_tables": candidate_tables,
             "selected_columns": candidates,
-            "join_needed": False,
-            "nested_needed": False,
+            "join_needed": len(set(candidate_tables)) > 1,
+            "nested_needed": _dummy_nested,
             "advanced_aggregation_needed": False,
-            "nested_pattern": "none"
+            "nested_pattern": _dummy_pattern if _dummy_nested else "none",
         }
         reasoning_trace_raw = json.dumps(reasoning_trace, ensure_ascii=False)
         output_text = reasoning_trace_raw
@@ -3025,11 +2999,11 @@ def ask(
     # =========================
     if disable_decomp:
         if emit_step_trace:
-            _emit("[Pipeline Mode] BYPASS NORMALIZATION (disable_decomp=True)")
+            _emit("[Pipeline Mode] BYPASS NORMALIZATION (disable_decomp=True) - using heuristic join/nested flags")
         selected_tables = candidate_tables
         columns_for_sql = candidates
-        join_needed = False
-        nested_needed = False
+        # Gunakan nilai dari dummy trace (tidak di-hardcode False) agar apple-to-apple
+        # join_needed dan nested_needed sudah diset dari heuristic di blok disable_decomp di atas
     else:
         if join_needed:
             if emit_step_trace:
@@ -3041,7 +3015,7 @@ def ask(
                 columns_for_sql=columns_for_sql,
             )
         elif nested_needed:
-            # Nested subquery — keep columns from ALL relevant tables (outer + subquery table)
+            # Nested subquery - keep columns from ALL relevant tables (outer + subquery table)
             if emit_step_trace:
                 _emit(f"[Pipeline Mode] NESTED ({nested_pattern_val})")
             selected_tables, columns, columns_for_sql = _normalize_nested_context(
@@ -3257,7 +3231,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--static-rules",
         action="store_true",
-        help="Aktifkan aturan pemetaan statis kata→tabel (opsional)",
+        help="Aktifkan aturan pemetaan statis kata->tabel (opsional)",
     )
     parser.add_argument(
         "--no-store",
@@ -3272,7 +3246,17 @@ if __name__ == "__main__":
     )
     parser.add_argument("--disable-splade", action="store_true", help="Bypass splade dan gunakan seluruh schema")
     parser.add_argument("--disable-decomp", action="store_true", help="Bypass reasoning trace dan gunakan dummy neutral trace")
+    parser.add_argument(
+        "--disable-both",
+        action="store_true",
+        help="Kondisi 3 (baseline): Bypass SPLADE dan Reasoning sekaligus (setara --disable-splade --disable-decomp)",
+    )
     args = parser.parse_args()
+
+    # --disable-both adalah shortcut untuk keduanya
+    if args.disable_both:
+        args.disable_splade = True
+        args.disable_decomp = True
 
     if args.disable_splade and args.splade_only:
         print("[Error] Tidak bisa menggunakan --disable-splade dan --splade-only secara bersamaan.")
