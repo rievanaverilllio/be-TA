@@ -14,6 +14,8 @@ DEFAULT_EVAL_OUTPUT = PROJECT_ROOT / "evaluasi-growntruth" / "evaluasi_growntrut
 DEFAULT_GROWNTRUTH_TYPE = PROJECT_ROOT / "test-growntruth" / "growntruth" / "growntruth_type_final.txt"
 DB_SQL_PATH = PROJECT_ROOT / "database" / "db.sql"
 # python -u "d:\Vann\TA (SKRIPSI)\Project\text2sql-cot\evaluasi-growntruth\evaluasi_growntruth_type.py" --mysql-host 127.0.0.1 --mysql-user root --mysql-database llm_text_to_sql
+# python -u "d:\Vann\TA (SKRIPSI)\Project\text2sql-cot\evaluasi-growntruth\evaluasi_growntruth_type.py" --pg-url "postgresql://postgres:4umarbinabdulaziz@localhost:5432/llm_text_to_sql?schema=public"
+# python -u "d:\Vann\TA (SKRIPSI)\Project\text2sql-cot\evaluasi-growntruth\evaluasi_growntruth_type.py" --pg-host localhost --pg-port 5432 --pg-user postgres --pg-password 4umarbinabdulaziz --pg-database llm_text_to_sql --pg-schema public
 
 
 
@@ -783,6 +785,90 @@ def try_execution_accuracy_mysql(
             pass
 
 
+def try_execution_accuracy_postgres(
+    *,
+    pg_url: str = "",
+    host: str = "",
+    port: int = 5432,
+    user: str = "",
+    password: str = "",
+    database: str = "llm_text_to_sql",
+    schema: str = "public",
+    pred_sql: str,
+    gold_sql: str,
+) -> Tuple[Optional[bool], Optional[str]]:
+    try:
+        import psycopg2  # type: ignore
+        import urllib.parse
+    except ImportError:
+        return None, "Missing psycopg2 driver. Install psycopg2 or psycopg2-binary."
+
+    try:
+        target_schema = schema or "public"
+        if pg_url:
+            u = urllib.parse.urlsplit(pg_url)
+            host = u.hostname or host or "localhost"
+            port = u.port or port or 5432
+            user = u.username or user
+            password = u.password or password
+            if u.path:
+                database = u.path.lstrip("/") or database
+            if u.query:
+                qs = urllib.parse.parse_qs(u.query)
+                if "schema" in qs and qs["schema"]:
+                    target_schema = qs["schema"][0]
+
+        conn = psycopg2.connect(
+            host=host,
+            port=port,
+            user=user,
+            password=password,
+            dbname=database,
+        )
+        conn.autocommit = True
+        cursor_ctx = conn.cursor()
+        close_cursor = cursor_ctx.close
+
+        try:
+            if target_schema:
+                cursor_ctx.execute(f"SET search_path = {target_schema}, public;")
+        except Exception:
+            pass
+
+        def run(sql: str) -> List[Tuple[Any, ...]]:
+            sql = _strip_trailing_semicolon(_clean_sql(sql))
+            # Remove backticks for PostgreSQL compatibility
+            sql = sql.replace("`", "")
+            # Convert MySQL-style single quote escape \' to standard SQL ''
+            sql = sql.replace("\\'", "''")
+            cursor_ctx.execute(sql)
+            rows = cursor_ctx.fetchall()
+            return [tuple(r) for r in rows]
+
+        gold_rows = run(gold_sql)
+        pred_rows = run(pred_sql)
+
+        if not _has_order_by(gold_sql) and not _has_order_by(pred_sql):
+            gold_c = sorted(_canonicalize_rows(gold_rows))
+            pred_c = sorted(_canonicalize_rows(pred_rows))
+        else:
+            gold_c = _canonicalize_rows(gold_rows)
+            pred_c = _canonicalize_rows(pred_rows)
+
+        return (gold_c == pred_c), None
+    except Exception as exc:
+        return False, f"PostgreSQL execution failed: {exc}"
+    finally:
+        try:
+            close_cursor()
+        except Exception:
+            pass
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
 def iter_test_records(path: Path) -> Iterable[Dict[str, Any]]:
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
@@ -864,6 +950,37 @@ def main() -> int:
         default="llm_text_to_sql",
         help="MySQL database name (default: llm_text_to_sql)",
     )
+
+    # PostgreSQL execution accuracy
+    parser.add_argument(
+        "--pg-url",
+        "--postgres-url",
+        dest="pg_url",
+        type=str,
+        default="",
+        help='PostgreSQL connection URL/URI (e.g., "postgresql://postgres:pass@localhost:5432/llm_text_to_sql?schema=public")',
+    )
+    parser.add_argument("--pg-host", type=str, default="", help="PostgreSQL host (e.g., 127.0.0.1 or localhost)")
+    parser.add_argument("--pg-port", type=int, default=5432, help="PostgreSQL port")
+    parser.add_argument("--pg-user", type=str, default="", help="PostgreSQL username")
+    parser.add_argument(
+        "--pg-password",
+        type=str,
+        default="",
+        help="PostgreSQL password (or set env PG_PASSWORD)",
+    )
+    parser.add_argument(
+        "--pg-database",
+        type=str,
+        default="llm_text_to_sql",
+        help="PostgreSQL database name (default: llm_text_to_sql)",
+    )
+    parser.add_argument(
+        "--pg-schema",
+        type=str,
+        default="public",
+        help="PostgreSQL target schema (default: public)",
+    )
     args = parser.parse_args()
 
     inp_path = Path(args.inp)
@@ -879,8 +996,10 @@ def main() -> int:
 
     mysql_password = args.mysql_password or os.environ.get("MYSQL_PASSWORD", "")
     use_mysql_ex = bool(args.mysql_host and args.mysql_user and args.mysql_database)
+    pg_password = args.pg_password or os.environ.get("PG_PASSWORD", "")
+    use_pg_ex = bool(args.pg_url or (args.pg_host and args.pg_user and args.pg_database))
     sqlite_ex_available = db_path is not None and db_path.exists()
-    ex_available = use_mysql_ex or sqlite_ex_available
+    ex_available = use_pg_ex or use_mysql_ex or sqlite_ex_available
 
     total_tp = total_fp = total_fn = 0
     runtime_s_total = 0.0
@@ -900,8 +1019,14 @@ def main() -> int:
 
     join_ex_hits = 0
     join_ex_total = 0
+    join_ex_1 = 0
+    join_ex_0 = 0
+    join_ex_err = 0
     nojoin_ex_hits = 0
     nojoin_ex_total = 0
+    nojoin_ex_1 = 0
+    nojoin_ex_0 = 0
+    nojoin_ex_err = 0
 
     from collections import defaultdict
     type_tp = defaultdict(int)
@@ -910,6 +1035,9 @@ def main() -> int:
     type_n = defaultdict(int)
     type_ex_hits = defaultdict(int)
     type_ex_total = defaultdict(int)
+    type_ex_1 = defaultdict(int)
+    type_ex_0 = defaultdict(int)
+    type_ex_err = defaultdict(int)
     type_rt_total = defaultdict(float)
     type_rt_count = defaultdict(int)
 
@@ -982,7 +1110,19 @@ def main() -> int:
         ex_value: Optional[bool] = None
         ex_error: Optional[str] = None
         if ex_available and pred_sql and gold_sql and not error:
-            if use_mysql_ex:
+            if use_pg_ex:
+                ex_value, ex_error = try_execution_accuracy_postgres(
+                    pg_url=args.pg_url,
+                    host=args.pg_host,
+                    port=int(args.pg_port),
+                    user=args.pg_user,
+                    password=pg_password,
+                    database=args.pg_database,
+                    schema=args.pg_schema,
+                    pred_sql=pred_sql,
+                    gold_sql=gold_sql,
+                )
+            elif use_mysql_ex:
                 ex_value, ex_error = try_execution_accuracy_mysql(
                     host=args.mysql_host,
                     port=int(args.mysql_port),
@@ -1010,14 +1150,29 @@ def main() -> int:
                     join_ex_total += 1
                     if ex_value:
                         join_ex_hits += 1
+                        join_ex_1 += 1
+                    elif ex_error:
+                        join_ex_err += 1
+                    else:
+                        join_ex_0 += 1
                 else:
                     nojoin_ex_total += 1
                     if ex_value:
                         nojoin_ex_hits += 1
+                        nojoin_ex_1 += 1
+                    elif ex_error:
+                        nojoin_ex_err += 1
+                    else:
+                        nojoin_ex_0 += 1
 
                 type_ex_total[q_type] += 1
                 if ex_value:
                     type_ex_hits[q_type] += 1
+                    type_ex_1[q_type] += 1
+                elif ex_error:
+                    type_ex_err[q_type] += 1
+                else:
+                    type_ex_0[q_type] += 1
 
         schema_valid = 0
         schema_violations: List[str] = []
@@ -1133,24 +1288,42 @@ def main() -> int:
                 f.write(f"- AVG:      {ex_rate:.4f}  (evaluated {ex_total} items | EX=1: {ex_count_1}, EX=0: {ex_count_0}, Error: {ex_count_err})\n")
 
             if nojoin_ex_total:
-                f.write(f"- No JOIN:  {nojoin_ex_rate:.4f}  (evaluated {nojoin_ex_total} items)\n")
+                f.write(
+                    f"- No JOIN:  {nojoin_ex_rate:.4f}  (evaluated {nojoin_ex_total} items | "
+                    f"EX=1: {nojoin_ex_1}, EX=0: {nojoin_ex_0}, Error: {nojoin_ex_err})\n"
+                )
             else:
                 f.write("- No JOIN:  N/A (no evaluated items)\n")
 
             if join_ex_total:
-                f.write(f"- JOIN:     {join_ex_rate:.4f}  (evaluated {join_ex_total} items)\n")
+                f.write(
+                    f"- JOIN:     {join_ex_rate:.4f}  (evaluated {join_ex_total} items | "
+                    f"EX=1: {join_ex_1}, EX=0: {join_ex_0}, Error: {join_ex_err})\n"
+                )
             else:
                 f.write("- JOIN:     N/A (no evaluated items)\n")
-                
+
             f.write("\nExecution Accuracy Breakdown (by Type):\n")
             for t in sorted(type_n.keys()):
                 t_tot = type_ex_total[t]
                 t_hits = type_ex_hits[t]
+                t_c1 = type_ex_1[t]
+                t_c0 = type_ex_0[t]
+                t_cerr = type_ex_err[t]
                 if t_tot > 0:
                     t_rate = t_hits / t_tot
-                    f.write(f"- {t:<10}: {t_rate:.4f}  (evaluated {t_tot} items)\n")
+                    f.write(
+                        f"- {t:<10}: {t_rate:.4f}  (evaluated {t_tot} items | "
+                        f"EX=1: {t_c1}, EX=0: {t_c0}, Error: {t_cerr})\n"
+                    )
                 else:
                     f.write(f"- {t:<10}: N/A (no evaluated items)\n")
+
+            if ex_rate is not None:
+                f.write(
+                    f"- {'AVG':<10}: {ex_rate:.4f}  (evaluated {ex_total} items | "
+                    f"EX=1: {ex_count_1}, EX=0: {ex_count_0}, Error: {ex_count_err})\n"
+                )
         else:
             f.write("- N/A (provide MySQL params or --db for SQLite)\n")
 
