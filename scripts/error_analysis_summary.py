@@ -47,6 +47,76 @@ def _counter_output(counter: Counter[str], limit: int | None = None):
     return counter.most_common(limit)
 
 
+COMPONENT_ORDER = [
+    "SELECT",
+    "FROM / TABLE",
+    "JOIN",
+    "WHERE",
+    "GROUP BY",
+    "HAVING",
+    "ORDER BY",
+    "LIMIT",
+    "AGGREGATION",
+    "NESTED QUERY / SUBQUERY",
+]
+
+
+def _component_output(counter: Counter[str]):
+    return [[label, counter.get(label, 0)] for label in COMPONENT_ORDER]
+
+
+def _level_bucket() -> dict:
+    return {
+        "missing_by_kind": Counter(),
+        "extra_by_kind": Counter(),
+        "missing_components": Counter(),
+        "extra_components": Counter(),
+        "missing_by_component": Counter(),
+        "extra_by_component": Counter(),
+    }
+
+
+def _is_nested_query_component(component: str) -> bool:
+    component_l = component.lower()
+    return "(select" in component_l or "select " in component_l or " in (select" in component_l
+
+
+def _is_aggregation_component(component: str) -> bool:
+    component_l = component.lower()
+    return any(func in component_l for func in ("count(", "sum(", "avg(", "min(", "max("))
+
+
+def _component_category(component: str) -> str:
+    prefix, _, body = component.partition(":")
+    body_l = body.lower().strip()
+    prefix_l = prefix.lower().strip()
+
+    if _is_nested_query_component(component):
+        return "NESTED QUERY / SUBQUERY"
+    if prefix_l == "table":
+        return "FROM / TABLE"
+    if prefix_l == "joinon":
+        return "JOIN"
+    if prefix_l == "where":
+        return "WHERE"
+    if prefix_l == "group":
+        if " having " in f" {body_l} ":
+            return "HAVING"
+        return "GROUP BY"
+    if prefix_l == "order":
+        return "ORDER BY"
+    if prefix_l == "limit":
+        return "LIMIT"
+    if prefix_l == "sel":
+        if _is_aggregation_component(component):
+            return "AGGREGATION"
+        return "SELECT"
+
+    if _is_aggregation_component(component):
+        return "AGGREGATION"
+    return prefix.upper() or "UNKNOWN"
+
+
 def main() -> None:
     eval_path = _resolve_eval_path()
     if not eval_path.exists():
@@ -66,6 +136,9 @@ def main() -> None:
     extra_by_level: Counter[str] = Counter()
     missing_components: Counter[str] = Counter()
     extra_components: Counter[str] = Counter()
+    missing_by_component: Counter[str] = Counter()
+    extra_by_component: Counter[str] = Counter()
+    level_breakdown: dict[str, dict] = {}
 
     worst: list[tuple[float, int, str, int, int, str, str, str]] = []
 
@@ -84,14 +157,33 @@ def main() -> None:
         missing = gold - pred
         extra = pred - gold
 
+        if level and level not in level_breakdown:
+            level_breakdown[level] = _level_bucket()
+
+        level_bucket = level_breakdown.get(level)
+
         for c in missing:
-            missing_by_kind[c.split(":", 1)[0]] += 1
+            kind = c.split(":", 1)[0]
+            component_category = _component_category(c)
+            missing_by_kind[kind] += 1
             missing_components[c] += 1
+            missing_by_component[component_category] += 1
+            if level_bucket is not None:
+                level_bucket["missing_by_kind"][kind] += 1
+                level_bucket["missing_components"][c] += 1
+                level_bucket["missing_by_component"][component_category] += 1
         if level:
             missing_by_level[level] += len(missing)
         for c in extra:
-            extra_by_kind[c.split(":", 1)[0]] += 1
+            kind = c.split(":", 1)[0]
+            component_category = _component_category(c)
+            extra_by_kind[kind] += 1
             extra_components[c] += 1
+            extra_by_component[component_category] += 1
+            if level_bucket is not None:
+                level_bucket["extra_by_kind"][kind] += 1
+                level_bucket["extra_components"][c] += 1
+                level_bucket["extra_by_component"][component_category] += 1
         if level:
             extra_by_level[level] += len(extra)
 
@@ -116,8 +208,21 @@ def main() -> None:
         "extra_by_kind": _counter_output(extra_by_kind),
         "missing_by_level": _counter_output(missing_by_level),
         "extra_by_level": _counter_output(extra_by_level),
+        "missing_by_component": _component_output(missing_by_component),
+        "extra_by_component": _component_output(extra_by_component),
         "top_missing_components": _counter_output(missing_components, 50),
         "top_extra_components": _counter_output(extra_components, 50),
+        "level_breakdown": {
+            level: {
+                "missing_by_kind": _counter_output(bucket["missing_by_kind"]),
+                "extra_by_kind": _counter_output(bucket["extra_by_kind"]),
+                "missing_by_component": _component_output(bucket["missing_by_component"]),
+                "extra_by_component": _component_output(bucket["extra_by_component"]),
+                "top_missing_components": _counter_output(bucket["missing_components"], 50),
+                "top_extra_components": _counter_output(bucket["extra_components"], 50),
+            }
+            for level, bucket in level_breakdown.items()
+        },
         "worst_20": [
             {
                 "test_id": tid,

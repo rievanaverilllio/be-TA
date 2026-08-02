@@ -1,0 +1,2026 @@
+{
+  "missing_by_kind": [
+    [
+      "SEL",
+      41
+    ],
+    [
+      "WHERE",
+      22
+    ],
+    [
+      "GROUP",
+      13
+    ],
+    [
+      "TABLE",
+      7
+    ],
+    [
+      "ORDER",
+      3
+    ],
+    [
+      "JOINON",
+      3
+    ]
+  ],
+  "extra_by_kind": [
+    [
+      "SEL",
+      49
+    ],
+    [
+      "TABLE",
+      25
+    ],
+    [
+      "WHERE",
+      23
+    ],
+    [
+      "JOINON",
+      21
+    ],
+    [
+      "GROUP",
+      12
+    ],
+    [
+      "LIMIT",
+      6
+    ],
+    [
+      "ORDER",
+      4
+    ]
+  ],
+  "missing_by_level": [
+    [
+      "Easy",
+      26
+    ],
+    [
+      "Hard",
+      26
+    ],
+    [
+      "Extra (Nested Query)",
+      24
+    ],
+    [
+      "Medium",
+      13
+    ]
+  ],
+  "extra_by_level": [
+    [
+      "Easy",
+      46
+    ],
+    [
+      "Extra (Nested Query)",
+      40
+    ],
+    [
+      "Hard",
+      35
+    ],
+    [
+      "Medium",
+      19
+    ]
+  ],
+  "missing_by_component": [
+    [
+      "SELECT",
+      34
+    ],
+    [
+      "FROM / TABLE",
+      7
+    ],
+    [
+      "JOIN",
+      3
+    ],
+    [
+      "WHERE",
+      8
+    ],
+    [
+      "GROUP BY",
+      8
+    ],
+    [
+      "HAVING",
+      4
+    ],
+    [
+      "ORDER BY",
+      3
+    ],
+    [
+      "LIMIT",
+      0
+    ],
+    [
+      "AGGREGATION",
+      7
+    ],
+    [
+      "NESTED QUERY / SUBQUERY",
+      15
+    ]
+  ],
+  "extra_by_component": [
+    [
+      "SELECT",
+      44
+    ],
+    [
+      "FROM / TABLE",
+      25
+    ],
+    [
+      "JOIN",
+      21
+    ],
+    [
+      "WHERE",
+      13
+    ],
+    [
+      "GROUP BY",
+      6
+    ],
+    [
+      "HAVING",
+      4
+    ],
+    [
+      "ORDER BY",
+      4
+    ],
+    [
+      "LIMIT",
+      6
+    ],
+    [
+      "AGGREGATION",
+      5
+    ],
+    [
+      "NESTED QUERY / SUBQUERY",
+      12
+    ]
+  ],
+  "top_missing_components": [
+    [
+      "SEL:first_name",
+      6
+    ],
+    [
+      "SEL:employee_id",
+      5
+    ],
+    [
+      "SEL:last_name",
+      3
+    ],
+    [
+      "SEL:training_outcome",
+      3
+    ],
+    [
+      "SEL:count(id)",
+      3
+    ],
+    [
+      "TABLE:employee_engagement",
+      3
+    ],
+    [
+      "JOINON:employee_data.emp_id = employee_engagement.employee_id",
+      3
+    ],
+    [
+      "SEL:emp_id",
+      2
+    ],
+    [
+      "GROUP:training_outcome;",
+      2
+    ],
+    [
+      "TABLE:training_and_development",
+      2
+    ],
+    [
+      "TABLE:employee_data",
+      2
+    ],
+    [
+      "SEL:work_life_balance_score",
+      1
+    ],
+    [
+      "ORDER:work_life_balance_score",
+      1
+    ],
+    [
+      "WHERE:exit_date is null",
+      1
+    ],
+    [
+      "ORDER:training_cost",
+      1
+    ],
+    [
+      "SEL:training_date",
+      1
+    ],
+    [
+      "SEL:training_program_name",
+      1
+    ],
+    [
+      "WHERE:location = 'port greg'",
+      1
+    ],
+    [
+      "WHERE:title like '%software engineer%'",
+      1
+    ],
+    [
+      "SEL:ad_email",
+      1
+    ],
+    [
+      "WHERE:employee_type = 'contract'",
+      1
+    ],
+    [
+      "WHERE:termination_type = 'unk'",
+      1
+    ],
+    [
+      "SEL:start_date",
+      1
+    ],
+    [
+      "WHERE:start_date > '2021-01-01'",
+      1
+    ],
+    [
+      "SEL:engagement_score",
+      1
+    ],
+    [
+      "SEL:survey_date",
+      1
+    ],
+    [
+      "GROUP:survey_date;",
+      1
+    ],
+    [
+      "SEL:avg(training_cost)",
+      1
+    ],
+    [
+      "WHERE:satisfaction_score = 5;",
+      1
+    ],
+    [
+      "SEL:sum(training_and_development.training_cost)",
+      1
+    ],
+    [
+      "GROUP:employee_id having count(id) > 3 and avg(training_duration_days) > 10;",
+      1
+    ],
+    [
+      "GROUP:employee_data.department_type",
+      1
+    ],
+    [
+      "SEL:job_function_description",
+      1
+    ],
+    [
+      "GROUP:job_function_description",
+      1
+    ],
+    [
+      "GROUP:employee_data.first_name",
+      1
+    ],
+    [
+      "GROUP:employee_data.state having avg(employee_engagement.engagement_score) > 4;",
+      1
+    ],
+    [
+      "SEL:employee_data.state",
+      1
+    ],
+    [
+      "GROUP:location having count(id) > 5;",
+      1
+    ],
+    [
+      "SEL:location",
+      1
+    ],
+    [
+      "SEL:count(emp_id)",
+      1
+    ],
+    [
+      "SEL:supervisor",
+      1
+    ],
+    [
+      "ORDER:count(emp_id)",
+      1
+    ],
+    [
+      "GROUP:supervisor",
+      1
+    ],
+    [
+      "GROUP:employee_data.business_unit having avg(employee_engagement.satisfaction_score) < 3;",
+      1
+    ],
+    [
+      "SEL:avg(employee_engagement.satisfaction_score)",
+      1
+    ],
+    [
+      "SEL:employee_data.business_unit",
+      1
+    ],
+    [
+      "SEL:employee_data.emp_id",
+      1
+    ],
+    [
+      "GROUP:employee_data.emp_id",
+      1
+    ],
+    [
+      "WHERE:training_and_development.training_cost = (select max(training_and_development.training_cost) from training_and_development join employee_data on training_and_development.employee_id = employee_data.emp_id where employee_data.division = 'engineers'",
+      1
+    ],
+    [
+      "WHERE:years_of_experience > (select years_of_experience from recruitment_data where applicant_id = 1005",
+      1
+    ]
+  ],
+  "top_extra_components": [
+    [
+      "JOINON:employee_data.emp_id = training_and_development.employee_id",
+      11
+    ],
+    [
+      "TABLE:employee_data",
+      9
+    ],
+    [
+      "SEL:employee_data.first_name",
+      9
+    ],
+    [
+      "JOINON:employee_data.emp_id = employee_engagement.employee_id",
+      7
+    ],
+    [
+      "TABLE:training_and_development",
+      7
+    ],
+    [
+      "SEL:employee_data.last_name",
+      6
+    ],
+    [
+      "SEL:employee_data.emp_id",
+      5
+    ],
+    [
+      "TABLE:employee_engagement",
+      4
+    ],
+    [
+      "TABLE:recruitment_data",
+      4
+    ],
+    [
+      "LIMIT:10",
+      4
+    ],
+    [
+      "JOINON:employee_data.emp_id = recruitment_data.applicant_id",
+      3
+    ],
+    [
+      "SEL:training_and_development.training_program_name",
+      3
+    ],
+    [
+      "ORDER:training_and_development.training_cost",
+      2
+    ],
+    [
+      "SEL:employee_data.start_date",
+      2
+    ],
+    [
+      "GROUP:employee_data.first_name",
+      2
+    ],
+    [
+      "SEL:employee_data.state",
+      2
+    ],
+    [
+      "LIMIT:1",
+      2
+    ],
+    [
+      "ORDER:employee_engagement.work_life_balance_score",
+      1
+    ],
+    [
+      "SEL:employee_engagement.work_life_balance_score",
+      1
+    ],
+    [
+      "WHERE:employee_data.exit_date is null",
+      1
+    ],
+    [
+      "SEL:training_and_development.training_date",
+      1
+    ],
+    [
+      "SEL:training_and_development.training_outcome",
+      1
+    ],
+    [
+      "WHERE:training_and_development.location = 'port greg'",
+      1
+    ],
+    [
+      "WHERE:employee_data.title like '%software engineer%'",
+      1
+    ],
+    [
+      "SEL:recruitment_data.email",
+      1
+    ],
+    [
+      "WHERE:exit_date is null;",
+      1
+    ],
+    [
+      "WHERE:employee_data.termination_type = 'unk'",
+      1
+    ],
+    [
+      "WHERE:employee_data.employee_classification_type = 'contract'",
+      1
+    ],
+    [
+      "WHERE:recruitment_data.application_date > '2021-01-01'",
+      1
+    ],
+    [
+      "SEL:employee_engagement.engagement_score",
+      1
+    ],
+    [
+      "SEL:distinct first_name",
+      1
+    ],
+    [
+      "GROUP:employee_data.business_unit;",
+      1
+    ],
+    [
+      "SEL:employee_engagement.satisfaction_score",
+      1
+    ],
+    [
+      "WHERE:engagement_score = 5;",
+      1
+    ],
+    [
+      "SEL:training_and_development.training_cost",
+      1
+    ],
+    [
+      "WHERE:avg(training_and_development.training_duration_days) > 10",
+      1
+    ],
+    [
+      "WHERE:employee_data.emp_id in (select training_and_development.employee_id from training_and_development as td group by training_and_development.employee_id having count(training_and_development.id) > 3",
+      1
+    ],
+    [
+      "SEL:title",
+      1
+    ],
+    [
+      "GROUP:title",
+      1
+    ],
+    [
+      "SEL:distinct state",
+      1
+    ],
+    [
+      "GROUP:state having avg(desired_salary) > 70000",
+      1
+    ],
+    [
+      "SEL:count(training_and_development.id)",
+      1
+    ],
+    [
+      "GROUP:employee_data.state having count(training_and_development.id) > 5",
+      1
+    ],
+    [
+      "ORDER:count(employee_data.emp_id)",
+      1
+    ],
+    [
+      "SEL:count(employee_data.emp_id)",
+      1
+    ],
+    [
+      "GROUP:employee_data.supervisor",
+      1
+    ],
+    [
+      "SEL:avg(employee_engagement.work_life_balance_score)",
+      1
+    ],
+    [
+      "TABLE:needed",
+      1
+    ],
+    [
+      "SEL:count single table count the id col",
+      1
+    ],
+    [
+      "SEL:order by limit not group by",
+      1
+    ]
+  ],
+  "level_breakdown": {
+    "Easy": {
+      "missing_by_kind": [
+        [
+          "SEL",
+          18
+        ],
+        [
+          "WHERE",
+          6
+        ],
+        [
+          "ORDER",
+          2
+        ]
+      ],
+      "extra_by_kind": [
+        [
+          "SEL",
+          17
+        ],
+        [
+          "TABLE",
+          10
+        ],
+        [
+          "JOINON",
+          10
+        ],
+        [
+          "WHERE",
+          7
+        ],
+        [
+          "ORDER",
+          2
+        ]
+      ],
+      "missing_by_component": [
+        [
+          "SELECT",
+          18
+        ],
+        [
+          "FROM / TABLE",
+          0
+        ],
+        [
+          "JOIN",
+          0
+        ],
+        [
+          "WHERE",
+          6
+        ],
+        [
+          "GROUP BY",
+          0
+        ],
+        [
+          "HAVING",
+          0
+        ],
+        [
+          "ORDER BY",
+          2
+        ],
+        [
+          "LIMIT",
+          0
+        ],
+        [
+          "AGGREGATION",
+          0
+        ],
+        [
+          "NESTED QUERY / SUBQUERY",
+          0
+        ]
+      ],
+      "extra_by_component": [
+        [
+          "SELECT",
+          17
+        ],
+        [
+          "FROM / TABLE",
+          10
+        ],
+        [
+          "JOIN",
+          10
+        ],
+        [
+          "WHERE",
+          7
+        ],
+        [
+          "GROUP BY",
+          0
+        ],
+        [
+          "HAVING",
+          0
+        ],
+        [
+          "ORDER BY",
+          2
+        ],
+        [
+          "LIMIT",
+          0
+        ],
+        [
+          "AGGREGATION",
+          0
+        ],
+        [
+          "NESTED QUERY / SUBQUERY",
+          0
+        ]
+      ],
+      "top_missing_components": [
+        [
+          "SEL:employee_id",
+          4
+        ],
+        [
+          "SEL:first_name",
+          4
+        ],
+        [
+          "SEL:last_name",
+          2
+        ],
+        [
+          "SEL:work_life_balance_score",
+          1
+        ],
+        [
+          "ORDER:work_life_balance_score",
+          1
+        ],
+        [
+          "SEL:emp_id",
+          1
+        ],
+        [
+          "WHERE:exit_date is null",
+          1
+        ],
+        [
+          "ORDER:training_cost",
+          1
+        ],
+        [
+          "SEL:training_date",
+          1
+        ],
+        [
+          "SEL:training_program_name",
+          1
+        ],
+        [
+          "WHERE:location = 'port greg'",
+          1
+        ],
+        [
+          "SEL:training_outcome",
+          1
+        ],
+        [
+          "WHERE:title like '%software engineer%'",
+          1
+        ],
+        [
+          "SEL:ad_email",
+          1
+        ],
+        [
+          "WHERE:employee_type = 'contract'",
+          1
+        ],
+        [
+          "WHERE:termination_type = 'unk'",
+          1
+        ],
+        [
+          "SEL:start_date",
+          1
+        ],
+        [
+          "WHERE:start_date > '2021-01-01'",
+          1
+        ],
+        [
+          "SEL:engagement_score",
+          1
+        ]
+      ],
+      "top_extra_components": [
+        [
+          "SEL:employee_data.emp_id",
+          4
+        ],
+        [
+          "TABLE:employee_data",
+          4
+        ],
+        [
+          "SEL:employee_data.first_name",
+          4
+        ],
+        [
+          "JOINON:employee_data.emp_id = training_and_development.employee_id",
+          4
+        ],
+        [
+          "JOINON:employee_data.emp_id = employee_engagement.employee_id",
+          3
+        ],
+        [
+          "JOINON:employee_data.emp_id = recruitment_data.applicant_id",
+          3
+        ],
+        [
+          "TABLE:recruitment_data",
+          3
+        ],
+        [
+          "SEL:employee_data.last_name",
+          2
+        ],
+        [
+          "TABLE:training_and_development",
+          2
+        ],
+        [
+          "ORDER:employee_engagement.work_life_balance_score",
+          1
+        ],
+        [
+          "SEL:employee_engagement.work_life_balance_score",
+          1
+        ],
+        [
+          "TABLE:employee_engagement",
+          1
+        ],
+        [
+          "WHERE:employee_data.exit_date is null",
+          1
+        ],
+        [
+          "SEL:training_and_development.training_date",
+          1
+        ],
+        [
+          "ORDER:training_and_development.training_cost",
+          1
+        ],
+        [
+          "SEL:training_and_development.training_outcome",
+          1
+        ],
+        [
+          "WHERE:training_and_development.location = 'port greg'",
+          1
+        ],
+        [
+          "SEL:training_and_development.training_program_name",
+          1
+        ],
+        [
+          "WHERE:employee_data.title like '%software engineer%'",
+          1
+        ],
+        [
+          "SEL:recruitment_data.email",
+          1
+        ],
+        [
+          "WHERE:exit_date is null;",
+          1
+        ],
+        [
+          "WHERE:employee_data.termination_type = 'unk'",
+          1
+        ],
+        [
+          "WHERE:employee_data.employee_classification_type = 'contract'",
+          1
+        ],
+        [
+          "WHERE:recruitment_data.application_date > '2021-01-01'",
+          1
+        ],
+        [
+          "SEL:employee_data.start_date",
+          1
+        ],
+        [
+          "SEL:employee_engagement.engagement_score",
+          1
+        ]
+      ]
+    },
+    "Medium": {
+      "missing_by_kind": [
+        [
+          "SEL",
+          7
+        ],
+        [
+          "GROUP",
+          3
+        ],
+        [
+          "TABLE",
+          2
+        ],
+        [
+          "WHERE",
+          1
+        ]
+      ],
+      "extra_by_kind": [
+        [
+          "SEL",
+          8
+        ],
+        [
+          "TABLE",
+          4
+        ],
+        [
+          "GROUP",
+          3
+        ],
+        [
+          "JOINON",
+          2
+        ],
+        [
+          "LIMIT",
+          1
+        ],
+        [
+          "WHERE",
+          1
+        ]
+      ],
+      "missing_by_component": [
+        [
+          "SELECT",
+          3
+        ],
+        [
+          "FROM / TABLE",
+          2
+        ],
+        [
+          "JOIN",
+          0
+        ],
+        [
+          "WHERE",
+          1
+        ],
+        [
+          "GROUP BY",
+          3
+        ],
+        [
+          "HAVING",
+          0
+        ],
+        [
+          "ORDER BY",
+          0
+        ],
+        [
+          "LIMIT",
+          0
+        ],
+        [
+          "AGGREGATION",
+          4
+        ],
+        [
+          "NESTED QUERY / SUBQUERY",
+          0
+        ]
+      ],
+      "extra_by_component": [
+        [
+          "SELECT",
+          8
+        ],
+        [
+          "FROM / TABLE",
+          4
+        ],
+        [
+          "JOIN",
+          2
+        ],
+        [
+          "WHERE",
+          1
+        ],
+        [
+          "GROUP BY",
+          3
+        ],
+        [
+          "HAVING",
+          0
+        ],
+        [
+          "ORDER BY",
+          0
+        ],
+        [
+          "LIMIT",
+          1
+        ],
+        [
+          "AGGREGATION",
+          0
+        ],
+        [
+          "NESTED QUERY / SUBQUERY",
+          0
+        ]
+      ],
+      "top_missing_components": [
+        [
+          "SEL:count(id)",
+          2
+        ],
+        [
+          "GROUP:training_outcome;",
+          2
+        ],
+        [
+          "SEL:training_outcome",
+          2
+        ],
+        [
+          "TABLE:training_and_development",
+          2
+        ],
+        [
+          "SEL:survey_date",
+          1
+        ],
+        [
+          "GROUP:survey_date;",
+          1
+        ],
+        [
+          "SEL:avg(training_cost)",
+          1
+        ],
+        [
+          "WHERE:satisfaction_score = 5;",
+          1
+        ],
+        [
+          "SEL:sum(training_and_development.training_cost)",
+          1
+        ]
+      ],
+      "top_extra_components": [
+        [
+          "TABLE:employee_data",
+          3
+        ],
+        [
+          "SEL:employee_data.first_name",
+          2
+        ],
+        [
+          "JOINON:employee_data.emp_id = employee_engagement.employee_id",
+          2
+        ],
+        [
+          "GROUP:employee_data.first_name",
+          2
+        ],
+        [
+          "SEL:employee_data.last_name",
+          2
+        ],
+        [
+          "LIMIT:10",
+          1
+        ],
+        [
+          "SEL:employee_data.start_date",
+          1
+        ],
+        [
+          "SEL:distinct first_name",
+          1
+        ],
+        [
+          "TABLE:employee_engagement",
+          1
+        ],
+        [
+          "GROUP:employee_data.business_unit;",
+          1
+        ],
+        [
+          "SEL:employee_engagement.satisfaction_score",
+          1
+        ],
+        [
+          "WHERE:engagement_score = 5;",
+          1
+        ],
+        [
+          "SEL:training_and_development.training_cost",
+          1
+        ]
+      ]
+    },
+    "Hard": {
+      "missing_by_kind": [
+        [
+          "SEL",
+          10
+        ],
+        [
+          "GROUP",
+          9
+        ],
+        [
+          "TABLE",
+          4
+        ],
+        [
+          "JOINON",
+          2
+        ],
+        [
+          "ORDER",
+          1
+        ]
+      ],
+      "extra_by_kind": [
+        [
+          "SEL",
+          16
+        ],
+        [
+          "TABLE",
+          5
+        ],
+        [
+          "GROUP",
+          5
+        ],
+        [
+          "JOINON",
+          3
+        ],
+        [
+          "WHERE",
+          3
+        ],
+        [
+          "LIMIT",
+          2
+        ],
+        [
+          "ORDER",
+          1
+        ]
+      ],
+      "missing_by_component": [
+        [
+          "SELECT",
+          7
+        ],
+        [
+          "FROM / TABLE",
+          4
+        ],
+        [
+          "JOIN",
+          2
+        ],
+        [
+          "WHERE",
+          0
+        ],
+        [
+          "GROUP BY",
+          5
+        ],
+        [
+          "HAVING",
+          4
+        ],
+        [
+          "ORDER BY",
+          1
+        ],
+        [
+          "LIMIT",
+          0
+        ],
+        [
+          "AGGREGATION",
+          3
+        ],
+        [
+          "NESTED QUERY / SUBQUERY",
+          0
+        ]
+      ],
+      "extra_by_component": [
+        [
+          "SELECT",
+          13
+        ],
+        [
+          "FROM / TABLE",
+          5
+        ],
+        [
+          "JOIN",
+          3
+        ],
+        [
+          "WHERE",
+          2
+        ],
+        [
+          "GROUP BY",
+          3
+        ],
+        [
+          "HAVING",
+          2
+        ],
+        [
+          "ORDER BY",
+          1
+        ],
+        [
+          "LIMIT",
+          2
+        ],
+        [
+          "AGGREGATION",
+          3
+        ],
+        [
+          "NESTED QUERY / SUBQUERY",
+          1
+        ]
+      ],
+      "top_missing_components": [
+        [
+          "TABLE:employee_data",
+          2
+        ],
+        [
+          "TABLE:employee_engagement",
+          2
+        ],
+        [
+          "JOINON:employee_data.emp_id = employee_engagement.employee_id",
+          2
+        ],
+        [
+          "GROUP:employee_id having count(id) > 3 and avg(training_duration_days) > 10;",
+          1
+        ],
+        [
+          "SEL:employee_id",
+          1
+        ],
+        [
+          "GROUP:employee_data.department_type",
+          1
+        ],
+        [
+          "SEL:job_function_description",
+          1
+        ],
+        [
+          "GROUP:job_function_description",
+          1
+        ],
+        [
+          "GROUP:employee_data.first_name",
+          1
+        ],
+        [
+          "GROUP:employee_data.state having avg(employee_engagement.engagement_score) > 4;",
+          1
+        ],
+        [
+          "SEL:employee_data.state",
+          1
+        ],
+        [
+          "GROUP:location having count(id) > 5;",
+          1
+        ],
+        [
+          "SEL:location",
+          1
+        ],
+        [
+          "SEL:count(id)",
+          1
+        ],
+        [
+          "SEL:count(emp_id)",
+          1
+        ],
+        [
+          "SEL:supervisor",
+          1
+        ],
+        [
+          "ORDER:count(emp_id)",
+          1
+        ],
+        [
+          "GROUP:supervisor",
+          1
+        ],
+        [
+          "GROUP:employee_data.business_unit having avg(employee_engagement.satisfaction_score) < 3;",
+          1
+        ],
+        [
+          "SEL:avg(employee_engagement.satisfaction_score)",
+          1
+        ],
+        [
+          "SEL:employee_data.business_unit",
+          1
+        ],
+        [
+          "SEL:employee_data.emp_id",
+          1
+        ],
+        [
+          "GROUP:employee_data.emp_id",
+          1
+        ]
+      ],
+      "top_extra_components": [
+        [
+          "JOINON:employee_data.emp_id = training_and_development.employee_id",
+          3
+        ],
+        [
+          "TABLE:employee_data",
+          2
+        ],
+        [
+          "LIMIT:10",
+          2
+        ],
+        [
+          "SEL:employee_data.emp_id",
+          1
+        ],
+        [
+          "WHERE:avg(training_and_development.training_duration_days) > 10",
+          1
+        ],
+        [
+          "WHERE:employee_data.emp_id in (select training_and_development.employee_id from training_and_development as td group by training_and_development.employee_id having count(training_and_development.id) > 3",
+          1
+        ],
+        [
+          "SEL:title",
+          1
+        ],
+        [
+          "GROUP:title",
+          1
+        ],
+        [
+          "SEL:distinct state",
+          1
+        ],
+        [
+          "GROUP:state having avg(desired_salary) > 70000",
+          1
+        ],
+        [
+          "TABLE:recruitment_data",
+          1
+        ],
+        [
+          "SEL:employee_data.state",
+          1
+        ],
+        [
+          "SEL:count(training_and_development.id)",
+          1
+        ],
+        [
+          "GROUP:employee_data.state having count(training_and_development.id) > 5",
+          1
+        ],
+        [
+          "SEL:employee_data.first_name",
+          1
+        ],
+        [
+          "SEL:employee_data.last_name",
+          1
+        ],
+        [
+          "TABLE:training_and_development",
+          1
+        ],
+        [
+          "ORDER:count(employee_data.emp_id)",
+          1
+        ],
+        [
+          "SEL:count(employee_data.emp_id)",
+          1
+        ],
+        [
+          "GROUP:employee_data.supervisor",
+          1
+        ],
+        [
+          "SEL:avg(employee_engagement.work_life_balance_score)",
+          1
+        ],
+        [
+          "TABLE:needed",
+          1
+        ],
+        [
+          "SEL:count single table count the id col",
+          1
+        ],
+        [
+          "SEL:order by limit not group by",
+          1
+        ],
+        [
+          "SEL:single table order by no join needed",
+          1
+        ],
+        [
+          "SEL:avg group by group col in;",
+          1
+        ],
+        [
+          "WHERE:, distinct not",
+          1
+        ],
+        [
+          "SEL:with where",
+          1
+        ],
+        [
+          "SEL:distinct not group by",
+          1
+        ],
+        [
+          "GROUP:training_and_development.training_program_name",
+          1
+        ],
+        [
+          "SEL:training_and_development.training_program_name",
+          1
+        ]
+      ]
+    },
+    "Extra (Nested Query)": {
+      "missing_by_kind": [
+        [
+          "WHERE",
+          15
+        ],
+        [
+          "SEL",
+          6
+        ],
+        [
+          "GROUP",
+          1
+        ],
+        [
+          "JOINON",
+          1
+        ],
+        [
+          "TABLE",
+          1
+        ]
+      ],
+      "extra_by_kind": [
+        [
+          "WHERE",
+          12
+        ],
+        [
+          "SEL",
+          8
+        ],
+        [
+          "JOINON",
+          6
+        ],
+        [
+          "TABLE",
+          6
+        ],
+        [
+          "GROUP",
+          4
+        ],
+        [
+          "LIMIT",
+          3
+        ],
+        [
+          "ORDER",
+          1
+        ]
+      ],
+      "missing_by_component": [
+        [
+          "SELECT",
+          6
+        ],
+        [
+          "FROM / TABLE",
+          1
+        ],
+        [
+          "JOIN",
+          1
+        ],
+        [
+          "WHERE",
+          1
+        ],
+        [
+          "GROUP BY",
+          0
+        ],
+        [
+          "HAVING",
+          0
+        ],
+        [
+          "ORDER BY",
+          0
+        ],
+        [
+          "LIMIT",
+          0
+        ],
+        [
+          "AGGREGATION",
+          0
+        ],
+        [
+          "NESTED QUERY / SUBQUERY",
+          15
+        ]
+      ],
+      "extra_by_component": [
+        [
+          "SELECT",
+          6
+        ],
+        [
+          "FROM / TABLE",
+          6
+        ],
+        [
+          "JOIN",
+          6
+        ],
+        [
+          "WHERE",
+          3
+        ],
+        [
+          "GROUP BY",
+          0
+        ],
+        [
+          "HAVING",
+          2
+        ],
+        [
+          "ORDER BY",
+          1
+        ],
+        [
+          "LIMIT",
+          3
+        ],
+        [
+          "AGGREGATION",
+          2
+        ],
+        [
+          "NESTED QUERY / SUBQUERY",
+          11
+        ]
+      ],
+      "top_missing_components": [
+        [
+          "SEL:first_name",
+          2
+        ],
+        [
+          "WHERE:training_and_development.training_cost = (select max(training_and_development.training_cost) from training_and_development join employee_data on training_and_development.employee_id = employee_data.emp_id where employee_data.division = 'engineers'",
+          1
+        ],
+        [
+          "WHERE:years_of_experience > (select years_of_experience from recruitment_data where applicant_id = 1005",
+          1
+        ],
+        [
+          "WHERE:training_and_development.training_cost = (select min(training_cost) from training_and_development",
+          1
+        ],
+        [
+          "SEL:emp_id",
+          1
+        ],
+        [
+          "WHERE:current_employee_rating > (select avg(current_employee_rating) from employee_data",
+          1
+        ],
+        [
+          "WHERE:employee_engagement.satisfaction_score < (select avg(employee_engagement.satisfaction_score) from employee_engagement join employee_data on employee_engagement.employee_id = employee_data.emp_id where employee_data.employee_status = 'active'",
+          1
+        ],
+        [
+          "WHERE:employee_engagement.engagement_score = (select max(engagement_score) from employee_engagement",
+          1
+        ],
+        [
+          "WHERE:training_and_development.training_duration_days = (select max(training_duration_days) from training_and_development",
+          1
+        ],
+        [
+          "GROUP:state having avg(current_employee_rating) > (select avg(current_employee_rating) from employee_data where state = 'ma')",
+          1
+        ],
+        [
+          "SEL:state",
+          1
+        ],
+        [
+          "SEL:business_unit",
+          1
+        ],
+        [
+          "WHERE:current_employee_rating = (select min(current_employee_rating) from employee_data",
+          1
+        ],
+        [
+          "WHERE:training_and_development.training_cost > (select avg(training_cost) from training_and_development",
+          1
+        ],
+        [
+          "WHERE:training_and_development.training_cost < (select avg(training_cost) from training_and_development",
+          1
+        ],
+        [
+          "SEL:last_name",
+          1
+        ],
+        [
+          "WHERE:title = (select title from employee_data where emp_id = 1005",
+          1
+        ],
+        [
+          "JOINON:employee_data.emp_id = employee_engagement.employee_id",
+          1
+        ],
+        [
+          "WHERE:employee_engagement.work_life_balance_score = (select min(work_life_balance_score) from employee_engagement",
+          1
+        ],
+        [
+          "TABLE:employee_engagement",
+          1
+        ],
+        [
+          "WHERE:last_name = 'exantus'",
+          1
+        ],
+        [
+          "WHERE:state = (select state from employee_data where first_name = 'susan'",
+          1
+        ],
+        [
+          "WHERE:employee_engagement.engagement_score = (select avg(employee_engagement.engagement_score) from employee_engagement ee2 join employee_data ed2 on employee_engagement.employee_id = employee_data.emp_id where employee_data.department_type = employee_data.department_type",
+          1
+        ]
+      ],
+      "top_extra_components": [
+        [
+          "JOINON:employee_data.emp_id = training_and_development.employee_id",
+          4
+        ],
+        [
+          "TABLE:training_and_development",
+          4
+        ],
+        [
+          "LIMIT:1",
+          2
+        ],
+        [
+          "TABLE:employee_engagement",
+          2
+        ],
+        [
+          "JOINON:employee_data.emp_id = employee_engagement.employee_id",
+          2
+        ],
+        [
+          "SEL:employee_data.first_name",
+          2
+        ],
+        [
+          "ORDER:training_and_development.training_cost",
+          1
+        ],
+        [
+          "WHERE:years_of_experience > (select years_of_experience from recruitment_data as rd2 where applicant_id = 1005",
+          1
+        ],
+        [
+          "GROUP:employee_data.first_name having min(training_and_development.training_cost) = (select min(training_cost) from training_and_development)",
+          1
+        ],
+        [
+          "GROUP:training_and_development.training_program_name having sum(training_and_development.training_cost) > 10000;",
+          1
+        ],
+        [
+          "SEL:training_and_development.training_program_name",
+          1
+        ],
+        [
+          "WHERE:employee_data.employee_status = 'active'",
+          1
+        ],
+        [
+          "SEL:sum(training_and_development.training_cost)",
+          1
+        ],
+        [
+          "WHERE:training_and_development.training_outcome = 'passed'",
+          1
+        ],
+        [
+          "WHERE:employee_engagement.satisfaction_score < (select avg(employee_engagement.satisfaction_score) from employee_engagement as ee2 where employee_engagement.deleted_at is null",
+          1
+        ],
+        [
+          "WHERE:employee_engagement.engagement_score = (select max(employee_engagement.engagement_score) from employee_engagement as ee2",
+          1
+        ],
+        [
+          "SEL:employee_data.state",
+          1
+        ],
+        [
+          "GROUP:employee_data.state having avg(employee_data.current_employee_rating) > (select avg(employee_data.current_employee_rating) from employee_data as ed2 where employee_data.state = 'ma')",
+          1
+        ],
+        [
+          "SEL:avg(employee_data.current_employee_rating)",
+          1
+        ],
+        [
+          "WHERE:employee_data.current_employee_rating = (select min(employee_data.current_employee_rating) from employee_data as ed2",
+          1
+        ],
+        [
+          "SEL:employee_data.business_unit",
+          1
+        ],
+        [
+          "WHERE:training_and_development.training_cost > (select avg(training_and_development.training_cost) from training_and_development as td2",
+          1
+        ],
+        [
+          "WHERE:training_and_development.training_cost < (select avg(training_and_development.training_cost) from training_and_development as td2",
+          1
+        ],
+        [
+          "SEL:employee_data.last_name",
+          1
+        ],
+        [
+          "LIMIT:10",
+          1
+        ],
+        [
+          "WHERE:employee_data.title = (select employee_data.title from employee_data as ed2 where employee_data.emp_id = 1005",
+          1
+        ],
+        [
+          "WHERE:employee_data.current_employee_rating < (select avg(employee_data.current_employee_rating) from employee_data as ed2",
+          1
+        ],
+        [
+          "WHERE:employee_data.state = ( select employee_data.state from employee_data as ed2 where employee_data.first_name = 'susan'",
+          1
+        ],
+        [
+          "WHERE:employee_data.last_name = 'exantus'",
+          1
+        ],
+        [
+          "GROUP:employee_data.business_unit having avg(employee_engagement.engagement_score) = employee_data.performance_score",
+          1
+        ]
+      ]
+    }
+  },
+  "worst_20": [
+    {
+      "test_id": 20,
+      "level": "Medium",
+      "f1": 0.0,
+      "missing_n": 4,
+      "extra_n": 2,
+      "question": "What is the average training cost for each training outcome?",
+      "gold_sql": "SELECT training_outcome, AVG(training_cost) FROM training_and_development GROUP BY training_outcome;",
+      "pred_sql": "SELECT distinct ed.first_name FROM employee_data AS ed;"
+    },
+    {
+      "test_id": 21,
+      "level": "Medium",
+      "f1": 0.0,
+      "missing_n": 4,
+      "extra_n": 6,
+      "question": "How many training sessions resulted in each outcome?",
+      "gold_sql": "SELECT training_outcome, COUNT(id) FROM training_and_development GROUP BY training_outcome;",
+      "pred_sql": "SELECT ed.first_name, ee.satisfaction_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.business_unit;"
+    },
+    {
+      "test_id": 38,
+      "level": "Hard",
+      "f1": 0.0,
+      "missing_n": 5,
+      "extra_n": 4,
+      "question": "Which states have an average employee engagement score strictly greater than 4?",
+      "gold_sql": "SELECT employee_data.state FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.state HAVING AVG(employee_engagement.engagement_score) > 4;",
+      "pred_sql": "SELECT DISTINCT rd.state FROM recruitment_data AS rd GROUP BY rd.state HAVING AVG(rd.desired_salary) > 70000 ORDER BY rd.state ASC LIMIT 10;"
+    },
+    {
+      "test_id": 44,
+      "level": "Hard",
+      "f1": 0.0,
+      "missing_n": 6,
+      "extra_n": 8,
+      "question": "Which business units have an average satisfaction score below 3? Show the unit and average score.",
+      "gold_sql": "SELECT employee_data.business_unit, AVG(employee_engagement.satisfaction_score) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.business_unit HAVING AVG(employee_engagement.satisfaction_score) < 3;",
+      "pred_sql": "CLASSIFICATION: Few-shot PART OF SOLUTION: Examples 1-10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 SEARCH TERMS: few shot, few shot example, select with where, distinct not group by, order by limit not group by, single table order by no join needed, count single table count the id col, avg group by group col in;"
+    },
+    {
+      "test_id": 10,
+      "level": "Easy",
+      "f1": 0.1667,
+      "missing_n": 4,
+      "extra_n": 6,
+      "question": "List the first and last names of contract workers with 'Unk' termination type.",
+      "gold_sql": "SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_type = 'Contract';",
+      "pred_sql": "SELECT ed.first_name, ed.last_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.termination_type = 'Unk' AND ed.employee_classification_type = 'Contract';"
+    },
+    {
+      "test_id": 17,
+      "level": "Medium",
+      "f1": 0.1818,
+      "missing_n": 3,
+      "extra_n": 6,
+      "question": "How many engagement surveys were taken on each date?",
+      "gold_sql": "SELECT survey_date, COUNT(id) FROM employee_engagement GROUP BY survey_date;",
+      "pred_sql": "SELECT ed.first_name, ed.start_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.first_name ORDER BY ed.start_date ASC LIMIT 10;"
+    },
+    {
+      "test_id": 39,
+      "level": "Hard",
+      "f1": 0.1818,
+      "missing_n": 3,
+      "extra_n": 6,
+      "question": "Which locations hosted more than 5 training sessions? Show the location and session count.",
+      "gold_sql": "SELECT location, COUNT(id) FROM training_and_development GROUP BY location HAVING COUNT(id) > 5;",
+      "pred_sql": "SELECT ed.state, COUNT(td.id) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.state HAVING COUNT(td.id) > 5 ORDER BY ed.state ASC LIMIT 10;"
+    },
+    {
+      "test_id": 49,
+      "level": "Extra (Nested Query)",
+      "f1": 0.1818,
+      "missing_n": 2,
+      "extra_n": 7,
+      "question": "Find the IDs of employees who have a current rating higher than the company average.",
+      "gold_sql": "SELECT emp_id FROM employee_data WHERE current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data);",
+      "pred_sql": "SELECT td.training_program_name, SUM(td.training_cost) FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id WHERE td.training_outcome = 'Passed' AND ed.employee_status = 'Active' GROUP BY td.training_program_name HAVING SUM(td.training_cost) > 10000;"
+    },
+    {
+      "test_id": 57,
+      "level": "Extra (Nested Query)",
+      "f1": 0.1818,
+      "missing_n": 3,
+      "extra_n": 6,
+      "question": "Show the first and last names of employees with the same title as employee 1005.",
+      "gold_sql": "SELECT first_name, last_name FROM employee_data WHERE title = (SELECT title FROM employee_data WHERE emp_id = 1005);",
+      "pred_sql": "SELECT ed.first_name, ed.last_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.title = (SELECT ed2.title FROM employee_data AS ed2 WHERE ed2.emp_id = 1005) ORDER BY ed.first_name ASC LIMIT 10;"
+    },
+    {
+      "test_id": 6,
+      "level": "Easy",
+      "f1": 0.2,
+      "missing_n": 3,
+      "extra_n": 5,
+      "question": "Show the training program name and outcome where location is 'Port Greg'.",
+      "gold_sql": "SELECT training_program_name, training_outcome FROM training_and_development WHERE location = 'Port Greg';",
+      "pred_sql": "SELECT td.training_program_name, td.training_outcome FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id WHERE td.location = 'Port Greg';"
+    },
+    {
+      "test_id": 8,
+      "level": "Easy",
+      "f1": 0.2,
+      "missing_n": 3,
+      "extra_n": 5,
+      "question": "List the first name and email of employees whose title includes 'Software Engineer'.",
+      "gold_sql": "SELECT first_name, ad_email FROM employee_data WHERE title LIKE '%Software Engineer%';",
+      "pred_sql": "SELECT ed.first_name, rd.email FROM employee_data AS ed JOIN recruitment_data AS rd ON ed.emp_id = rd.applicant_id WHERE ed.title LIKE '%Software Engineer%' ORDER BY ed.first_name ASC;"
+    },
+    {
+      "test_id": 12,
+      "level": "Easy",
+      "f1": 0.2,
+      "missing_n": 3,
+      "extra_n": 5,
+      "question": "Show the first name and start date of employees hired after 2021-01-01.",
+      "gold_sql": "SELECT first_name, start_date FROM employee_data WHERE start_date > '2021-01-01';",
+      "pred_sql": "SELECT ed.first_name, ed.start_date FROM employee_data AS ed JOIN recruitment_data AS rd ON ed.emp_id = rd.applicant_id WHERE rd.application_date > '2021-01-01';"
+    },
+    {
+      "test_id": 59,
+      "level": "Extra (Nested Query)",
+      "f1": 0.2,
+      "missing_n": 3,
+      "extra_n": 5,
+      "question": "Show the first names of employees working in the same state as 'Susan Exantus'.",
+      "gold_sql": "SELECT first_name FROM employee_data WHERE state = (SELECT state FROM employee_data WHERE first_name = 'Susan' AND last_name = 'Exantus');",
+      "pred_sql": "SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.state = ( SELECT ed2.state FROM employee_data AS ed2 WHERE ed2.first_name = 'Susan' AND ed2.last_name = 'Exantus' ) ORDER BY ed.first_name ASC;"
+    },
+    {
+      "test_id": 4,
+      "level": "Easy",
+      "f1": 0.2222,
+      "missing_n": 4,
+      "extra_n": 10,
+      "question": "List the ID, first name, last name of 20 active employees (where exit date is null).",
+      "gold_sql": "SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+      "pred_sql": "SELECT ed.emp_id, ed.first_name, ed.last_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id JOIN recruitment_data AS rd ON ed.emp_id = rd.applicant_id JOIN training_and_development AS td ON ed.emp_id = td.employee_id WHERE ed.exit_date IS NULL LIMIT 20;"
+    },
+    {
+      "test_id": 32,
+      "level": "Hard",
+      "f1": 0.2222,
+      "missing_n": 2,
+      "extra_n": 5,
+      "question": "Find the IDs of employees who attended more than 3 training sessions and have an average training duration over 10 days.",
+      "gold_sql": "SELECT employee_id FROM training_and_development GROUP BY employee_id HAVING COUNT(id) > 3 AND AVG(training_duration_days) > 10;",
+      "pred_sql": "SELECT ed.emp_id FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td GROUP BY td.employee_id HAVING COUNT(td.id) > 3 AND AVG(td.training_duration_days) > 10);"
+    },
+    {
+      "test_id": 53,
+      "level": "Extra (Nested Query)",
+      "f1": 0.2222,
+      "missing_n": 2,
+      "extra_n": 5,
+      "question": "Which states have an average employee rating higher than the average rating in 'MA'?",
+      "gold_sql": "SELECT state FROM employee_data GROUP BY state HAVING AVG(current_employee_rating) > (SELECT AVG(current_employee_rating) FROM employee_data WHERE state = 'MA');",
+      "pred_sql": "SELECT ed.state , AVG(ed.current_employee_rating) FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.state HAVING AVG(ed.current_employee_rating) > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2 WHERE ed2.state = 'MA') ORDER BY ed.state ASC;"
+    },
+    {
+      "test_id": 54,
+      "level": "Extra (Nested Query)",
+      "f1": 0.25,
+      "missing_n": 2,
+      "extra_n": 4,
+      "question": "What is the business unit of the employee with the lowest current rating?",
+      "gold_sql": "SELECT business_unit FROM employee_data WHERE current_employee_rating = (SELECT MIN(current_employee_rating) FROM employee_data);",
+      "pred_sql": "SELECT ed.business_unit FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.current_employee_rating = (SELECT MIN(ed2.current_employee_rating) FROM employee_data AS ed2);"
+    },
+    {
+      "test_id": 40,
+      "level": "Hard",
+      "f1": 0.2667,
+      "missing_n": 4,
+      "extra_n": 7,
+      "question": "Show the top 5 supervisors with the most employees, including the supervisor's name and employee count.",
+      "gold_sql": "SELECT supervisor, COUNT(emp_id) FROM employee_data GROUP BY supervisor ORDER BY COUNT(emp_id) DESC LIMIT 5;",
+      "pred_sql": "SELECT ed.first_name, ed.last_name, COUNT(ed.emp_id) AS supervisor_count FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.supervisor ORDER BY supervisor_count DESC LIMIT 5;"
+    },
+    {
+      "test_id": 3,
+      "level": "Easy",
+      "f1": 0.3333,
+      "missing_n": 3,
+      "extra_n": 5,
+      "question": "Show the top 10 employee IDs and their work life balance scores.",
+      "gold_sql": "SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;",
+      "pred_sql": "SELECT ed.emp_id, ee.work_life_balance_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id ORDER BY ee.work_life_balance_score DESC LIMIT 10;"
+    },
+    {
+      "test_id": 5,
+      "level": "Easy",
+      "f1": 0.3333,
+      "missing_n": 3,
+      "extra_n": 5,
+      "question": "List the employee ID and training date for the 10 most expensive training sessions.",
+      "gold_sql": "SELECT employee_id, training_date FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+      "pred_sql": "SELECT td.training_date, ed.emp_id FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id ORDER BY td.training_cost DESC LIMIT 10;"
+    }
+  ]
+}
