@@ -237,6 +237,8 @@ def run_inference_import(
     ctx: int,
     disable_splade: bool,
     disable_decomp: bool,
+    step_printer=None,
+    emit_step_trace: bool = False,
 ) -> Dict[str, Any]:
     # Configure ctx like CLI does
     mod.__dict__["_llm_ctx"] = int(ctx)
@@ -257,8 +259,165 @@ def run_inference_import(
         use_vector_store=not no_store,
         disable_splade=disable_splade,
         disable_decomp=disable_decomp,
+        step_printer=step_printer,
+        emit_step_trace=emit_step_trace,
     )
     return result
+
+
+_STEP_LABEL = {
+    "1": "Identifikasi output yang diinginkan",
+    "2": "Tentukan strategi query (join/nested/agregasi)",
+    "3": "Pilih tabel dan kolom relevan",
+    "4": "Susun kondisi filter / subquery",
+    "5": "Ringkasan flag reasoning (join/nested/agg)",
+}
+
+
+def _format_reasoning_steps(raw: str, indent: str = "    ", max_width: int = 68) -> List[str]:
+    """Split compact 'S1:... S2:... S3:...' into per-step indented lines.
+
+    Each step is put on its own line with a short description label.
+    Long step content is word-wrapped at max_width characters.
+    """
+    import re as _re
+    import textwrap as _tw
+
+    raw = (raw or "").strip()
+    if not raw:
+        return []
+
+    # Split on pattern S<digit>: (keep delimiter)
+    parts = _re.split(r"(?=S\d+:)", raw)
+    parts = [p.strip().rstrip(".") for p in parts if p.strip()]
+
+    result_lines: List[str] = []
+    for part in parts:
+        m = _re.match(r"^S(\d+):(.*)$", part, _re.DOTALL)
+        if not m:
+            # Tidak cocok pola — tampilkan apa adanya dengan wrap
+            wrapped = _tw.wrap(part, width=max_width, subsequent_indent=indent + "  ")
+            result_lines.extend(wrapped or [part])
+            continue
+
+        step_num = m.group(1)
+        content = m.group(2).strip()
+        label = _STEP_LABEL.get(step_num, f"Step {step_num}")
+        header = f"{indent}[S{step_num}] {label}"
+        result_lines.append(header)
+
+        # Word-wrap isi step
+        body_indent = indent + "       "
+        wrapped = _tw.wrap(content, width=max_width, initial_indent=body_indent,
+                           subsequent_indent=body_indent)
+        if wrapped:
+            result_lines.extend(wrapped)
+        elif content:
+            result_lines.append(body_indent + content)
+
+    return result_lines
+
+
+def _write_breakdown(
+    path: Path,
+    *,
+    test_id: int,
+    question: str,
+    gold_sql: str,
+    difficulty_type: str,
+    result: Dict[str, Any],
+    mode: str,
+    disable_splade: bool,
+    disable_decomp: bool,
+    top_k: int,
+    top_k_tables: int,
+    restrict: bool,
+) -> None:
+    """Write a rich breakdown file for a single test: SPLADE + Query Decomposition + SQL."""
+    import datetime as _dt
+
+    _trace = result.get("reasoning_trace") or {}
+    _splade_raw = result.get("splade_candidates_raw", [])
+    _allowed_tbls = result.get("allowed_tables", [])
+    _final_cols = result.get("columns", [])
+    _violations = result.get("schema_violations") or []
+
+    lines: List[str] = []
+    lines.append("=" * 70)
+    lines.append(f"BREAKDOWN TEST {test_id:02d}")
+    lines.append(f"Generated : {_dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    lines.append(f"Mode      : {mode}")
+    lines.append(f"Difficulty: {difficulty_type}")
+    lines.append("=" * 70)
+    lines.append("")
+    lines.append("[QUERY]")
+    lines.append(f"  {question}")
+    lines.append("")
+    lines.append("[GOLD SQL]")
+    lines.append(f"  {gold_sql}")
+    lines.append("")
+
+    # ── SPLADE / Schema Retrieval ──
+    lines.append("-" * 70)
+    lines.append("[SCHEMA RETRIEVAL - SPLADE]")
+    lines.append("-" * 70)
+    lines.append(f"  disable_splade : {disable_splade}")
+    lines.append(f"  top_k          : {top_k}")
+    lines.append(f"  top_k_tables   : {top_k_tables}")
+    lines.append(f"  restrict       : {restrict}")
+    lines.append("")
+    lines.append(f"  Allowed Tables ({len(_allowed_tbls)}):")
+    for t in _allowed_tbls:
+        lines.append(f"    - {t}")
+    lines.append("")
+    lines.append(f"  SPLADE Candidates Raw ({len(_splade_raw)}) [before key-column augmentation]:")
+    for i, c in enumerate(_splade_raw, 1):
+        lines.append(f"    {i:3d}. {c}")
+    lines.append("")
+    lines.append(f"  Final Columns After Reasoning ({len(_final_cols)}):")
+    for i, c in enumerate(_final_cols, 1):
+        lines.append(f"    {i:3d}. {c}")
+    lines.append("")
+
+    # ── Query Decomposition / CoT Reasoning ──
+    lines.append("-" * 70)
+    lines.append("[QUERY DECOMPOSITION - CoT REASONING TRACE]")
+    lines.append("-" * 70)
+    lines.append(f"  disable_decomp             : {disable_decomp}")
+    lines.append("")
+    lines.append(f"  intent                     : {_trace.get('intent', '(none)')}")
+    lines.append(f"  required_tables            : {_trace.get('required_tables', [])}")
+    lines.append(f"  selected_columns           : {_trace.get('selected_columns', [])}")
+    lines.append(f"  join_needed                : {_trace.get('join_needed', False)}")
+    lines.append(f"  nested_needed              : {_trace.get('nested_needed', False)}")
+    lines.append(f"  nested_pattern             : {_trace.get('nested_pattern', 'none')}")
+    lines.append(f"  advanced_aggregation_needed: {_trace.get('advanced_aggregation_needed', False)}")
+    lines.append("")
+    _rs = _trace.get("reasoning_steps") or ""
+    if _rs.strip():
+        lines.append("  reasoning_steps:")
+        lines.extend(_format_reasoning_steps(_rs, indent="    ", max_width=68))
+    lines.append("")
+    lines.append("  Reasoning Trace RAW (JSON):")
+    lines.append(result.get("reasoning_trace_raw", "").strip())
+    lines.append("")
+
+    # ── SQL Generation ──
+    lines.append("-" * 70)
+    lines.append("[SQL GENERATION]")
+    lines.append("-" * 70)
+    lines.append(result.get("sql", "").strip())
+    lines.append("")
+    lines.append(f"  schema_valid     : {result.get('schema_valid', False)}")
+    if _violations:
+        lines.append("  schema_violations:")
+        for v in _violations:
+            lines.append(f"    - {v}")
+    lines.append("")
+    lines.append("=" * 70)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> int:
@@ -324,6 +483,23 @@ def main() -> int:
             "Contoh: --mode cot_splade | --mode only_cot | --mode only_splade | --mode baseline. "
             "Jika tidak diisi, akan diturunkan otomatis dari flag disable-splade/disable-decomp."
         ),
+    )
+    parser.add_argument(
+        "--show-test",
+        type=int,
+        default=None,
+        metavar="N",
+        help=(
+            "Jalankan TEST N dari groundtruth dan simpan file breakdown lengkap "
+            "(SPLADE candidates + Query Decomposition) ke file breakdown/breakdown_test<N>.txt. "
+            "Contoh: --show-test 5"
+        ),
+    )
+    parser.add_argument(
+        "--breakdown-dir",
+        type=str,
+        default=None,
+        help="Direktori output file breakdown (default: test-growntruth/breakdown/).",
     )
 
     args = parser.parse_args()
@@ -414,6 +590,63 @@ def main() -> int:
         mod = _load_inference_module(Path(args.script))
     except Exception as exc:
         raise SystemExit(f"Failed to load inference module: {exc}")
+
+    # ── --show-test N: single-test breakdown mode ──
+    if getattr(args, "show_test", None) is not None:
+        _target_id = int(args.show_test)
+        _target_items = [item for item in items if item.test_id == _target_id]
+        if not _target_items:
+            raise SystemExit(f"[show-test] TEST {_target_id:02d} tidak ditemukan di {growntruth_path}")
+        _item = _target_items[0]
+
+        _bd_base = Path(args.breakdown_dir) if getattr(args, "breakdown_dir", None) else PROJECT_ROOT / "test-growntruth" / "breakdown"
+        _bd_file = _bd_base / f"breakdown_test{_target_id:02d}.txt"
+
+        print(f"[show-test] Menjalankan TEST {_target_id:02d} ({_item.difficulty_type})")
+        print(f"[show-test] Question: {_item.question}")
+        print()
+
+        def _show_printer(msg: str) -> None:
+            print(msg, flush=True)
+
+        _result = run_inference_import(
+            mod,
+            _item.question,
+            top_k=args.top_k,
+            top_k_tables=args.top_k_tables,
+            restrict=args.restrict,
+            limit=args.limit,
+            max_tokens=args.max_tokens,
+            reasoning_max_tokens=args.reasoning_max_tokens,
+            sql_max_tokens=args.sql_max_tokens,
+            no_desc=args.no_desc,
+            splade_no_desc=args.splade_no_desc,
+            splade_no_table_desc_in_col=args.splade_no_table_desc_in_col,
+            static_rules=args.static_rules,
+            no_store=args.no_store,
+            ctx=args.ctx,
+            disable_splade=args.disable_splade,
+            disable_decomp=args.disable_decomp,
+            step_printer=_show_printer,
+            emit_step_trace=True,
+        )
+
+        _write_breakdown(
+            _bd_file,
+            test_id=_target_id,
+            question=_item.question,
+            gold_sql=_item.gold_sql,
+            difficulty_type=_item.difficulty_type,
+            result=_result,
+            mode=args.mode,
+            disable_splade=args.disable_splade,
+            disable_decomp=args.disable_decomp,
+            top_k=args.top_k,
+            top_k_tables=args.top_k_tables,
+            restrict=args.restrict,
+        )
+        print(f"\n[BREAKDOWN] Ditulis ke: {_bd_file}")
+        return 0
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
 

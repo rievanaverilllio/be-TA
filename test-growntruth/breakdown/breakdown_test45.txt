@@ -1,0 +1,94 @@
+======================================================================
+BREAKDOWN TEST 45
+Generated : 2026-08-03 14:07:13
+Mode      : cot_splade
+Difficulty: Hard
+======================================================================
+
+[QUERY]
+  Show the employee ID and training session count for the 10 employees who attended the most trainings.
+
+[GOLD SQL]
+  SELECT employee_data.emp_id, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.emp_id ORDER BY COUNT(training_and_development.id) DESC LIMIT 10;
+
+----------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+----------------------------------------------------------------------
+  disable_splade : False
+  top_k          : 20
+  top_k_tables   : 5
+  restrict       : False
+
+  Allowed Tables (3):
+    - employee_data
+    - training_and_development
+    - employee_engagement
+
+  SPLADE Candidates Raw (20) [before key-column augmentation]:
+      1. training_and_development.training_cost
+      2. training_and_development.training_duration_days
+      3. training_and_development.training_date
+      4. training_and_development.location
+      5. training_and_development.training_program_name
+      6. training_and_development.trainer
+      7. training_and_development.training_outcome
+      8. training_and_development.training_type
+      9. employee_data.employee_classification_type
+     10. employee_data.exit_date
+     11. employee_data.start_date
+     12. employee_data.title
+     13. training_and_development.employee_id
+     14. employee_data.employee_status
+     15. employee_data.emp_id
+     16. employee_data.current_employee_rating
+     17. employee_engagement.survey_date
+     18. employee_data.last_name
+     19. employee_data.first_name
+     20. employee_data.employee_type
+
+  Final Columns After Reasoning (2):
+      1. training_and_development.employee_id
+      2. training_and_development.id
+
+----------------------------------------------------------------------
+[QUERY DECOMPOSITION - CoT REASONING TRACE]
+----------------------------------------------------------------------
+  disable_decomp             : False
+
+  intent                     : Top 10 employees by training sessions
+  required_tables            : ['training_and_development']
+  selected_columns           : ['training_and_development.employee_id', 'training_and_development.id']
+  join_needed                : False
+  nested_needed              : True
+  nested_pattern             : none
+  advanced_aggregation_needed: True
+
+  reasoning_steps:
+    [S1] Identifikasi output yang diinginkan
+           want emp_id,training_session_count WHERE
+           training_sessions>10
+    [S2] Tentukan strategi query (join/nested/agregasi)
+           RuleC/RuleG:employees who attended most trainings->IN
+           subquery
+    [S3] Pilih tabel dan kolom relevan
+           emp_id(training_sessions),training_and_development.employ
+           ee_id
+    [S4] Susun kondisi filter / subquery
+           'above/below/higher/lower than the
+           average'->in_subquery:WHERE emp_id IN (SELECT employee_id
+           FROM training_and_development GROUP BY employee_id ORDER
+           BY COUNT(*) DESC LIMIT 10)
+    [S5] Ringkasan flag reasoning (join/nested/agg)
+           nested=T,agg=F,pattern=in_subquery
+
+  Reasoning Trace RAW (JSON):
+{ "advanced_aggregation_needed": true, "intent": "Top 10 employees by training sessions", "join_needed": false, "nested_needed": true, "reasoning_steps": "S1:want emp_id,training_session_count WHERE training_sessions>10. S2:RuleC/RuleG:employees who attended most trainings->IN subquery. S3:emp_id(training_sessions),training_and_development.employee_id. S4:'above/below/higher/lower than the average'->in_subquery:WHERE emp_id IN (SELECT employee_id FROM training_and_development GROUP BY employee_id ORDER BY COUNT(*) DESC LIMIT 10). S5:nested=T,agg=F,pattern=in_subquery.", "required_tables": ["employee_data", "training_and_development"], "selected_columns": ["training_and_development.employee_id", "training_and_development.id"] }
+
+----------------------------------------------------------------------
+[SQL GENERATION]
+----------------------------------------------------------------------
+SELECT ed.emp_id, COUNT(td.id) FROM employee_data AS ed JOIN training_and_development AS td ON ed.emp_id = td.employee_id GROUP BY ed.emp_id ORDER BY COUNT(td.id) DESC LIMIT 10;
+
+  schema_valid     : True
+
+======================================================================

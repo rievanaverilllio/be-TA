@@ -2853,6 +2853,8 @@ def ask(
             use_vector_store=use_vector_store,
         )
     # Tidak lagi menggunakan rule-based prioritization; murni dari SPLADE/vector store.
+    # Simpan kandidat mentah (sebelum augmentasi key columns) untuk keperluan breakdown/debug.
+    splade_candidates_raw = list(candidates_raw)
     candidates = candidates_raw
 
     if emit_step_trace:
@@ -3152,6 +3154,9 @@ def ask(
         "sql": sql_final,
         "schema_valid": bool(schema_ok),
         "schema_violations": schema_violations,
+        # Breakdown fields: raw SPLADE retrieval (before key-column augmentation)
+        "splade_candidates_raw": splade_candidates_raw,
+        "allowed_tables": allowed_tables,
     }
 
 
@@ -3251,6 +3256,23 @@ if __name__ == "__main__":
         action="store_true",
         help="Kondisi 3 (baseline): Bypass SPLADE dan Reasoning sekaligus (setara --disable-splade --disable-decomp)",
     )
+    parser.add_argument(
+        "--show-test",
+        type=int,
+        default=None,
+        metavar="N",
+        help=(
+            "Jalankan satu query interaktif dan simpan breakdown lengkap (SPLADE + Query Decomposition) "
+            "ke file breakdown_test<N>.txt. Nilai N adalah nomor test bebas (dipakai untuk penamaan file). "
+            "Gunakan bersama --query \"...\". Contoh: --show-test 5 --query \"Who has the highest salary?\""
+        ),
+    )
+    parser.add_argument(
+        "--breakdown-dir",
+        type=str,
+        default=None,
+        help="Direktori untuk menyimpan file breakdown (default: direktori script ini).",
+    )
     args = parser.parse_args()
 
     # --disable-both adalah shortcut untuk keduanya
@@ -3281,6 +3303,7 @@ if __name__ == "__main__":
         for column in columns:
             print(column)
     else:
+        do_show_test = getattr(args, "show_test", None) is not None
         def _cli_printer(message: str) -> None:
             print(message, flush=True)
 
@@ -3300,8 +3323,8 @@ if __name__ == "__main__":
             use_vector_store=not args.no_store,
             disable_splade=args.disable_splade,
             disable_decomp=args.disable_decomp,
-            step_printer=_cli_printer if (args.show_reasoning or args.show_reasoning_raw) else None,
-            emit_step_trace=args.show_reasoning,
+            step_printer=_cli_printer if (args.show_reasoning or args.show_reasoning_raw or do_show_test) else None,
+            emit_step_trace=args.show_reasoning or do_show_test,
         )
 
         if args.show_reasoning_raw:
@@ -3314,5 +3337,113 @@ if __name__ == "__main__":
             print(result["columns_csv"])
             print("\n--- SQL ---")
             print(result.get("sql", ""))
+
+        # --show-test N: tulis file breakdown lengkap
+        if do_show_test:
+            import datetime as _dt
+            _test_n = args.show_test
+            _bd_dir = Path(args.breakdown_dir) if getattr(args, "breakdown_dir", None) else Path(__file__).resolve().parent
+            _bd_dir.mkdir(parents=True, exist_ok=True)
+            _bd_file = _bd_dir / f"breakdown_test{_test_n:02d}.txt"
+
+            _trace = result.get("reasoning_trace") or {}
+            _splade_raw = result.get("splade_candidates_raw", [])
+            _allowed_tbls = result.get("allowed_tables", [])
+            _violations = result.get("schema_violations") or []
+
+            _lines: List[str] = []
+            _lines.append("=" * 70)
+            _lines.append(f"BREAKDOWN TEST {_test_n:02d}")
+            _lines.append(f"Generated: {_dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+            _lines.append("=" * 70)
+            _lines.append("")
+            _lines.append("[QUERY]")
+            _lines.append(f"  {user_query}")
+            _lines.append("")
+
+            # ── SPLADE / Schema Retrieval ──
+            _lines.append("-" * 70)
+            _lines.append("[SCHEMA RETRIEVAL - SPLADE]")
+            _lines.append("-" * 70)
+            _lines.append(f"  disable_splade : {args.disable_splade}")
+            _lines.append(f"  top_k          : {args.top_k}")
+            _lines.append(f"  top_k_tables   : {args.top_k_tables}")
+            _lines.append(f"  restrict       : {args.restrict}")
+            _lines.append("")
+            _lines.append(f"  Allowed Tables ({len(_allowed_tbls)}):")
+            for _t in _allowed_tbls:
+                _lines.append(f"    - {_t}")
+            _lines.append("")
+            _lines.append(f"  SPLADE Candidates Raw ({len(_splade_raw)}) [before key-column augmentation]:")
+            for _i, _c in enumerate(_splade_raw, 1):
+                _lines.append(f"    {_i:3d}. {_c}")
+            _lines.append("")
+            _final_cols = result.get("columns", [])
+            _lines.append(f"  Final Columns After Reasoning ({len(_final_cols)}):")
+            for _i, _c in enumerate(_final_cols, 1):
+                _lines.append(f"    {_i:3d}. {_c}")
+            _lines.append("")
+
+            # ── Query Decomposition / CoT Reasoning ──
+            _lines.append("-" * 70)
+            _lines.append("[QUERY DECOMPOSITION - CoT REASONING TRACE]")
+            _lines.append("-" * 70)
+            _lines.append(f"  disable_decomp : {args.disable_decomp}")
+            _lines.append("")
+            _lines.append(f"  intent                     : {_trace.get('intent', '(none)')}")
+            _lines.append(f"  required_tables            : {_trace.get('required_tables', [])}")
+            _lines.append(f"  selected_columns           : {_trace.get('selected_columns', [])}")
+            _lines.append(f"  join_needed                : {_trace.get('join_needed', False)}")
+            _lines.append(f"  nested_needed              : {_trace.get('nested_needed', False)}")
+            _lines.append(f"  nested_pattern             : {_trace.get('nested_pattern', 'none')}")
+            _lines.append(f"  advanced_aggregation_needed: {_trace.get('advanced_aggregation_needed', False)}")
+            _lines.append("")
+            _rs = _trace.get("reasoning_steps") or ""
+            if _rs.strip():
+                import re as _re_rs, textwrap as _tw_rs
+                _step_labels = {
+                    "1": "Identifikasi output yang diinginkan",
+                    "2": "Tentukan strategi query (join/nested/agregasi)",
+                    "3": "Pilih tabel dan kolom relevan",
+                    "4": "Susun kondisi filter / subquery",
+                    "5": "Ringkasan flag reasoning (join/nested/agg)",
+                }
+                _rs_parts = _re_rs.split(r"(?=S\d+:)", _rs.strip())
+                _rs_parts = [p.strip().rstrip(".") for p in _rs_parts if p.strip()]
+                _lines.append("  reasoning_steps:")
+                for _rp in _rs_parts:
+                    _m = _re_rs.match(r"^S(\d+):(.*)$", _rp, _re_rs.DOTALL)
+                    if not _m:
+                        _lines.append(f"    {_rp}")
+                        continue
+                    _snum = _m.group(1)
+                    _scontent = _m.group(2).strip()
+                    _slabel = _step_labels.get(_snum, f"Step {_snum}")
+                    _lines.append(f"    [S{_snum}] {_slabel}")
+                    _body_ind = "           "
+                    for _wl in (_tw_rs.wrap(_scontent, width=68, initial_indent=_body_ind,
+                                            subsequent_indent=_body_ind) or [_body_ind + _scontent]):
+                        _lines.append(_wl)
+            _lines.append("")
+            _lines.append("  Reasoning Trace RAW (JSON):")
+            _lines.append(result.get("reasoning_trace_raw", "").strip())
+            _lines.append("")
+
+            # ── SQL Generation ──
+            _lines.append("-" * 70)
+            _lines.append("[SQL GENERATION]")
+            _lines.append("-" * 70)
+            _lines.append(result.get("sql", "").strip())
+            _lines.append("")
+            _lines.append(f"  schema_valid     : {result.get('schema_valid', False)}")
+            if _violations:
+                _lines.append("  schema_violations:")
+                for _v in _violations:
+                    _lines.append(f"    - {_v}")
+            _lines.append("")
+            _lines.append("=" * 70)
+
+            _bd_file.write_text("\n".join(_lines), encoding="utf-8")
+            print(f"\n[BREAKDOWN] Ditulis ke: {_bd_file}")
 
 
