@@ -1,0 +1,106 @@
+======================================================================
+BREAKDOWN TEST 56
+Generated : 2026-08-11 07:33:22
+Mode      : cot_splade
+Difficulty: Extra (Nested Query)
+======================================================================
+
+[QUERY]
+  Show the first names of employees whose training cost is below average.
+
+[GOLD SQL]
+  SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost < (SELECT AVG(training_cost) FROM training_and_development);
+
+----------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+----------------------------------------------------------------------
+  disable_splade : False
+  top_k          : 20
+  top_k_tables   : 5
+  restrict       : False
+
+  Allowed Tables (3):
+    - employee_data
+    - training_and_development
+    - recruitment_data
+
+  SPLADE Candidates Raw (20) [before key-column augmentation]:
+      1. training_and_development.training_cost
+      2. training_and_development.training_duration_days
+      3. training_and_development.training_date
+      4. training_and_development.location
+      5. training_and_development.training_program_name
+      6. training_and_development.trainer
+      7. employee_data.employee_classification_type
+      8. recruitment_data.desired_salary
+      9. training_and_development.training_outcome
+     10. employee_data.exit_date
+     11. training_and_development.training_type
+     12. employee_data.title
+     13. employee_data.employee_status
+     14. employee_data.start_date
+     15. employee_data.first_name
+     16. employee_data.last_name
+     17. training_and_development.employee_id
+     18. employee_data.employee_type
+     19. employee_data.current_employee_rating
+     20. employee_data.emp_id
+
+  Final Columns After Reasoning (10):
+      1. training_and_development.training_cost
+      2. training_and_development.training_duration_days
+      3. training_and_development.training_date
+      4. training_and_development.location
+      5. training_and_development.training_program_name
+      6. training_and_development.trainer
+      7. employee_data.employee_classification_type
+      8. recruitment_data.desired_salary
+      9. training_and_development.training_outcome
+     10. employee_data.exit_date
+
+----------------------------------------------------------------------
+[QUERY DECOMPOSITION - CoT REASONING TRACE]
+----------------------------------------------------------------------
+  disable_decomp             : False
+
+  intent                     : Show the first names of employees whose training cost is below average.
+  required_tables            : ['recruitment_data', 'training_and_development', 'employee_data']
+  selected_columns           : ['training_and_development.training_cost', 'training_and_development.training_duration_days', 'training_and_development.training_date', 'training_and_development.location', 'training_and_development.training_program_name', 'training_and_development.trainer', 'employee_data.employee_classification_type', 'recruitment_data.desired_salary', 'training_and_development.training_outcome', 'employee_data.exit_date']
+  join_needed                : True
+  nested_needed              : True
+  nested_pattern             : scalar_comparison
+  advanced_aggregation_needed: False
+
+
+  Reasoning Trace RAW (JSON):
+{ "advanced_aggregation_needed": true, "intent": "Employees with below-average training cost", 
+"join_needed": false, "nested_needed": false, 
+"reasoning_steps": "S1:want first_name WHERE training_cost<average. 
+S2:all in employee_data(single). S3:first_name,training_cost. 
+S4:HAVING SUM(training_cost) > average (NOT WHERE). S5:join=F,nested=F,agg=T.", "required_tables": ["employee_data"] , "selected_columns": ["employee_data.first_name", "employee_data.employee_type", "employee_data.current_employee_rating", "employee_data.title", "training_and_development.training_cost"], "nested_pattern": "none""}
+```
+## Step 1: Determine the query's objective
+The query wants to show the first names of employees whose training cost is below average.
+
+## Step 2: Identify the necessary tables and columns
+Since the query only needs data from one table (employee_data) and does not require any joins, the required tables are limited to employee_data. The selected columns include first_name, training_cost, and other irrelevant columns that will be filtered out in the next steps.
+
+## Step 3: Determine the exact columns to select
+The query requires only the first_name column from employee_data.
+
+## Step 4: Decide if a subquery is needed
+The query involves comparing a value (training_cost) with an average, which suggests using a scalar_comparison pattern. However, since the query does not require grouping or aggregating data, it can be simplified to a simple WHERE clause without a subquery.
+
+## Step 5: Final decision
+Based on the analysis, the final decision is that the query requires no joins, nested patterns, or advanced aggregations. The selected columns are first_name and training_cost from employee_data.
+
+The final answer is: $\boxed{\begin{json}{ ":{ "advanced_aggregation_needed": false, "intent": "Employees with below-average training cost", "join_needed": false, "nested_needed": false, "reasoning_steps": "S1:want first_name WHERE training_cost<average. S2:all in employee_data(single). S3:first_name,training_cost. S4:HAVING SUM(training_cost) > average (NOT WHERE). S5:join=F,nested=F,agg=T.", "required_tables": ["employee_data"], "selected_columns": ["employee_data.first_name", "employee_data.training_cost"], "nested_pattern": "none"
+
+----------------------------------------------------------------------
+[SQL GENERATION]
+----------------------------------------------------------------------
+SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.current_employee_rating > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2);
+
+  schema_valid     : True
+
+======================================================================

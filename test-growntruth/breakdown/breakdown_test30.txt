@@ -1,0 +1,97 @@
+======================================================================
+BREAKDOWN TEST 30
+Generated : 2026-08-09 17:39:44
+Mode      : cot_splade
+Difficulty: Medium
+======================================================================
+
+[QUERY]
+  How many applicants are there in total?
+
+[GOLD SQL]
+  SELECT COUNT(applicant_id) FROM recruitment_data;
+
+----------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+----------------------------------------------------------------------
+  disable_splade : False
+  top_k          : 20
+  top_k_tables   : 5
+  restrict       : False
+
+  Allowed Tables (2):
+    - recruitment_data
+    - employee_engagement
+
+  SPLADE Candidates Raw (20) [before key-column augmentation]:
+      1. recruitment_data.city
+      2. recruitment_data.country
+      3. recruitment_data.applicant_id
+      4. recruitment_data.state
+      5. recruitment_data.first_name
+      6. recruitment_data.phone_number
+      7. recruitment_data.last_name
+      8. recruitment_data.date_of_birth
+      9. recruitment_data.gender
+     10. recruitment_data.job_title
+     11. recruitment_data.application_date
+     12. recruitment_data.email
+     13. recruitment_data.education_level
+     14. recruitment_data.address
+     15. recruitment_data.desired_salary
+     16. recruitment_data.zip_code
+     17. recruitment_data.years_of_experience
+     18. recruitment_data.status
+     19. employee_engagement.satisfaction_score
+     20. employee_engagement.engagement_score
+
+  Final Columns After Reasoning (12):
+      1. recruitment_data.applicant_id
+      2. recruitment_data.state
+      3. recruitment_data.status
+      4. recruitment_data.city
+      5. recruitment_data.email
+      6. recruitment_data.gender
+      7. recruitment_data.country
+      8. recruitment_data.address
+      9. recruitment_data.zip_code
+     10. recruitment_data.last_name
+     11. recruitment_data.job_title
+     12. recruitment_data.updated_at
+
+----------------------------------------------------------------------
+[QUERY DECOMPOSITION - CoT REASONING TRACE]
+----------------------------------------------------------------------
+  disable_decomp             : False
+
+  intent                     : Total applicants
+  required_tables            : ['recruitment_data']
+  selected_columns           : ['recruitment_data.applicant_id', 'recruitment_data.country', 'recruitment_data.state', 'recruitment_data.first_name', 'recruitment_data.last_name', 'recruitment_data.email', 'recruitment_data.application_date', 'recruitment_data.status', 'recruitment_data.years_of_experience', 'recruitment_data.education_level']
+  join_needed                : False
+  nested_needed              : False
+  nested_pattern             : none
+  advanced_aggregation_needed: False
+
+  reasoning_steps:
+    [S1] Identifikasi output yang diinginkan
+           want count(applicant_id)
+    [S2] Tentukan strategi query (join/nested/agregasi)
+           recruitment_data only
+    [S3] Pilih tabel dan kolom relevan
+           applicant_id(count)
+    [S4] Susun kondisi filter / subquery
+           no subquery
+    [S5] Ringkasan flag reasoning (join/nested/agg)
+           join=F,nested=F,agg=T
+
+  Reasoning Trace RAW (JSON):
+{"advanced_aggregation_needed": false, "intent": "Total applicants", "join_needed": false, "nested_needed": false, "reasoning_steps": "S1:want count(applicant_id). S2:recruitment_data only. S3:applicant_id(count). S4:no subquery. S5:join=F,nested=F,agg=T.", "required_tables": ["recruitment_data"] , "selected_columns": ["recruitment_data.applicant_id", "recruitment_data.country", "recruitment_data.state", "recruitment_data.first_name", "recruitment_data.last_name", "recruitment_data.email", "recruitment_data.application_date", "recruitment_data.status", "recruitment_data.years_of_experience", "recruitment_data.education_level"]}
+
+----------------------------------------------------------------------
+[SQL GENERATION]
+----------------------------------------------------------------------
+SELECT COUNT(rd.applicant_id) FROM recruitment_data AS rd;
+
+  schema_valid     : True
+
+======================================================================

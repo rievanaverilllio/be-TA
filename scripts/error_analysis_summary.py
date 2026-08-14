@@ -394,6 +394,8 @@ def _format_test_deep_analysis(
         causes.append("[MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.")
     if "ORDER BY" in miss_cats:
         causes.append("[MISSING ORDER BY] Pengurutan hilang di Pred SQL.")
+    if "ORDER BY" in extra_cats:
+        causes.append("[EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.")
     if "LIMIT" in miss_cats or "LIMIT" in extra_cats:
         causes.append("[LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.")
     if not causes and row["ex"] == 0:
@@ -524,7 +526,7 @@ def _run_aggregate_analysis(eval_path: Path) -> None:
         block = text[block_start:block_end]
         row = _parse_block(block)
 
-        ignore_order_by = not eg._question_requires_order_by(row["question"])
+        ignore_order_by = False
         gold = eg.extract_components(row["gold_sql"], ignore_order_by=ignore_order_by)
         pred = eg.extract_components(row["pred_sql"], ignore_order_by=ignore_order_by)
 
@@ -670,7 +672,7 @@ def main() -> None:
         level, block, header = found
         row = _parse_block_full(block)
 
-        ignore_order_by = not eg._question_requires_order_by(row["question"])
+        ignore_order_by = False
         gold_comps = eg.extract_components(row["gold_sql"], ignore_order_by=ignore_order_by)
         pred_comps = eg.extract_components(row["pred_sql"], ignore_order_by=ignore_order_by)
         missing = gold_comps - pred_comps
@@ -703,12 +705,12 @@ def main() -> None:
         report_text = "\n".join(output_lines)
         print(report_text)
 
-        if args.out:
-            out_path = Path(args.out)
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_text(report_text + "\n", encoding="utf-8")
-            print(f"\nAnalisis ditulis ke: {out_path}")
-        elif bd_text is None:
+        out_path = Path(args.out) if args.out else PROJECT_ROOT / f"error_analysis_test_{target_id:02d}.txt"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(report_text + "\n", encoding="utf-8")
+        print(f"\nAnalisis ditulis ke: {out_path}")
+
+        if bd_text is None:
             print(
                 f"\n[Info] Tidak ada breakdown file untuk TEST {target_id:02d}. "
                 f"Jalankan: python test-growntruth/test_growntruth_type.py --show-test {target_id} "

@@ -31,11 +31,11 @@
       7
     ],
     [
-      "GROUP",
+      "LIMIT",
       5
     ],
     [
-      "LIMIT",
+      "GROUP",
       5
     ],
     [
@@ -197,11 +197,11 @@
       1
     ],
     [
-      "GROUP:employee_data.first_name",
+      "GROUP:employee_data.business_unit",
       1
     ],
     [
-      "GROUP:employee_data.business_unit",
+      "GROUP:employee_data.first_name",
       1
     ],
     [
@@ -287,19 +287,19 @@
       2
     ],
     [
-      "SEL:training_program_name",
-      1
-    ],
-    [
-      "SEL:training_date",
-      1
-    ],
-    [
       "SEL:training_duration_days",
       1
     ],
     [
       "SEL:training_outcome",
+      1
+    ],
+    [
+      "SEL:training_program_name",
+      1
+    ],
+    [
+      "SEL:training_date",
       1
     ],
     [
@@ -525,19 +525,19 @@
       ],
       "top_extra_components": [
         [
-          "SEL:training_program_name",
-          1
-        ],
-        [
-          "SEL:training_date",
-          1
-        ],
-        [
           "SEL:training_duration_days",
           1
         ],
         [
           "SEL:training_outcome",
+          1
+        ],
+        [
+          "SEL:training_program_name",
+          1
+        ],
+        [
+          "SEL:training_date",
           1
         ],
         [
@@ -571,11 +571,11 @@
           1
         ],
         [
-          "GROUP",
+          "LIMIT",
           1
         ],
         [
-          "LIMIT",
+          "GROUP",
           1
         ]
       ],
@@ -683,11 +683,11 @@
           1
         ],
         [
-          "GROUP:employee_data.division",
+          "LIMIT:10",
           1
         ],
         [
-          "LIMIT:10",
+          "GROUP:employee_data.division",
           1
         ]
       ]
@@ -705,11 +705,11 @@
       ],
       "extra_by_kind": [
         [
-          "LIMIT",
+          "ORDER",
           2
         ],
         [
-          "ORDER",
+          "LIMIT",
           2
         ],
         [
@@ -815,11 +815,11 @@
           1
         ],
         [
-          "GROUP:employee_data.first_name",
+          "GROUP:employee_data.business_unit",
           1
         ],
         [
-          "GROUP:employee_data.business_unit",
+          "GROUP:employee_data.first_name",
           1
         ],
         [

@@ -385,8 +385,12 @@ def _find_kw_top_level(sql: str, kw: str, start: int = 0) -> int:
 
         if depth == 0:
             if lowered.startswith(kw_l, i):
-                before_ok = i == 0 or not lowered[i - 1].isalnum()
-                after_ok = (i + len(kw_l) >= len(sql)) or not lowered[i + len(kw_l)].isalnum()
+                if kw_l == ";":
+                    before_ok = True
+                    after_ok = True
+                else:
+                    before_ok = i == 0 or not lowered[i - 1].isalnum()
+                    after_ok = (i + len(kw_l) >= len(sql)) or not lowered[i + len(kw_l)].isalnum()
                 if before_ok and after_ok:
                     return i
         i += 1

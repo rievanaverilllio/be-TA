@@ -19,8 +19,10 @@ from llama_cpp import Llama, LlamaGrammar
 # =========================
 # 1. Paths & configuration
 # =========================
-MODEL_PATH = Path(r"D:\Vann\TA (SKRIPSI)\Project\text2sql-cot\gguf-van\merged-llama3-instruct-sql.Q8_0.gguf")
 BASE = Path(__file__).resolve().parents[1]
+MODEL_PATH = BASE / "gguf-van" / "merged-llama3-instruct-sql.Q8_0.gguf"
+# if not MODEL_PATH.exists():
+#     MODEL_PATH = BASE / "model-gguf" / "merged-llama3-instruct-sql.Q8_0.gguf"
 DB_SQL_PATH = BASE / "db.sql"
 TEXT_INDEXING_PATH = BASE / "pre-processing-model" / "04-text_indexing.py"
 SCHEMA_DESC_DIR = BASE / "pre-processing-model" / "03-schema-description"
@@ -31,7 +33,7 @@ VECTOR_STORE_DIR = BASE / "pre-processing-model" / ".vector_store"
 # Training Dataset -> LLM Fine Tuned -> Runtime Loader
 # ====================================
 _llm: Optional[Llama] = None
-_llm_ctx = 4096  # default context size (can be overridden by CLI)
+_llm_ctx = 8192  # default context size 8192 (mencegah overflow context GGML_ASSERT)
 _last_preselected_tables: Optional[List[str]] = None
 _splade_mod = None
 _reasoning_grammar_cache: Dict[str, LlamaGrammar] = {}
@@ -111,7 +113,7 @@ def get_llm() -> Llama:
             model_path=str(MODEL_PATH),
             n_ctx=_llm_ctx,
             n_threads=8,
-            n_batch=2048,
+            n_batch=512,
             use_mlock=False,
             n_gpu_layers=0,
             verbose=False,
@@ -172,6 +174,11 @@ def _get_reasoning_grammar(
     limit: int,
 ) -> LlamaGrammar:
     """Build and cache dynamic grammar for constrained reasoning JSON output."""
+    # =========================================================================
+    # [THESIS CORE COMPONENT: JSON Grammar Constrained Generation]
+    # Digunakan untuk memaksa Llama-3.2-3B menghasilkan JSON yang 100% valid
+    # sehingga tidak terjadi error format saat penalaran semantik (CoT).
+    # =========================================================================
 
     schema = _build_reasoning_trace_json_schema(
         candidates=candidates,
@@ -215,16 +222,26 @@ def _get_sqlglot() -> Dict[str, Any]:
 # 3. SPLADE module utilities
 # =========================
 def _load_splade_module():
-    """Load the SPLADE helper module on demand."""
+    """Load the SPLADE helper module on demand with corruption recovery."""
 
     global _splade_mod
+    if _splade_mod is not None and not hasattr(_splade_mod, "load_schema_items"):
+        _splade_mod = None
+        sys.modules.pop("text_indexing_module", None)
+
     if _splade_mod is None:
         spec = importlib.util.spec_from_file_location("text_indexing_module", str(TEXT_INDEXING_PATH))
         if spec is None or spec.loader is None:
             raise ImportError(f"Tidak bisa memuat modul SPLADE dari: {TEXT_INDEXING_PATH}")
-        _splade_mod = importlib.util.module_from_spec(spec)
-        sys.modules["text_indexing_module"] = _splade_mod
-        spec.loader.exec_module(_splade_mod)
+        mod_temp = importlib.util.module_from_spec(spec)
+        sys.modules["text_indexing_module"] = mod_temp
+        try:
+            spec.loader.exec_module(mod_temp)
+            _splade_mod = mod_temp
+        except Exception as e:
+            _splade_mod = None
+            sys.modules.pop("text_indexing_module", None)
+            raise e
     return _splade_mod
 
 
@@ -422,6 +439,11 @@ def _load_db_schema_from_db_sql() -> Dict[str, set[str]]:
     return _db_sql_schema_cache
 
 
+# =========================================================================
+# [THESIS CORE COMPONENT: AST Parsing for Self-Correction Feedback]
+# Membedah query menggunakan AST (sqlglot) untuk mengekstrak tabel/kolom fiktif
+# sehingga pesan error (feedback) untuk Llama menjadi spesifik dan akurat.
+# =========================================================================
 def _parse_sql_ast(sql: str) -> tuple[Optional[Any], Optional[str]]:
     """Parse SQL into AST using sqlglot (MySQL dialect)."""
 
@@ -1324,7 +1346,7 @@ STEP 5 -- Final decision:
   [] advanced_aggregation_needed: true if HAVING clause is needed
 
 ---
-FEW-SHOT EXAMPLES (follow the compact S1/S2/S3/S4/S5 format):
+FEW-SHOT EXAMPLES:
 
 Example 1 (Easy -- single table, value mapping):
 Query: List first and last names of employees who resigned, sorted by start date.
@@ -1417,6 +1439,11 @@ _NESTED_PATTERNS: List[tuple[re.Pattern, str]] = [
 ]
 
 
+# =========================================================================
+# [THESIS CORE COMPONENT: Heuristic Override & Regex Detection]
+# Pendekatan aturan (rule-based) untuk mencegah halusinasi JOIN dan secara
+# otomatis mendeteksi kebutuhan subquery yang sering luput oleh LLM.
+# =========================================================================
 def _infer_nested_from_query(query: str) -> tuple[bool, str]:
     """Heuristic: detect if query likely requires a subquery and which pattern.
 
@@ -1914,6 +1941,12 @@ def _rank_columns_for_no_join(query: str, table: str, columns: Sequence[str]) ->
     return out
 
 
+# =========================================================================
+# [THESIS CORE COMPONENT: Context Normalization]
+# Memfilter jumlah kolom dan tabel secara heuristik setelah SPLADE
+# agar beban konteks pada prompt (ukuran prompt) menjadi jauh lebih efisien.
+# Termasuk fungsi _normalize_no_join_context dan _normalize_join_context.
+# =========================================================================
 def _normalize_no_join_context(
     *,
     query: str,

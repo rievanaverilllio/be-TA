@@ -1,0 +1,90 @@
+========================================================================
+DEEP ERROR ANALYSIS - TEST 30 [Medium]
+========================================================================
+
+[OVERVIEW]
+  Status       : [OK] CORRECT
+  Scores       : EX=1 | F1=1.0000 | P=1.0000 | R=1.0000
+  Components   : TP=2, FP=0, FN=0
+  Schema Valid : 1
+
+------------------------------------------------------------------------
+[QUERY]
+  How many applicants are there in total?
+
+------------------------------------------------------------------------
+[SQL COMPARISON]
+  GOLD:
+    SELECT COUNT(applicant_id) FROM recruitment_data;
+
+  PRED:
+    SELECT COUNT(rd.applicant_id) FROM recruitment_data AS rd;
+
+------------------------------------------------------------------------
+[COMPONENT MATCHING]
+
+  [OK] MATCHED (2):
+      [AGGREGATION           ] SEL:count(applicant_id)
+      [FROM / TABLE          ] TABLE:recruitment_data
+
+  (Semua komponen SQL cocok)
+
+------------------------------------------------------------------------
+[ERROR ROOT CAUSE ANALYSIS]
+
+  [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE (dari breakdown file)]
+
+  Allowed Tables (2): recruitment_data, employee_engagement
+  SPLADE Candidates Raw (20):
+      1. recruitment_data.city
+      2. recruitment_data.country
+      3. recruitment_data.applicant_id
+      4. recruitment_data.state
+      5. recruitment_data.first_name
+      6. recruitment_data.phone_number
+      7. recruitment_data.last_name
+      8. recruitment_data.date_of_birth
+      9. recruitment_data.gender
+     10. recruitment_data.job_title
+     11. recruitment_data.application_date
+     12. recruitment_data.email
+     13. recruitment_data.education_level
+     14. recruitment_data.address
+     15. recruitment_data.desired_salary
+     16. recruitment_data.zip_code
+     17. recruitment_data.years_of_experience
+     18. recruitment_data.status
+     19. employee_engagement.satisfaction_score
+     20. employee_engagement.engagement_score
+  Final Columns After Reasoning (12): recruitment_data.applicant_id, recruitment_data.state, recruitment_data.status, recruitment_data.city, recruitment_data.email, recruitment_data.gender, recruitment_data.country, recruitment_data.address, recruitment_data.zip_code, recruitment_data.last_name, recruitment_data.job_title, recruitment_data.updated_at
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION - CoT REASONING TRACE (dari breakdown file)]
+
+  intent                     : Total applicants
+  required_tables            : ['recruitment_data']
+  join_needed                : False
+  nested_needed              : False
+  nested_pattern             : none
+  advanced_aggregation_needed: False
+  reasoning_steps:
+    [S1] Identifikasi output yang diinginkan
+               want count(applicant_id)
+        [S2] Tentukan strategi query (join/nested/agregasi)
+               recruitment_data only
+        [S3] Pilih tabel dan kolom relevan
+               applicant_id(count)
+        [S4] Susun kondisi filter / subquery
+               no subquery
+        [S5] Ringkasan flag reasoning (join/nested/agg)
+               join=F,nested=F,agg=T
+
+------------------------------------------------------------------------
+[REASONING vs GOLD SQL DIAGNOSIS]
+
+  [OK] Tidak ada perbedaan signifikan antara CoT reasoning dan Gold SQL (structural).
+
+========================================================================
