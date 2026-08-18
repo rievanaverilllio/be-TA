@@ -1,0 +1,1746 @@
+========================================================================
+  PER-TEST DETAILS — MODE: ONLY_SPLADE
+  Generated : 2026-08-17 03:50:30
+  Total     : 60 tests
+========================================================================
+
+[✓] TEST 01  [Easy]
+------------------------------------------------------------------------
+  question    : Show the first name and last name of employees in state 'MA'.
+  gold_sql    : SELECT first_name, last_name FROM employee_data WHERE state = 'MA';
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.state = 'MA';
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=4, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1388.672
+    SPLADE Retrieval  : 11.194
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 490.037
+    SQL Gen (correct) : 887.427
+    SQL Gen (total)   : 1377.464
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 02  [Easy]
+------------------------------------------------------------------------
+  question    : Show the 10 training records with the highest cost.
+  gold_sql    : SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;
+  pred_sql    : SELECT td.training_cost, ed.first_name, ed.last_name FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id ORDER BY td.training_cost DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.3077 | P=0.2500 | R=0.4000
+  COMPONENTS  : TP=2, FP=6, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1296.529
+    SPLADE Retrieval  : 8.436
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 347.889
+    SQL Gen (correct) : 940.194
+    SQL Gen (total)   : 1288.083
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 03  [Easy]
+------------------------------------------------------------------------
+  question    : Show the top 10 employee IDs and their work life balance scores.
+  gold_sql    : SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.last_name, ee.work_life_balance_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id ORDER BY ee.work_life_balance_score DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.3077 | P=0.2500 | R=0.4000
+  COMPONENTS  : TP=2, FP=6, FN=3
+  SCHEMA      : INVALID  [unknown_qualified_column]
+
+  LATENCY (s)
+    Total             : 965.676
+    SPLADE Retrieval  : 8.568
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 203.066
+    SQL Gen (correct) : 754.030
+    SQL Gen (total)   : 957.096
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : unknown_qualified_column
+
+[✓] TEST 04  [Easy]
+------------------------------------------------------------------------
+  question    : List the ID, first name, last name of 20 active employees (where exit date is null).
+  gold_sql    : SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;
+  pred_sql    : SELECT ed.emp_id, ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.exit_date IS NULL LIMIT 20;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=6, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1085.740
+    SPLADE Retrieval  : 8.566
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 195.374
+    SQL Gen (correct) : 881.787
+    SQL Gen (total)   : 1077.161
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 05  [Easy]
+------------------------------------------------------------------------
+  question    : List the employee ID and training date for the 10 most expensive training sessions.
+  gold_sql    : SELECT employee_id, training_date FROM training_and_development ORDER BY training_cost DESC LIMIT 10;
+  pred_sql    : SELECT td.id, td.training_date FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id ORDER BY SUM(td.training_cost) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.3333 | P=0.2857 | R=0.4000
+  COMPONENTS  : TP=2, FP=5, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 314.999
+    SPLADE Retrieval  : 8.456
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 306.531
+    SQL Gen (total)   : 306.531
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 06  [Easy]
+------------------------------------------------------------------------
+  question    : Show the training program name and outcome where location is 'Port Greg'.
+  gold_sql    : SELECT training_program_name, training_outcome FROM training_and_development WHERE location = 'Port Greg';
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.location_code = 'Port Greg' AND td.training_outcome IN ( SELECT ed.first_name FROM employee_data AS ed );
+
+  SCORE       : EX=FAIL | F1=0.1818 | P=0.1429 | R=0.2500
+  COMPONENTS  : TP=1, FP=6, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1158.612
+    SPLADE Retrieval  : 8.468
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 253.252
+    SQL Gen (correct) : 896.878
+    SQL Gen (total)   : 1150.129
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 07  [Easy]
+------------------------------------------------------------------------
+  question    : Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.
+  gold_sql    : SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;
+  pred_sql    : SELECT rd.applicant_id, rd.desired_salary FROM recruitment_data AS rd ORDER BY rd.desired_salary DESC LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=5, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1024.042
+    SPLADE Retrieval  : 8.666
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 267.947
+    SQL Gen (correct) : 747.422
+    SQL Gen (total)   : 1015.369
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 08  [Easy]
+------------------------------------------------------------------------
+  question    : List the first name and email of employees whose title includes 'Software Engineer'.
+  gold_sql    : SELECT first_name, ad_email FROM employee_data WHERE title LIKE '%Software Engineer%';
+  pred_sql    : SELECT ed.first_name, ed.ad_email FROM employee_data AS ed JOIN recruitment_data AS rd ON rd.email = ed.ad_email WHERE ed.title LIKE '%Software Engineer%';
+
+  SCORE       : EX=FAIL | F1=0.2000 | P=0.1667 | R=0.2500
+  COMPONENTS  : TP=1, FP=5, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 937.475
+    SPLADE Retrieval  : 8.452
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 489.421
+    SQL Gen (correct) : 439.591
+    SQL Gen (total)   : 929.011
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 09  [Easy]
+------------------------------------------------------------------------
+  question    : Show the first name and last name of active employees.
+  gold_sql    : SELECT first_name, last_name FROM employee_data WHERE employee_status = 'Active';
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.employee_status = 'Active';
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=4, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 257.000
+    SPLADE Retrieval  : 8.370
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 248.627
+    SQL Gen (total)   : 248.627
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 10  [Easy]
+------------------------------------------------------------------------
+  question    : List the first and last names of contract workers with 'Unk' termination type.
+  gold_sql    : SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_type = 'Contract';
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.termination_type = 'Unk' AND ed.employee_type = 'Contract';
+
+  SCORE       : EX=PASS | F1=0.1667 | P=0.1429 | R=0.2000
+  COMPONENTS  : TP=1, FP=6, FN=4
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 653.526
+    SPLADE Retrieval  : 8.851
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 202.687
+    SQL Gen (correct) : 441.982
+    SQL Gen (total)   : 644.668
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 11  [Easy]
+------------------------------------------------------------------------
+  question    : Show 10 unique states from the recruitment data in alphabetical order.
+  gold_sql    : SELECT DISTINCT state FROM recruitment_data ORDER BY state ASC LIMIT 10;
+  pred_sql    : SELECT DISTINCT rd.state FROM recruitment_data AS rd ORDER BY rd.state ASC LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=3, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1014.515
+    SPLADE Retrieval  : 8.381
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 370.356
+    SQL Gen (correct) : 635.771
+    SQL Gen (total)   : 1006.127
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 12  [Easy]
+------------------------------------------------------------------------
+  question    : Show the first name and start date of employees hired after 2021-01-01.
+  gold_sql    : SELECT first_name, start_date FROM employee_data WHERE start_date > '2021-01-01';
+  pred_sql    : SELECT ed.first_name, ed.start_date FROM employee_data AS ed WHERE ed.exit_date > '2021-01-01' AND ed.employee_status = 'Active';
+
+  SCORE       : EX=FAIL | F1=0.6667 | P=0.6000 | R=0.7500
+  COMPONENTS  : TP=3, FP=2, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1404.958
+    SPLADE Retrieval  : 9.031
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 495.628
+    SQL Gen (correct) : 900.272
+    SQL Gen (total)   : 1395.900
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 13  [Easy]
+------------------------------------------------------------------------
+  question    : Show the employee ID and engagement score for 10 survey records.
+  gold_sql    : SELECT employee_id, engagement_score FROM employee_engagement LIMIT 10;
+  pred_sql    : SELECT ed.emp_id, ee.engagement_score FROM employee_engagement AS ee JOIN employee_data AS ed ON ee.employee_id = ed.emp_id LIMIT 10;
+
+  SCORE       : EX=PASS | F1=0.4000 | P=0.3333 | R=0.5000
+  COMPONENTS  : TP=2, FP=4, FN=2
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 312.109
+    SPLADE Retrieval  : 12.620
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 299.469
+    SQL Gen (total)   : 299.469
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 14  [Easy]
+------------------------------------------------------------------------
+  question    : Show the first name and last name of the 5 oldest employees based on date of birth.
+  gold_sql    : SELECT first_name, last_name FROM employee_data ORDER BY dob ASC LIMIT 5;
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed ORDER BY ed.dob ASC LIMIT 5;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=5, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1154.252
+    SPLADE Retrieval  : 9.208
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 243.038
+    SQL Gen (correct) : 901.980
+    SQL Gen (total)   : 1145.018
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 15  [Easy]
+------------------------------------------------------------------------
+  question    : List all unique pay zones from employee data.
+  gold_sql    : SELECT DISTINCT pay_zone FROM employee_data;
+  pred_sql    : SELECT DISTINCT ed.pay_zone FROM employee_data AS ed;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=2, FP=0, FN=0
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  LATENCY (s)
+    Total             : 1846.939
+    SPLADE Retrieval  : 8.582
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 492.988
+    SQL Gen (correct) : 1345.341
+    SQL Gen (total)   : 1838.329
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✓] TEST 16  [Medium]
+------------------------------------------------------------------------
+  question    : How many employees are there in total?
+  gold_sql    : SELECT COUNT(emp_id) FROM employee_data;
+  pred_sql    : SELECT COUNT(ed.emp_id) FROM employee_data AS ed;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=2, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 622.441
+    SPLADE Retrieval  : 8.624
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 276.040
+    SQL Gen (correct) : 337.762
+    SQL Gen (total)   : 613.802
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 17  [Medium]
+------------------------------------------------------------------------
+  question    : How many engagement surveys were taken on each date?
+  gold_sql    : SELECT survey_date, COUNT(id) FROM employee_engagement GROUP BY survey_date;
+  pred_sql    : SELECT ed.dob FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.dob ORDER BY ed.dob DESC LIMIT 5;
+
+  SCORE       : EX=FAIL | F1=0.2000 | P=0.1667 | R=0.2500
+  COMPONENTS  : TP=1, FP=5, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 965.716
+    SPLADE Retrieval  : 8.792
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 504.134
+    SQL Gen (correct) : 452.769
+    SQL Gen (total)   : 956.903
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 18  [Medium]
+------------------------------------------------------------------------
+  question    : Show the first name, last name, and satisfaction score for employees with an engagement score of 5.
+  gold_sql    : SELECT employee_data.first_name, employee_data.last_name, employee_engagement.satisfaction_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = 5;
+  pred_sql    : SELECT ed.first_name, ed.last_name, ee.satisfaction_score FROM employee_engagement AS ee JOIN employee_data AS ed ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 5;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=7, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 309.287
+    SPLADE Retrieval  : 8.843
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 300.440
+    SQL Gen (total)   : 300.440
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 19  [Medium]
+------------------------------------------------------------------------
+  question    : List the employee's first name, last name, and training cost for the top 10 most expensive training records.
+  gold_sql    : SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_cost FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id ORDER BY training_and_development.training_cost DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.last_name, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.first_name ORDER BY SUM(td.training_cost) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.7059 | P=0.6667 | R=0.7500
+  COMPONENTS  : TP=6, FP=3, FN=2
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 265.398
+    SPLADE Retrieval  : 8.766
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 256.621
+    SQL Gen (total)   : 256.621
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 20  [Medium]
+------------------------------------------------------------------------
+  question    : What is the average training cost for each training outcome?
+  gold_sql    : SELECT training_outcome, AVG(training_cost) FROM training_and_development GROUP BY training_outcome;
+  pred_sql    : SELECT td.training_outcome, AVG(td.training_cost) AS avg_training_cost FROM training_and_development AS td GROUP BY td.training_outcome;
+
+  SCORE       : EX=FAIL | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=4, FP=0, FN=0
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  LATENCY (s)
+    Total             : 1862.111
+    SPLADE Retrieval  : 8.710
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 500.708
+    SQL Gen (correct) : 1352.672
+    SQL Gen (total)   : 1853.380
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✓] TEST 21  [Medium]
+------------------------------------------------------------------------
+  question    : How many training sessions resulted in each outcome?
+  gold_sql    : SELECT training_outcome, COUNT(id) FROM training_and_development GROUP BY training_outcome;
+  pred_sql    : SELECT td.training_outcome, COUNT(td.id) FROM training_and_development AS td JOIN employee_engagement AS ee ON td.employee_id = ee.employee_id GROUP BY td.training_outcome;
+
+  SCORE       : EX=PASS | F1=0.2000 | P=0.1667 | R=0.2500
+  COMPONENTS  : TP=1, FP=5, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1136.921
+    SPLADE Retrieval  : 8.712
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 505.855
+    SQL Gen (correct) : 622.343
+    SQL Gen (total)   : 1128.197
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 22  [Medium]
+------------------------------------------------------------------------
+  question    : Show the first name and engagement score for 10 employees.
+  gold_sql    : SELECT employee_data.first_name, employee_engagement.engagement_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id ORDER BY ee.engagement_score DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=6, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 457.304
+    SPLADE Retrieval  : 8.667
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 448.633
+    SQL Gen (total)   : 448.633
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 23  [Medium]
+------------------------------------------------------------------------
+  question    : How many engagement surveys have a satisfaction score of 5?
+  gold_sql    : SELECT COUNT(id) FROM employee_engagement WHERE satisfaction_score = 5;
+  pred_sql    : SELECT COUNT(ee.id) FROM employee_engagement AS ee JOIN recruitment_data AS rd ON ee.employee_id = rd.applicant_id WHERE ee.satisfaction_score = 5;
+
+  SCORE       : EX=PASS | F1=0.2500 | P=0.2000 | R=0.3333
+  COMPONENTS  : TP=1, FP=4, FN=2
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  LATENCY (s)
+    Total             : 1858.888
+    SPLADE Retrieval  : 8.574
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 496.824
+    SQL Gen (correct) : 1353.451
+    SQL Gen (total)   : 1850.275
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✗] TEST 24  [Medium]
+------------------------------------------------------------------------
+  question    : Show the employee's first name, last name, and training program name for 10 training records.
+  gold_sql    : SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_program_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.last_name, td.training_program_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id ORDER BY td.id DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=7, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 274.314
+    SPLADE Retrieval  : 8.802
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 265.508
+    SQL Gen (total)   : 265.508
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 25  [Medium]
+------------------------------------------------------------------------
+  question    : Show the top 10 active employees with the highest engagement scores, including their first name and engagement score.
+  gold_sql    : SELECT employee_data.first_name, employee_engagement.engagement_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.engagement_score DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.current_employee_rating, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.employee_status = 'Active' ORDER BY ee.engagement_score DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.9412 | P=0.8889 | R=1.0000
+  COMPONENTS  : TP=8, FP=1, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1280.499
+    SPLADE Retrieval  : 8.586
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 334.212
+    SQL Gen (correct) : 937.682
+    SQL Gen (total)   : 1271.895
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 26  [Medium]
+------------------------------------------------------------------------
+  question    : Show the employee's first name, division, and survey date for the 10 most recent surveys.
+  gold_sql    : SELECT employee_data.first_name, employee_data.division, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id ORDER BY employee_engagement.survey_date DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name , ed.division , ee.survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id ORDER BY ee.survey_date DESC LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=8, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 259.445
+    SPLADE Retrieval  : 8.611
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 250.830
+    SQL Gen (total)   : 250.830
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 27  [Medium]
+------------------------------------------------------------------------
+  question    : How many applicants are there for each education level?
+  gold_sql    : SELECT education_level, COUNT(applicant_id) FROM recruitment_data GROUP BY education_level;
+  pred_sql    : SELECT rd.education_level, COUNT(rd.applicant_id) FROM recruitment_data AS rd JOIN training_and_development AS td ON rd.applicant_id = td.employee_id GROUP BY rd.education_level;
+
+  SCORE       : EX=PASS | F1=0.2000 | P=0.1667 | R=0.2500
+  COMPONENTS  : TP=1, FP=5, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 502.160
+    SPLADE Retrieval  : 8.872
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 493.284
+    SQL Gen (total)   : 493.284
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 28  [Medium]
+------------------------------------------------------------------------
+  question    : How many engagement surveys have an engagement score of 1?
+  gold_sql    : SELECT COUNT(id) FROM employee_engagement WHERE engagement_score = 1;
+  pred_sql    : SELECT COUNT(ee.id) FROM employee_engagement AS ee WHERE ee.engagement_score = 1;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=3, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 676.951
+    SPLADE Retrieval  : 9.040
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 398.104
+    SQL Gen (correct) : 269.801
+    SQL Gen (total)   : 667.905
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 29  [Medium]
+------------------------------------------------------------------------
+  question    : What is the total training cost for each division?
+  gold_sql    : SELECT employee_data.division, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.division;
+  pred_sql    : SELECT td.training_cost, ed.division FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id GROUP BY ed.division ORDER BY SUM(td.training_cost) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.7692 | P=0.7143 | R=0.8333
+  COMPONENTS  : TP=5, FP=2, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 234.095
+    SPLADE Retrieval  : 8.601
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 225.489
+    SQL Gen (total)   : 225.489
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.7500
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 30  [Medium]
+------------------------------------------------------------------------
+  question    : How many applicants are there in total?
+  gold_sql    : SELECT COUNT(applicant_id) FROM recruitment_data;
+  pred_sql    : SELECT COUNT(rd.applicant_id) FROM recruitment_data AS rd;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=2, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 828.064
+    SPLADE Retrieval  : 8.582
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 493.634
+    SQL Gen (correct) : 325.843
+    SQL Gen (total)   : 819.477
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 31  [Hard]
+------------------------------------------------------------------------
+  question    : Show the pay zones that have more than 20 employees and their maximum current employee rating.
+  gold_sql    : SELECT pay_zone, MAX(current_employee_rating) FROM employee_data GROUP BY pay_zone HAVING COUNT(emp_id) > 20;
+  pred_sql    : SELECT ed.employee_classification_type, MAX(ed.current_employee_rating) AS max_current_rating FROM employee_data AS ed GROUP BY ed.pay_zone HAVING COUNT(ed.emp_id) > 20;
+
+  SCORE       : EX=FAIL | F1=0.7500 | P=0.7500 | R=0.7500
+  COMPONENTS  : TP=3, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1434.198
+    SPLADE Retrieval  : 8.613
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 528.791
+    SQL Gen (correct) : 896.770
+    SQL Gen (total)   : 1425.562
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 32  [Hard]
+------------------------------------------------------------------------
+  question    : Find the IDs of employees who attended more than 3 training sessions and have an average training duration over 10 days.
+  gold_sql    : SELECT employee_id FROM training_and_development GROUP BY employee_id HAVING COUNT(id) > 3 AND AVG(training_duration_days) > 10;
+  pred_sql    : SELECT ed.emp_id FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id HAVING COUNT(td.id) > 3 AND AVG(td.training_duration_days) > 10;
+
+  SCORE       : EX=PASS | F1=0.2500 | P=0.2000 | R=0.3333
+  COMPONENTS  : TP=1, FP=4, FN=2
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1456.565
+    SPLADE Retrieval  : 9.137
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 515.907
+    SQL Gen (correct) : 931.502
+    SQL Gen (total)   : 1447.408
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : in_subquery
+    heuristic_override: N
+
+[✗] TEST 33  [Hard]
+------------------------------------------------------------------------
+  question    : Show the first name and total training cost for employees whose total cost exceeds 500, ordered from highest to lowest.
+  gold_sql    : SELECT employee_data.first_name, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.first_name HAVING SUM(training_and_development.training_cost) > 500 ORDER BY SUM(training_and_development.training_cost) DESC;
+  pred_sql    : SELECT ed.first_name, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.first_name ORDER BY SUM(td.training_cost) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.8000 | P=0.7500 | R=0.8571
+  COMPONENTS  : TP=6, FP=2, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 256.528
+    SPLADE Retrieval  : 8.614
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 247.909
+    SQL Gen (total)   : 247.909
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.7500
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 34  [Hard]
+------------------------------------------------------------------------
+  question    : Show the first name, department, and total training cost for the 10 employees with the highest total training costs.
+  gold_sql    : SELECT employee_data.first_name, employee_data.department_type, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.first_name, employee_data.department_type ORDER BY SUM(training_and_development.training_cost) DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.department_type, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.first_name ORDER BY SUM(td.training_cost) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.9474 | P=1.0000 | R=0.9000
+  COMPONENTS  : TP=9, FP=0, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1221.222
+    SPLADE Retrieval  : 8.557
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 271.844
+    SQL Gen (correct) : 940.808
+    SQL Gen (total)   : 1212.652
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 35  [Hard]
+------------------------------------------------------------------------
+  question    : Find the most recent survey date for each employee. Show the top 10 latest dates along with the employee's first name.
+  gold_sql    : SELECT employee_data.first_name, MAX(employee_engagement.survey_date) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name ORDER BY MAX(employee_engagement.survey_date) DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ee.survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id ORDER BY ee.survey_date DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.6667 | P=0.7143 | R=0.6250
+  COMPONENTS  : TP=5, FP=2, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 953.418
+    SPLADE Retrieval  : 8.697
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 497.246
+    SQL Gen (correct) : 447.469
+    SQL Gen (total)   : 944.715
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 36  [Hard]
+------------------------------------------------------------------------
+  question    : Which 3 job functions have the highest average current employee rating?
+  gold_sql    : SELECT job_function_description, AVG(current_employee_rating) FROM employee_data GROUP BY job_function_description ORDER BY AVG(current_employee_rating) DESC LIMIT 3;
+  pred_sql    : SELECT ed.employee_classification_type, ed.title, ed.current_employee_rating FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.title ORDER BY ed.current_employee_rating DESC LIMIT 3;
+
+  SCORE       : EX=FAIL | F1=0.2667 | P=0.2222 | R=0.3333
+  COMPONENTS  : TP=2, FP=7, FN=4
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1450.052
+    SPLADE Retrieval  : 8.704
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 512.049
+    SQL Gen (correct) : 929.288
+    SQL Gen (total)   : 1441.337
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 37  [Hard]
+------------------------------------------------------------------------
+  question    : Show the first name, business unit, and maximum engagement score for the top 10 employees with the highest engagement scores.
+  gold_sql    : SELECT employee_data.first_name, employee_data.business_unit, MAX(employee_engagement.engagement_score) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name, employee_data.business_unit ORDER BY MAX(employee_engagement.engagement_score) DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.business_unit, MAX(ee.engagement_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.business_unit ORDER BY MAX(ee.engagement_score) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.9474 | P=1.0000 | R=0.9000
+  COMPONENTS  : TP=9, FP=0, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1158.853
+    SPLADE Retrieval  : 8.597
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 414.746
+    SQL Gen (correct) : 735.496
+    SQL Gen (total)   : 1150.242
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 38  [Hard]
+------------------------------------------------------------------------
+  question    : Which states have an average employee engagement score strictly greater than 4?
+  gold_sql    : SELECT employee_data.state FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.state HAVING AVG(employee_engagement.engagement_score) > 4;
+  pred_sql    : SELECT ed.state, AVG(ee.satisfaction_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.state HAVING AVG(ee.satisfaction_score) > 4;
+
+  SCORE       : EX=FAIL | F1=0.7273 | P=0.6667 | R=0.8000
+  COMPONENTS  : TP=4, FP=2, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1459.247
+    SPLADE Retrieval  : 8.633
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 512.546
+    SQL Gen (correct) : 938.055
+    SQL Gen (total)   : 1450.601
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : having_subquery
+    heuristic_override: N
+
+[✓] TEST 39  [Hard]
+------------------------------------------------------------------------
+  question    : Which locations hosted more than 5 training sessions? Show the location and session count.
+  gold_sql    : SELECT location, COUNT(id) FROM training_and_development GROUP BY location HAVING COUNT(id) > 5;
+  pred_sql    : SELECT td.location , COUNT(td.id) FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id GROUP BY td.location HAVING COUNT(td.id) > 5;
+
+  SCORE       : EX=PASS | F1=0.2000 | P=0.1667 | R=0.2500
+  COMPONENTS  : TP=1, FP=5, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 218.054
+    SPLADE Retrieval  : 9.751
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 208.297
+    SQL Gen (total)   : 208.297
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 40  [Hard]
+------------------------------------------------------------------------
+  question    : Show the top 5 supervisors with the most employees, including the supervisor's name and employee count.
+  gold_sql    : SELECT supervisor, COUNT(emp_id) FROM employee_data GROUP BY supervisor ORDER BY COUNT(emp_id) DESC LIMIT 5;
+  pred_sql    : SELECT DISTINCT ed.supervisor FROM employee_data AS ed GROUP BY ed.supervisor ORDER BY COUNT(ed.emp_id) DESC LIMIT 5;
+
+  SCORE       : EX=FAIL | F1=0.7273 | P=0.8000 | R=0.6667
+  COMPONENTS  : TP=4, FP=1, FN=2
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 834.189
+    SPLADE Retrieval  : 9.527
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 205.017
+    SQL Gen (correct) : 619.612
+    SQL Gen (total)   : 824.630
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✓] TEST 41  [Hard]
+------------------------------------------------------------------------
+  question    : Which marital status groups have an average satisfaction score above 3.5?
+  gold_sql    : SELECT employee_data.marital_desc FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.marital_desc HAVING AVG(employee_engagement.satisfaction_score) > 3.5;
+  pred_sql    : SELECT ed.marital_desc, AVG(ee.satisfaction_score) FROM employee_engagement AS ee JOIN employee_data AS ed ON ee.employee_id = ed.emp_id GROUP BY ed.marital_desc HAVING AVG(ee.satisfaction_score) > 3.5;
+
+  SCORE       : EX=PASS | F1=0.9091 | P=0.8333 | R=1.0000
+  COMPONENTS  : TP=5, FP=1, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1236.569
+    SPLADE Retrieval  : 12.341
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 287.286
+    SQL Gen (correct) : 936.906
+    SQL Gen (total)   : 1224.192
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.6000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 42  [Hard]
+------------------------------------------------------------------------
+  question    : Which job titles in recruitment have an average desired salary above 70000? Sort by highest average salary.
+  gold_sql    : SELECT job_title, AVG(desired_salary) FROM recruitment_data GROUP BY job_title HAVING AVG(desired_salary) > 70000 ORDER BY AVG(desired_salary) DESC;
+  pred_sql    : SELECT rd.job_title, AVG(rd.desired_salary) AS avg_desired FROM recruitment_data AS rd GROUP BY rd.job_title HAVING AVG(rd.desired_salary) > 70000 ORDER BY AVG(rd.desired_salary) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.9091 | P=0.8333 | R=1.0000
+  COMPONENTS  : TP=5, FP=1, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1440.291
+    SPLADE Retrieval  : 8.547
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 508.382
+    SQL Gen (correct) : 923.333
+    SQL Gen (total)   : 1431.715
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 43  [Hard]
+------------------------------------------------------------------------
+  question    : Which division has the lowest average work life balance score, considering only divisions with at least 10 survey responses?
+  gold_sql    : SELECT employee_data.division FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.division HAVING COUNT(employee_engagement.id) >= 10 ORDER BY AVG(employee_engagement.work_life_balance_score) ASC LIMIT 1;
+  pred_sql    : SELECT ed.division, AVG(ee.work_life_balance_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.division HAVING COUNT(ee.id) >= 10 ORDER BY AVG(ee.work_life_balance_score) ASC LIMIT 1;
+
+  SCORE       : EX=FAIL | F1=0.9333 | P=0.8750 | R=1.0000
+  COMPONENTS  : TP=7, FP=1, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1402.186
+    SPLADE Retrieval  : 8.573
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 459.145
+    SQL Gen (correct) : 934.442
+    SQL Gen (total)   : 1393.587
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.6000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 44  [Hard]
+------------------------------------------------------------------------
+  question    : Which business units have an average satisfaction score below 3? Show the unit and average score.
+  gold_sql    : SELECT employee_data.business_unit, AVG(employee_engagement.satisfaction_score) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.business_unit HAVING AVG(employee_engagement.satisfaction_score) < 3;
+  pred_sql    : SELECT ed.business_unit, AVG(ee.satisfaction_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.business_unit HAVING AVG(ee.satisfaction_score) < 3;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=6, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 762.950
+    SPLADE Retrieval  : 8.695
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 247.026
+    SQL Gen (correct) : 507.211
+    SQL Gen (total)   : 754.237
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.7500
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 45  [Hard]
+------------------------------------------------------------------------
+  question    : Show the employee ID and training session count for the 10 employees who attended the most trainings.
+  gold_sql    : SELECT employee_data.emp_id, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.emp_id ORDER BY COUNT(training_and_development.id) DESC LIMIT 10;
+  pred_sql    : SELECT ed.emp_id, COUNT(td.id) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id ORDER BY COUNT(td.id) DESC LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=8, FP=0, FN=0
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1336.669
+    SPLADE Retrieval  : 8.682
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 520.476
+    SQL Gen (correct) : 807.492
+    SQL Gen (total)   : 1327.968
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.6667
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=False [✗]
+    nested_pattern    : in_subquery
+    heuristic_override: N
+
+[✗] TEST 46  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first name of the employee in the 'Engineers' division with the highest training cost in that division.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE employee_data.division = 'Engineers' AND training_and_development.training_cost = (SELECT MAX(training_and_development.training_cost) FROM training_and_development JOIN employee_data ON training_and_development.employee_id = employee_data.emp_id WHERE employee_data.division = 'Engineers');
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.division = 'Engineers' ORDER BY SUM(td.training_cost) DESC LIMIT 1;
+
+  SCORE       : EX=FAIL | F1=0.7692 | P=0.7143 | R=0.8333
+  COMPONENTS  : TP=5, FP=2, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1267.797
+    SPLADE Retrieval  : 8.435
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 522.760
+    SQL Gen (correct) : 736.590
+    SQL Gen (total)   : 1259.350
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 47  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : List the emails of applicants who have more experience years than applicant 1005.
+  gold_sql    : SELECT email FROM recruitment_data WHERE years_of_experience > (SELECT years_of_experience FROM recruitment_data WHERE applicant_id = 1005);
+  pred_sql    : SELECT rd.email FROM recruitment_data AS rd WHERE rd.years_of_experience > (SELECT rd2.years_of_experience FROM recruitment_data AS rd2 WHERE rd2.applicant_id = 1005);
+
+  SCORE       : EX=PASS | F1=0.6667 | P=0.6667 | R=0.6667
+  COMPONENTS  : TP=2, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 948.918
+    SPLADE Retrieval  : 8.496
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 380.769
+    SQL Gen (correct) : 559.636
+    SQL Gen (total)   : 940.406
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 48  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Find the first names of employees whose training cost is exactly the minimum recorded training cost.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost = (SELECT MIN(training_cost) FROM training_and_development);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td ORDER BY td.training_cost ASC LIMIT 1);
+
+  SCORE       : EX=PASS | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1366.076
+    SPLADE Retrieval  : 8.634
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 517.808
+    SQL Gen (correct) : 839.615
+    SQL Gen (total)   : 1357.423
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 49  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Find the IDs of employees who have a current rating higher than the company average.
+  gold_sql    : SELECT emp_id FROM employee_data WHERE current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data);
+  pred_sql    : SELECT ed.emp_id FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.current_employee_rating > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2);
+
+  SCORE       : EX=PASS | F1=0.2500 | P=0.2000 | R=0.3333
+  COMPONENTS  : TP=1, FP=4, FN=2
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 520.610
+    SPLADE Retrieval  : 8.805
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 511.800
+    SQL Gen (total)   : 511.800
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 50  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first name of employees with a satisfaction score lower than the average of all active employees.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.satisfaction_score < (SELECT AVG(employee_engagement.satisfaction_score) FROM employee_engagement JOIN employee_data ON employee_engagement.employee_id = employee_data.emp_id WHERE employee_data.employee_status = 'Active');
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.satisfaction_score < (SELECT AVG(ee2.satisfaction_score) FROM employee_engagement AS ee2 JOIN employee_data AS ed2 ON ee2.employee_id = ed2.emp_id WHERE ed2.employee_status = 'Active');
+
+  SCORE       : EX=PASS | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 518.784
+    SPLADE Retrieval  : 8.646
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 510.131
+    SQL Gen (total)   : 510.131
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 51  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Find the first names of employees whose engagement score equals the maximum recorded score.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = (SELECT MAX(engagement_score) FROM employee_engagement);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = (SELECT MAX(ee2.engagement_score) FROM employee_engagement AS ee2);
+
+  SCORE       : EX=PASS | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 225.755
+    SPLADE Retrieval  : 8.702
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 217.048
+    SQL Gen (total)   : 217.048
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 52  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first name of the employee with the longest training duration.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_duration_days = (SELECT MAX(training_duration_days) FROM training_and_development);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id ORDER BY td.training_duration_days DESC LIMIT 1;
+
+  SCORE       : EX=FAIL | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 200.857
+    SPLADE Retrieval  : 8.576
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 192.277
+    SQL Gen (total)   : 192.277
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+
+[✗] TEST 53  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Which states have an average employee rating higher than the average rating in 'MA'?
+  gold_sql    : SELECT state FROM employee_data GROUP BY state HAVING AVG(current_employee_rating) > (SELECT AVG(current_employee_rating) FROM employee_data WHERE state = 'MA');
+  pred_sql    : SELECT ed.state, AVG(ed.current_employee_rating) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.state != 'MA' GROUP BY ed.state HAVING AVG(ed.current_employee_rating) > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2 WHERE ed2.state = 'MA');
+
+  SCORE       : EX=FAIL | F1=0.2000 | P=0.1429 | R=0.3333
+  COMPONENTS  : TP=1, FP=6, FN=2
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1509.508
+    SPLADE Retrieval  : 8.655
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 516.055
+    SQL Gen (correct) : 984.734
+    SQL Gen (total)   : 1500.789
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 54  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : What is the business unit of the employee with the lowest current rating?
+  gold_sql    : SELECT business_unit FROM employee_data WHERE current_employee_rating = (SELECT MIN(current_employee_rating) FROM employee_data);
+  pred_sql    : SELECT ed.business_unit FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.current_employee_rating = (SELECT MIN(ed2.current_employee_rating) FROM employee_data AS ed2);
+
+  SCORE       : EX=PASS | F1=0.2500 | P=0.2000 | R=0.3333
+  COMPONENTS  : TP=1, FP=4, FN=2
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1198.705
+    SPLADE Retrieval  : 14.010
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 380.478
+    SQL Gen (correct) : 804.164
+    SQL Gen (total)   : 1184.642
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 55  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : List the first names of employees whose training cost is above average.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost > (SELECT AVG(training_cost) FROM training_and_development);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.current_employee_rating > (SELECT AVG(td.training_cost) FROM training_and_development AS td);
+
+  SCORE       : EX=FAIL | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 592.181
+    SPLADE Retrieval  : 10.663
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 581.502
+    SQL Gen (total)   : 581.502
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 56  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first names of employees whose training cost is below average.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost < (SELECT AVG(training_cost) FROM training_and_development);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.current_employee_rating < (SELECT AVG(td.training_cost) FROM training_and_development AS td);
+
+  SCORE       : EX=FAIL | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 653.765
+    SPLADE Retrieval  : 12.342
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 641.396
+    SQL Gen (total)   : 641.396
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✓] TEST 57  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first and last names of employees with the same title as employee 1005.
+  gold_sql    : SELECT first_name, last_name FROM employee_data WHERE title = (SELECT title FROM employee_data WHERE emp_id = 1005);
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.title = (SELECT ed2.title FROM employee_data AS ed2 WHERE ed2.emp_id = 1005);
+
+  SCORE       : EX=PASS | F1=0.7500 | P=0.7500 | R=0.7500
+  COMPONENTS  : TP=3, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1761.266
+    SPLADE Retrieval  : 11.524
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 628.505
+    SQL Gen (correct) : 1121.190
+    SQL Gen (total)   : 1749.695
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : correlated_lookup
+    heuristic_override: N
+
+[✓] TEST 58  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Find the first name of the employee with the lowest work life balance score.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.work_life_balance_score = (SELECT MIN(work_life_balance_score) FROM employee_engagement);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.work_life_balance_score = (SELECT MIN(ee2.work_life_balance_score) FROM employee_engagement AS ee2);
+
+  SCORE       : EX=PASS | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 617.941
+    SPLADE Retrieval  : 11.441
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 606.479
+    SQL Gen (total)   : 606.479
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : scalar_comparison
+    heuristic_override: N
+
+[✗] TEST 59  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first names of employees working in the same state as 'Susan Exantus'.
+  gold_sql    : SELECT first_name FROM employee_data WHERE state = (SELECT state FROM employee_data WHERE first_name = 'Susan' AND last_name = 'Exantus');
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.state = ( SELECT ed2.state FROM employee_data AS ed2 WHERE ed2.last_name = 'Exantus' ) AND ed.first_name = 'Susan';
+
+  SCORE       : EX=FAIL | F1=0.2000 | P=0.1667 | R=0.2500
+  COMPONENTS  : TP=1, FP=5, FN=3
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 895.892
+    SPLADE Retrieval  : 13.736
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 630.289
+    SQL Gen (correct) : 251.830
+    SQL Gen (total)   : 882.120
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=False [✗]
+    nested_needed     : pred=True | gold=True [✓]
+    nested_pattern    : correlated_lookup
+    heuristic_override: N
+
+[✗] TEST 60  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : List the first names of employees whose engagement score equals the average score of their own department.
+  gold_sql    : SELECT ed.first_name FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ee.engagement_score = (SELECT AVG(ee2.engagement_score) FROM employee_engagement ee2 JOIN employee_data ed2 ON ee2.employee_id = ed2.emp_id WHERE ed2.department_type = ed.department_type);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id WHERE ed.employee_classification_type = 'Department' GROUP BY ed.employee_classification_type HAVING ed.employee_classification_type IN (SELECT ed.employee_classification_type FROM employee_data AS ed GROUP BY ed.employee_classification_type ORDER BY AVG(ee.engagement_score) DESC LIMIT 1);
+
+  SCORE       : EX=FAIL | F1=0.7273 | P=0.6667 | R=0.8000
+  COMPONENTS  : TP=4, FP=2, FN=1
+  SCHEMA      : VALID
+
+  LATENCY (s)
+    Total             : 1364.528
+    SPLADE Retrieval  : 13.164
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 409.458
+    SQL Gen (correct) : 941.831
+    SQL Gen (total)   : 1351.288
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.0000
+
+  COT REASONING
+    join_needed       : pred=True | gold=True [✓]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+
+========================================================================
+  END OF PER-TEST REPORT — ONLY_SPLADE (60 tests)
+========================================================================

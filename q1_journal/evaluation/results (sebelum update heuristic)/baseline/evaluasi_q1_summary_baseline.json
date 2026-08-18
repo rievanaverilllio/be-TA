@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-08-17 03:50:30",
+  "modes": [
+    "baseline"
+  ],
+  "by_mode": {
+    "baseline": {
+      "overall": {
+        "n": 24,
+        "micro_f1": 0.5115,
+        "micro_precision": 0.4408,
+        "micro_recall": 0.6091,
+        "tp": 67,
+        "fp": 85,
+        "fn": 43,
+        "ex_rate": 0.6667,
+        "ex_hits": 16,
+        "ex_total": 24,
+        "ex_errors": 0,
+        "schema_rate": 0.9583,
+        "avg_runtime_s": 839.478,
+        "component_f1": {
+          "TABLE": 0.7917,
+          "SEL": 0.4167,
+          "JOINON": 0.1667,
+          "WHERE": 0.125,
+          "GROUP": 0.0,
+          "ORDER": 0.0833,
+          "LIMIT": 0.4583
+        }
+      },
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "micro_f1": 0.4026,
+          "micro_precision": 0.3483,
+          "micro_recall": 0.4769,
+          "tp": 31,
+          "fp": 58,
+          "fn": 34,
+          "ex_rate": 0.7333,
+          "ex_hits": 11,
+          "ex_total": 15,
+          "ex_errors": 0,
+          "schema_rate": 0.9333,
+          "avg_runtime_s": 982.703,
+          "component_f1": {
+            "TABLE": 0.7556,
+            "SEL": 0.2667,
+            "JOINON": 0.0,
+            "WHERE": 0.0667,
+            "GROUP": 0.0,
+            "ORDER": 0.0667,
+            "LIMIT": 0.5333
+          }
+        },
+        "Medium": {
+          "n": 9,
+          "micro_f1": 0.6667,
+          "micro_precision": 0.5714,
+          "micro_recall": 0.8,
+          "tp": 36,
+          "fp": 27,
+          "fn": 9,
+          "ex_rate": 0.5556,
+          "ex_hits": 5,
+          "ex_total": 9,
+          "ex_errors": 0,
+          "schema_rate": 1.0,
+          "avg_runtime_s": 600.77,
+          "component_f1": {
+            "TABLE": 0.8519,
+            "SEL": 0.6667,
+            "JOINON": 0.4444,
+            "WHERE": 0.2222,
+            "GROUP": 0.0,
+            "ORDER": 0.1111,
+            "LIMIT": 0.3333
+          }
+        }
+      },
+      "schema_violation_distribution": {
+        "other": 1
+      }
+    }
+  }
+}

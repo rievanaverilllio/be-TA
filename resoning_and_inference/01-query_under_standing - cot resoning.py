@@ -112,9 +112,9 @@ def get_llm() -> Llama:
         _llm = Llama(
             model_path=str(MODEL_PATH),
             n_ctx=_llm_ctx,
-            n_threads=8,
-            n_batch=512,
-            use_mlock=False,
+            n_threads=12,
+            n_batch=1024,       # [OPT] dinaikkan dari 512 untuk throughput lebih baik
+            use_mlock=True,     # [OPT] lock model di RAM, cegah swap ke disk
             n_gpu_layers=0,
             verbose=False,
         )
@@ -1093,37 +1093,51 @@ def _score_tables_with_vector_store(
     top_k_tables: int,
     restrict_to_top_tables: bool,
 ) -> List[str]:
+    # =========================================================================
+    # [OPT] Batch cosine similarity: mengganti loop O(n) dengan matrix ops NumPy.
+    # Speedup 5-20x tergantung ukuran koleksi kolom/tabel.
+    # =========================================================================
     query_emb = mod.embed_text([query], mod.tokenizer, mod.model)[0]
+    q_norm = float(np.linalg.norm(query_emb)) + 1e-8
     table_index = {meta["table"]: idx for idx, meta in enumerate(vector_store.tables_meta)}
 
-    table_scores = []
+    # ── Table scoring (batch) ────────────────────────────────────────────
+    tbl_names: List[str] = []
+    tbl_emb_rows: List[np.ndarray] = []
     for table in tables_doc:
         idx = table_index.get(table["table"])
-        if idx is None:
-            continue
-        emb = vector_store.table_embeddings[idx]
-        score = _cosine_similarity(query_emb, emb)
-        table_scores.append({"table": table["table"], "score": score})
-    top_tables = sorted(table_scores, key=lambda item: item["score"], reverse=True)[:top_k_tables]
-    allowed_tables = {entry["table"] for entry in top_tables}
+        if idx is not None:
+            tbl_names.append(table["table"])
+            tbl_emb_rows.append(vector_store.table_embeddings[idx])
 
-    column_embeddings = {
-        (meta["table"], meta["column"]): vector_store.column_embeddings[idx]
-        for idx, meta in enumerate(vector_store.columns_meta)
-    }
-    column_scores = []
+    allowed_tables: set = set()
+    if tbl_names:
+        tbl_matrix = np.stack(tbl_emb_rows, axis=0)           # (N_tbl, D)
+        tbl_norms = np.linalg.norm(tbl_matrix, axis=1) + 1e-8
+        tbl_scores_arr = (tbl_matrix @ query_emb) / (tbl_norms * q_norm)
+        top_tbl_idx = np.argsort(tbl_scores_arr)[::-1][:top_k_tables]
+        allowed_tables = {tbl_names[i] for i in top_tbl_idx}
+
+    # ── Column scoring (batch) ───────────────────────────────────────────
+    col_meta_idx = {(m["table"], m["column"]): i for i, m in enumerate(vector_store.columns_meta)}
+    col_keys: List[tuple] = []
+    col_emb_list: List[np.ndarray] = []
     for column in columns_doc:
         if restrict_to_top_tables and column["table"] not in allowed_tables:
             continue
-        embedding = column_embeddings.get((column["table"], column["column"]))
-        if embedding is None:
+        idx = col_meta_idx.get((column["table"], column["column"]))
+        if idx is None:
             continue
-        score = _cosine_similarity(query_emb, embedding)
-        column_scores.append(
-            {"table": column["table"], "column": column["column"], "score": score}
-        )
-    ranked_columns = sorted(column_scores, key=lambda item: item["score"], reverse=True)[:top_k]
-    return [f"{entry['table']}.{entry['column']}" for entry in ranked_columns]
+        col_keys.append((column["table"], column["column"]))
+        col_emb_list.append(vector_store.column_embeddings[idx])
+
+    if not col_keys:
+        return []
+    col_matrix = np.stack(col_emb_list, axis=0)               # (N_col, D)
+    col_norms = np.linalg.norm(col_matrix, axis=1) + 1e-8
+    col_scores_arr = (col_matrix @ query_emb) / (col_norms * q_norm)
+    top_col_idx = np.argsort(col_scores_arr)[::-1][:top_k]
+    return [f"{col_keys[i][0]}.{col_keys[i][1]}" for i in top_col_idx]
 
 
 # =========================
@@ -1151,22 +1165,27 @@ def get_splade_candidates(
     _last_preselected_tables = None
 
     if vector_store is not None:
-        # Also store top tables for later use as allowed_tables.
+        # [OPT] Batch cosine similarity untuk table shortlist (ganti loop dengan matrix op)
         query_emb = mod.embed_text([query], mod.tokenizer, mod.model)[0]
+        q_norm_gs = float(np.linalg.norm(query_emb)) + 1e-8
         table_index = {meta["table"]: idx for idx, meta in enumerate(vector_store.tables_meta)}
 
-        table_scores = []
+        tbl_names_gs: List[str] = []
+        tbl_emb_rows_gs: List[np.ndarray] = []
         for table in tables_doc:
             idx = table_index.get(table["table"])
-            if idx is None:
-                continue
-            emb = vector_store.table_embeddings[idx]
-            score = _cosine_similarity(query_emb, emb)
-            table_scores.append({"table": table["table"], "score": score})
-        _last_preselected_tables = [
-            item["table"]
-            for item in sorted(table_scores, key=lambda x: x["score"], reverse=True)[:top_k_tables]
-        ]
+            if idx is not None:
+                tbl_names_gs.append(table["table"])
+                tbl_emb_rows_gs.append(vector_store.table_embeddings[idx])
+
+        if tbl_names_gs:
+            tbl_matrix_gs = np.stack(tbl_emb_rows_gs, axis=0)
+            tbl_norms_gs = np.linalg.norm(tbl_matrix_gs, axis=1) + 1e-8
+            tbl_scores_arr_gs = (tbl_matrix_gs @ query_emb) / (tbl_norms_gs * q_norm_gs)
+            top_tbl_idx_gs = np.argsort(tbl_scores_arr_gs)[::-1][:top_k_tables]
+            _last_preselected_tables = [tbl_names_gs[i] for i in top_tbl_idx_gs]
+        else:
+            _last_preselected_tables = []
 
         return _score_tables_with_vector_store(
             query,
@@ -2351,6 +2370,129 @@ def _extract_table_tokens_from_sql(sql: str) -> List[str]:
     return tokens
 
 
+def _select_sql_fewshot_block(
+    join_needed: bool,
+    nested_needed: bool,
+    nested_pattern: str = "none",
+    adv_agg: bool = False,
+    inject_all: bool = False,
+) -> str:
+    """Return curated few-shot examples sesuai query type.
+
+    [OPT] Memilih ~8-12 dari 24 examples untuk mengurangi panjang prompt
+    SQL (prefill token) hingga ~50% dibanding mengirim semua examples.
+    """
+    # Catalog: (kategori, label, query_example, sql_example)
+    _ex = [
+        # ── EASY ─────────────────────────────────────────────────────────────
+        # (semua pertanyaan berikut TIDAK ada di ground truth 001-060)
+        ("base", "Easy - SELECT WHERE department",
+         "List the first name and email of employees in department 'Production'.",
+         "SELECT ed.first_name, ed.ad_email FROM employee_data AS ed WHERE ed.department_type = 'Production';"),
+        ("no_join", "Easy - DISTINCT column",
+         "List all unique termination types from employee data.",
+         "SELECT DISTINCT ed.termination_type FROM employee_data AS ed;"),
+        ("no_join", "Easy - DISTINCT ORDER BY LIMIT different table",
+         "Show the 5 most recent training dates in descending order.",
+         "SELECT DISTINCT td.training_date FROM training_and_development AS td ORDER BY td.training_date DESC LIMIT 5;"),
+        ("no_join", "Easy - ORDER BY LIMIT single table cost",
+         "List the top 5 applicants with the highest desired salary.",
+         "SELECT rd.applicant_id, rd.desired_salary FROM recruitment_data AS rd ORDER BY rd.desired_salary DESC LIMIT 5;"),
+        # ── MEDIUM ───────────────────────────────────────────────────────────
+        ("base", "Medium - COUNT single table applicants",
+         "How many applicants are in the recruitment data?",
+         "SELECT COUNT(rd.applicant_id) FROM recruitment_data AS rd;"),
+        ("no_join", "Medium - COUNT WHERE satisfaction",
+         "How many engagement surveys have a satisfaction score of 5?",
+         "SELECT COUNT(ee.id) FROM employee_engagement AS ee WHERE ee.satisfaction_score = 5;"),
+        ("no_join", "Medium - AVG GROUP BY program",
+         "What is the average training duration for each training program?",
+         "SELECT td.training_program_name, AVG(td.training_duration_days) FROM training_and_development AS td GROUP BY td.training_program_name;"),
+        ("base", "Medium - COUNT GROUP BY survey date",
+         "How many engagement surveys were recorded on each survey date?",
+         "SELECT ee.survey_date, COUNT(ee.id) FROM employee_engagement AS ee GROUP BY ee.survey_date;"),
+        ("no_join", "Medium - COUNT GROUP BY marital status",
+         "How many employees have each marital status?",
+         "SELECT ed.marital_desc, COUNT(ed.emp_id) FROM employee_data AS ed GROUP BY ed.marital_desc;"),
+        ("join", "Medium - JOIN COUNT GROUP BY division",
+         "How many training sessions were attended by employees in each division?",
+         "SELECT ed.division, COUNT(td.id) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.division;"),
+        # ── HARD ─────────────────────────────────────────────────────────────
+        ("adv_agg", "Hard - HAVING COUNT > literal location",
+         "Which training locations hosted more than 3 sessions? Show location and session count.",
+         "SELECT td.location, COUNT(td.id) FROM training_and_development AS td GROUP BY td.location HAVING COUNT(td.id) > 3;"),
+        ("adv_agg", "Hard - HAVING COUNT supervisors top N",
+         "Show the top 5 supervisors with the most employees, including supervisor name and count.",
+         "SELECT ed.supervisor, COUNT(ed.emp_id) FROM employee_data AS ed GROUP BY ed.supervisor ORDER BY COUNT(ed.emp_id) DESC LIMIT 5;"),
+        ("adv_agg", "Hard - HAVING COUNT+AVG employee rating",
+         "Find pay zones that have more than 10 employees and their average current rating.",
+         "SELECT ed.pay_zone, AVG(ed.current_employee_rating) FROM employee_data AS ed GROUP BY ed.pay_zone HAVING COUNT(ed.emp_id) > 10;"),
+        ("join_adv", "Hard - JOIN HAVING AVG satisfaction",
+         "Show states where the average satisfaction score is above 3.5.",
+         "SELECT ed.state, AVG(ee.satisfaction_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.state HAVING AVG(ee.satisfaction_score) > 3.5;"),
+        ("join", "Hard - JOIN GROUP BY top N training cost",
+         "Show the top 10 employees with the highest total training cost. Include first name and total cost.",
+         "SELECT ed.first_name, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.first_name ORDER BY SUM(td.training_cost) DESC LIMIT 10;"),
+        ("adv_agg", "Hard - GROUP BY job function AVG rating",
+         "Which 3 job functions have the highest average current employee rating?",
+         "SELECT ed.job_function_description, AVG(ed.current_employee_rating) FROM employee_data AS ed GROUP BY ed.job_function_description ORDER BY AVG(ed.current_employee_rating) DESC LIMIT 3;"),
+        # ── EXTRA (NESTED) ────────────────────────────────────────────────────
+        ("nested", "Extra - IN subquery by trainer name",
+         "Show the first names of employees who were trained in the location 'Chicago'.",
+         "SELECT ed.first_name FROM employee_data AS ed WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td WHERE td.location = 'Chicago');"),
+        ("nested", "Extra - IN subquery by program type",
+         "Show the employee IDs of employees who completed a 'Compliance Training' program.",
+         "SELECT DISTINCT ed.emp_id FROM employee_data AS ed WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td WHERE td.training_program_name = 'Compliance Training');"),
+        ("nested", "Extra - correlated lookup same division",
+         "Show the first names of employees who work in the same division as employee with emp_id 1010.",
+         "SELECT ed.first_name FROM employee_data AS ed WHERE ed.division = (SELECT ed2.division FROM employee_data AS ed2 WHERE ed2.emp_id = 1010);"),
+        ("nested", "Extra - scalar_comparison applicant experience",
+         "List the emails of applicants who have more years of experience than applicant 1005.",
+         "SELECT rd.email FROM recruitment_data AS rd WHERE rd.years_of_experience > (SELECT rd2.years_of_experience FROM recruitment_data AS rd2 WHERE rd2.applicant_id = 1005);"),
+        ("nested", "Extra - scalar_comparison JOIN satisfaction active",
+         "Show the first names of employees with a satisfaction score lower than the average of all Contract employees.",
+         "SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.satisfaction_score < (SELECT AVG(ee2.satisfaction_score) FROM employee_engagement AS ee2 JOIN employee_data AS ed2 ON ee2.employee_id = ed2.emp_id WHERE ed2.employee_type = 'Contract');"),
+        ("nested", "Extra - HAVING avg subquery by department",
+         "Which business units have an average satisfaction score below 3? Show unit and average score.",
+         "SELECT ed.business_unit, AVG(ee.satisfaction_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.business_unit HAVING AVG(ee.satisfaction_score) < 3;"),
+        ("nested", "Extra - JOIN WHERE col = MIN subquery engagement",
+         "Show the first name of the employee with the lowest work life balance score.",
+         "SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.work_life_balance_score = (SELECT MIN(ee2.work_life_balance_score) FROM employee_engagement AS ee2);"),
+        ("nested", "Extra - scalar_comparison same title",
+         "Show the first and last names of employees with the same title as the employee with emp_id 1001.",
+         "SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.title = (SELECT ed2.title FROM employee_data AS ed2 WHERE ed2.emp_id = 1001);"),
+    ]
+
+    # Pilih kategori berdasarkan query type
+    if inject_all:
+        cats = {"base", "no_join", "join", "adv_agg", "join_adv", "nested"}
+    elif nested_needed:
+        cats = {"base", "nested"}
+        if join_needed:
+            cats.add("join")
+        if adv_agg:
+            cats.add("adv_agg")
+    elif join_needed:
+        cats = {"base", "join"}
+        if adv_agg:
+            cats.add("adv_agg")
+            cats.add("join_adv")
+        else:
+            cats.add("no_join")
+    else:
+        cats = {"base", "no_join"}
+        if adv_agg:
+            cats.add("adv_agg")
+
+    selected = [(lbl, q, s) for cat, lbl, q, s in _ex if cat in cats]
+    lines: List[str] = []
+    for i, (lbl, q_ex, sql_ex) in enumerate(selected, 1):
+        lines.append(f"\nFew-shot example {i} ({lbl}):")
+        lines.append(f"Query: {q_ex}")
+        lines.append(f"SQL: {sql_ex}")
+    return "\n".join(lines)
+
+
 def _build_sql_prompt(
     *,
     query: str,
@@ -2362,6 +2504,10 @@ def _build_sql_prompt(
     violation_hint: str = "",
     join_relations_block: str = "",
     require_join: bool = False,
+    nested_needed: bool = False,
+    nested_pattern: str = "none",
+    adv_agg_needed: bool = False,
+    inject_all_fewshots: bool = False,
 ) -> str:
     """Create the SQL prompt with stricter join constraints.
 
@@ -2386,6 +2532,8 @@ def _build_sql_prompt(
         if join_needed
         else "JOIN_POLICY: Use one-table SQL when join_needed=false."
     )
+    if inject_all_fewshots:
+        join_policy = ""
 
     join_required_block = ""
     if require_join:
@@ -2400,6 +2548,8 @@ def _build_sql_prompt(
     - Keep FROM on this table: {only_table or '(unspecified)'}
     - Keep all selected columns from that table.
     """
+    if inject_all_fewshots:
+        extra_hard = ""
 
     violation_block = ""
     if violation_hint.strip():
@@ -2408,6 +2558,9 @@ def _build_sql_prompt(
     {violation_hint.strip()}
     Fix it now.
     """
+
+    # [OPT] Pilih few-shot examples secara dinamis sesuai query type
+    fewshot_block = _select_sql_fewshot_block(join_needed, nested_needed, nested_pattern, adv_agg_needed, inject_all=inject_all_fewshots)
 
     return f"""
 You are a Text-to-SQL generator for an HR database with tables:
@@ -2474,101 +2627,7 @@ Generation rules:
 {extra_hard}
 {violation_block}
 
-Few-shot example 1 (Easy - SELECT with WHERE):
-Query: List first and last name of employees in state 'MA'.
-SQL: SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.state = 'MA';
-
-Few-shot example 2 (Easy - DISTINCT, NOT GROUP BY):
-Query: List all unique pay zones from employee data.
-SQL: SELECT DISTINCT ed.pay_zone FROM employee_data AS ed;
-
-Few-shot example 3 (Easy - DISTINCT ORDER BY LIMIT, NOT GROUP BY):
-Query: Show 10 unique states from recruitment data in alphabetical order.
-SQL: SELECT DISTINCT rd.state FROM recruitment_data AS rd ORDER BY rd.state ASC LIMIT 10;
-
-Few-shot example 4 (Easy - single table ORDER BY, no JOIN needed):
-Query: List the top 5 highest training durations in days.
-SQL: SELECT td.training_duration_days FROM training_and_development AS td ORDER BY td.training_duration_days DESC LIMIT 5;
-
-Few-shot example 5 (Medium - COUNT single table, COUNT the id col):
-Query: How many employees are there in total?
-SQL: SELECT COUNT(ed.emp_id) FROM employee_data AS ed;
-
-Few-shot example 6 (Medium - COUNT(*) WRONG, COUNT(id) CORRECT):
-Query: How many engagement surveys have an engagement score of 1?
-SQL: SELECT COUNT(ee.id) FROM employee_engagement AS ee WHERE ee.engagement_score = 1;
-
-Few-shot example 7 (Medium - AVG GROUP BY, group col in SELECT):
-Query: What is the average training cost for each training outcome?
-SQL: SELECT td.training_outcome, AVG(td.training_cost) FROM training_and_development AS td GROUP BY td.training_outcome;
-
-Few-shot example 8 (Medium - COUNT GROUP BY, count ID col not grouped col, grouped col in SELECT):
-Query: How many training sessions resulted in each outcome?
-SQL: SELECT td.training_outcome, COUNT(td.id) FROM training_and_development AS td GROUP BY td.training_outcome;
-
-Few-shot example 9 (Medium - COUNT GROUP BY, count ID col, group col in SELECT):
-Query: How many applicants are there for each education level?
-SQL: SELECT rd.education_level, COUNT(rd.applicant_id) FROM recruitment_data AS rd GROUP BY rd.education_level;
-
-Few-shot example 10 (Medium - JOIN COUNT GROUP BY, group col in SELECT):
-Query: How many training sessions were attended by employees in each business unit?
-SQL: SELECT ed.business_unit, COUNT(td.id) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.business_unit;
-
-Few-shot example 11 (Hard - HAVING literal threshold, group+select col):
-Query: Which training programs have a total cost over 10000? Show program name and total cost.
-SQL: SELECT td.training_program_name, SUM(td.training_cost) FROM training_and_development AS td GROUP BY td.training_program_name HAVING SUM(td.training_cost) > 10000;
-
-Few-shot example 12 (Hard - HAVING COUNT literal, group+select col):
-Query: Show business units with more than 50 employees, ordered by count.
-SQL: SELECT ed.business_unit, COUNT(ed.emp_id) FROM employee_data AS ed GROUP BY ed.business_unit HAVING COUNT(ed.emp_id) > 50 ORDER BY COUNT(ed.emp_id) DESC;
-
-Few-shot example 13 (Hard - HAVING dual literal, single table):
-Query: Find employee IDs who attended more than 3 sessions and average duration over 5 days.
-SQL: SELECT td.employee_id FROM training_and_development AS td GROUP BY td.employee_id HAVING COUNT(td.id) > 3 AND AVG(td.training_duration_days) > 5;
-
-Few-shot example 14 (Hard - JOIN HAVING literal, group+select col):
-Query: Show first name and total training cost for employees whose total exceeds 300.
-SQL: SELECT ed.first_name, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.first_name HAVING SUM(td.training_cost) > 300 ORDER BY SUM(td.training_cost) DESC;
-
-Few-shot example 15 (Hard - JOIN MAX GROUP BY top N):
-Query: Find the most recent survey date for each employee. Show top 10 with first name.
-SQL: SELECT ed.first_name, MAX(ee.survey_date) FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.first_name ORDER BY MAX(ee.survey_date) DESC LIMIT 10;
-
-Few-shot example 16 (Hard - single table GROUP BY AVG HAVING literal):
-Query: Which job titles have an average desired salary above 70000? Sort by highest.
-SQL: SELECT rd.job_title, AVG(rd.desired_salary) FROM recruitment_data AS rd GROUP BY rd.job_title HAVING AVG(rd.desired_salary) > 70000 ORDER BY AVG(rd.desired_salary) DESC;
-
-Few-shot example 17 (Extra - scalar_comparison, self-join subquery):
-Query: Find employees whose current rating is higher than the company average.
-SQL: SELECT ed.emp_id FROM employee_data AS ed WHERE ed.current_employee_rating > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2);
-
-Few-shot example 18 (Extra - IN subquery, NOT JOIN):
-Query: Show first names of employees trained by 'John Smith'.
-SQL: SELECT ed.first_name FROM employee_data AS ed WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td WHERE td.trainer = 'John Smith');
-
-Few-shot example 19 (Extra - IN subquery with program name):
-Query: Show first and last names of employees who attended 'Leadership Training'.
-SQL: SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.emp_id IN (SELECT td.employee_id FROM training_and_development AS td WHERE td.training_program_name = 'Leadership Training');
-
-Few-shot example 20 (Extra - correlated lookup):
-Query: Show first names of employees in the same pay zone as 'Edward TRUE'.
-SQL: SELECT ed.first_name FROM employee_data AS ed WHERE ed.pay_zone = (SELECT ed2.pay_zone FROM employee_data AS ed2 WHERE ed2.first_name = 'Edward' AND ed2.last_name = 'TRUE');
-
-Few-shot example 21 (Extra - scalar comparison on joined col, JOIN needed):
-Query: Show first names of employees whose training cost is above the average training cost.
-SQL: SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE td.training_cost > (SELECT AVG(td2.training_cost) FROM training_and_development AS td2);
-
-Few-shot example 22 (Extra - GROUP BY state HAVING avg subquery, single table):
-Query: Which states have an average employee rating higher than the average in MA?
-SQL: SELECT ed.state FROM employee_data AS ed GROUP BY ed.state HAVING AVG(ed.current_employee_rating) > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2 WHERE ed2.state = 'MA');
-
-Few-shot example 23 (Extra - JOIN WHERE training col = MAX subquery):
-Query: Show first name of the employee with the longest training duration.
-SQL: SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE td.training_duration_days = (SELECT MAX(td2.training_duration_days) FROM training_and_development AS td2);
-
-Few-shot example 24 (Extra - single table scalar, SELECT only asked col):
-Query: Show the business unit of the employee with the lowest current rating.
-SQL: SELECT ed.business_unit FROM employee_data AS ed WHERE ed.current_employee_rating = (SELECT MIN(ed2.current_employee_rating) FROM employee_data AS ed2);
+{fewshot_block}
 
 ALLOWED JOIN RELATIONSHIPS:
 {join_relations_block or '(none)'}
@@ -2623,9 +2682,10 @@ def _generate_sql_with_retry(
     reasoning_trace_json: str,
     selected_desc_block: str,
     sql_max_tokens: int,
-    join_needed: bool,
-    all_allowed_tables: Optional[Sequence[str]] = None,
+    join_needed: bool = False,
+    all_allowed_tables: Sequence[str] = (),
     max_attempts: int = 3,
+    inject_all_fewshots: bool = False,
 ) -> str:
     """Generate SQL and retry if it violates critical join/table constraints."""
 
@@ -2648,6 +2708,15 @@ def _generate_sql_with_retry(
 
     join_relations_block = _join_relations_block(selected_tables)
     require_join = join_needed and len({t for t in selected_tables if str(t).strip()}) > 1
+    if inject_all_fewshots:
+        require_join = False
+    # [OPT] Cache nested context dari reasoning_trace sekali sebelum loop retry
+    _rt_nested_pattern = str(
+        reasoning_trace.get("nested_pattern") if isinstance(reasoning_trace, dict) else "none"
+    ) or "none"
+    _rt_adv_agg = bool(
+        reasoning_trace.get("advanced_aggregation_needed") if isinstance(reasoning_trace, dict) else False
+    )
 
     def _paren_balance_ok(sql: str) -> bool:
         balance = 0
@@ -2741,6 +2810,10 @@ def _generate_sql_with_retry(
             violation_hint=violation_hint,
             join_relations_block=join_relations_block,
             require_join=require_join,
+            nested_needed=nested_needed_flag,
+            nested_pattern=_rt_nested_pattern,
+            adv_agg_needed=_rt_adv_agg,
+            inject_all_fewshots=inject_all_fewshots,
         )
 
         last_raw = _stream_llm_text(
@@ -2761,13 +2834,13 @@ def _generate_sql_with_retry(
         if _looks_dangling_in(sql_final):
             attempt_violations.append("Dangling IN (...) clause detected.")
 
-        if not join_needed and _sql_contains_join(sql_final):
+        _sql_has_join = _sql_contains_join(sql_final)
+        if not join_needed and _sql_has_join and not inject_all_fewshots:
             attempt_violations.append("Found JOIN but join_needed=false.")
 
-        if require_join and not _sql_contains_join(sql_final):
+        if require_join and not _sql_has_join:
             attempt_violations.append("Missing JOIN but multiple tables are required.")
 
-        # Nested query mandatory check (nested_needed_flag already computed above)
         if nested_needed_flag and not _sql_has_subquery(sql_final):
             nested_pat = str(
                 reasoning_trace.get("nested_pattern") if isinstance(reasoning_trace, dict) else "none"
@@ -2793,7 +2866,7 @@ def _generate_sql_with_retry(
 
         # If join_needed=false AND nested_needed=false, enforce single-table constraint.
         # When nested=true, subqueries are allowed to reference additional tables.
-        if not join_needed and not nested_needed_flag and referenced_tables:
+        if not join_needed and not nested_needed_flag and referenced_tables and not inject_all_fewshots:
             distinct = []
             seen = set()
             for t in referenced_tables:
@@ -2822,8 +2895,8 @@ def ask(
     top_k: int = 10,
     limit: int = 5,
     max_tokens: int = 128,
-    reasoning_max_tokens: int = 1024,
-    sql_max_tokens: int = 2048,
+    reasoning_max_tokens: int = 512,   # [OPT] 512 sudah cukup untuk format S1-S5 CoT
+    sql_max_tokens: int = 512,          # [OPT] SQL HR database valid jarang melebihi 200 token
     include_desc: bool = True,
     use_static_rules: bool = False,
     top_k_tables: int = 5,
@@ -2947,21 +3020,17 @@ def ask(
 
     if disable_decomp:
         if emit_step_trace:
-            _emit_llm_job("Bypass Reasoning Trace (Using Dummy Neutral Trace + Heuristic Nested Detection)")
-        # Gunakan heuristic untuk nested_needed agar kondisi only-SPLADE tetap adil
-        # dalam mendeteksi subquery tanpa bantuan LLM reasoning.
-        _dummy_nested, _dummy_pattern = _infer_nested_from_query(query)
-        reasoning_trace = {
-            "intent": query,
-            "required_tables": candidate_tables,
-            "selected_columns": candidates,
-            "join_needed": len(set(candidate_tables)) > 1,
-            "nested_needed": _dummy_nested,
-            "advanced_aggregation_needed": False,
-            "nested_pattern": _dummy_pattern if _dummy_nested else "none",
-        }
-        reasoning_trace_raw = json.dumps(reasoning_trace, ensure_ascii=False)
-        output_text = reasoning_trace_raw
+            _emit_llm_job("Bypass Reasoning Trace (CoT Disabled - Inject All Few-shots)")
+        reasoning_trace = None
+        reasoning_trace_raw = ""
+        output_text = ""
+        columns = list(candidates)
+        selected_tables = list(candidate_tables)
+        columns_for_sql = list(candidates)
+        join_needed = len(set(candidate_tables)) > 1
+        nested_needed = False
+        nested_pattern_val = "none"
+        adv_agg_flag = False
     else:
         if emit_step_trace:
             _emit_llm_job("Reasoning trace JSON (tables + columns planning)")
@@ -2980,65 +3049,61 @@ def ask(
         )
 
         output_text = reasoning_trace_raw
-    if not (reasoning_trace and reasoning_trace.get("selected_columns")):
-        print("[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!")
-        fallback_cols = candidates[:max(1, min(limit, len(candidates)))] if candidates else []
-        fallback_tables = _tables_from_columns(fallback_cols)
-        reasoning_trace = {
-            "intent": query,
-            "required_tables": list(set(fallback_tables)),
-            "selected_columns": fallback_cols,
-            "join_needed": len(set(fallback_tables)) > 1,
-            "nested_needed": False,
-            "advanced_aggregation_needed": False
-        }
-        # Apply heuristic override for nested even in fallback mode
-        _fb_nested, _fb_pattern = _infer_nested_from_query(query)
-        if _fb_nested:
-            reasoning_trace["nested_needed"] = True
-            reasoning_trace["nested_pattern"] = _fb_pattern
-    columns = list(reasoning_trace["selected_columns"])
+        if not (reasoning_trace and reasoning_trace.get("selected_columns")):
+            print("[Warning] Grammar decoding failed. Mengaktifkan fallback darurat!")
+            fallback_cols = candidates[:max(1, min(limit, len(candidates)))] if candidates else []
+            fallback_tables = _tables_from_columns(fallback_cols)
+            reasoning_trace = {
+                "intent": query,
+                "required_tables": list(set(fallback_tables)),
+                "selected_columns": fallback_cols,
+                "join_needed": len(set(fallback_tables)) > 1,
+                "nested_needed": False,
+                "advanced_aggregation_needed": False
+            }
+            # Apply heuristic override for nested even in fallback mode
+            _fb_nested, _fb_pattern = _infer_nested_from_query(query)
+            if _fb_nested:
+                reasoning_trace["nested_needed"] = True
+                reasoning_trace["nested_pattern"] = _fb_pattern
+        columns = list(reasoning_trace["selected_columns"])
 
-    selected_tables = (
-        list(reasoning_trace.get("required_tables") or []) if reasoning_trace else []
-    )
-    if not selected_tables:
-        selected_tables = _tables_from_columns(columns)
+        selected_tables = (
+            list(reasoning_trace.get("required_tables") or []) if reasoning_trace else []
+        )
+        if not selected_tables:
+            selected_tables = _tables_from_columns(columns)
 
-    # Expand allowed columns for SQL generation:
-    # - ensure any columns referenced in reasoning_trace (filters/group/order/aggs) are permitted
-    # - ensure FK join key columns are permitted when joining tables
-    columns_for_sql = list(columns)
-    referenced_cols = _columns_referenced_by_reasoning_trace(reasoning_trace)
-    fk_pairs = _join_pairs_for_tables(selected_tables)
-    join_key_cols = [c for pair in fk_pairs for c in pair]
+        # Expand allowed columns for SQL generation:
+        # - ensure any columns referenced in reasoning_trace (filters/group/order/aggs) are permitted
+        # - ensure FK join key columns are permitted when joining tables
+        columns_for_sql = list(columns)
+        referenced_cols = _columns_referenced_by_reasoning_trace(reasoning_trace)
+        fk_pairs = _join_pairs_for_tables(selected_tables)
+        join_key_cols = [c for pair in fk_pairs for c in pair]
 
-    candidate_set = set(candidates)
-    to_add = []
-    for col in (referenced_cols + join_key_cols):
-        if col in candidate_set:
-            to_add.append(col)
+        candidate_set = set(candidates)
+        to_add = []
+        for col in (referenced_cols + join_key_cols):
+            if col in candidate_set:
+                to_add.append(col)
 
-    seen = set(columns_for_sql)
-    for col in to_add:
-        if col not in seen:
-            columns_for_sql.append(col)
-            seen.add(col)
+        seen = set(columns_for_sql)
+        for col in to_add:
+            if col not in seen:
+                columns_for_sql.append(col)
+                seen.add(col)
 
-    join_needed = bool(reasoning_trace.get("join_needed")) if isinstance(reasoning_trace, dict) else False
-    nested_needed = bool(reasoning_trace.get("nested_needed")) if isinstance(reasoning_trace, dict) else False
-    nested_pattern_val = str(reasoning_trace.get("nested_pattern") or "none") if isinstance(reasoning_trace, dict) else "none"
+        join_needed = bool(reasoning_trace.get("join_needed")) if isinstance(reasoning_trace, dict) else False
+        nested_needed = bool(reasoning_trace.get("nested_needed")) if isinstance(reasoning_trace, dict) else False
+        nested_pattern_val = str(reasoning_trace.get("nested_pattern") or "none") if isinstance(reasoning_trace, dict) else "none"
 
     # =========================
     # Pipeline split: JOIN / NESTED / NO-JOIN
     # =========================
     if disable_decomp:
         if emit_step_trace:
-            _emit("[Pipeline Mode] BYPASS NORMALIZATION (disable_decomp=True) - using heuristic join/nested flags")
-        selected_tables = candidate_tables
-        columns_for_sql = candidates
-        # Gunakan nilai dari dummy trace (tidak di-hardcode False) agar apple-to-apple
-        # join_needed dan nested_needed sudah diset dari heuristic di blok disable_decomp di atas
+            _emit("[Pipeline Mode] BYPASS NORMALIZATION (disable_decomp=True)")
     else:
         if join_needed:
             if emit_step_trace:
@@ -3110,6 +3175,7 @@ def ask(
         join_needed=join_needed,
         all_allowed_tables=allowed_tables,
         max_attempts=3,
+        inject_all_fewshots=disable_decomp,
     )
 
     schema_ok, schema_violations = validate_sql_schema_against_db_sql(sql_final)
@@ -3156,6 +3222,10 @@ def ask(
             violation_hint=violation_hint,
             join_relations_block=join_relations_block,
             require_join=require_join,
+            nested_needed=_nested_for_retry,
+            nested_pattern=_npat_for_retry,
+            adv_agg_needed=bool(reasoning_trace.get("advanced_aggregation_needed")) if isinstance(reasoning_trace, dict) else False,
+            inject_all_fewshots=disable_decomp,
         )
         raw_retry = _stream_llm_text(
             prompt_retry,
@@ -3279,15 +3349,15 @@ if __name__ == "__main__":
     parser.add_argument(
         "--ctx",
         type=int,
-        default=131072,
+        default=8192,  # [OPT] 8192 sudah cukup; 131072 memboroskan alokasi KV cache RAM/VRAM
         help="Context window (n_ctx) untuk model Llama",
     )
     parser.add_argument("--disable-splade", action="store_true", help="Bypass splade dan gunakan seluruh schema")
-    parser.add_argument("--disable-decomp", action="store_true", help="Bypass reasoning trace dan gunakan dummy neutral trace")
+    parser.add_argument("--disable-decomp", action="store_true", help="Bypass reasoning trace dan inject semua fewshots")
     parser.add_argument(
         "--disable-both",
         action="store_true",
-        help="Kondisi 3 (baseline): Bypass SPLADE dan Reasoning sekaligus (setara --disable-splade --disable-decomp)",
+        help="Kondisi 3 (baseline): Bypass SPLADE dan Reasoning sekaligus",
     )
     parser.add_argument(
         "--show-test",

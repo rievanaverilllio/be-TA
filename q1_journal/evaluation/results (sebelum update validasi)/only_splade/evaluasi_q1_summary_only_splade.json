@@ -1,0 +1,135 @@
+{
+  "generated_at": "2026-08-18 08:19:44",
+  "modes": [
+    "only_splade"
+  ],
+  "by_mode": {
+    "only_splade": {
+      "overall": {
+        "n": 60,
+        "micro_f1": 0.716,
+        "micro_precision": 0.6686,
+        "micro_recall": 0.7708,
+        "tp": 232,
+        "fp": 115,
+        "fn": 69,
+        "ex_rate": 0.5667,
+        "ex_hits": 34,
+        "ex_total": 60,
+        "ex_errors": 0,
+        "schema_rate": 0.95,
+        "avg_runtime_s": 807.302,
+        "component_f1": {
+          "TABLE": 0.8911,
+          "SEL": 0.6522,
+          "JOINON": 0.4111,
+          "WHERE": 0.0861,
+          "GROUP": 0.2,
+          "ORDER": 0.2167,
+          "LIMIT": 0.3333
+        }
+      },
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "micro_f1": 0.5616,
+          "micro_precision": 0.5062,
+          "micro_recall": 0.6308,
+          "tp": 41,
+          "fp": 40,
+          "fn": 24,
+          "ex_rate": 0.6667,
+          "ex_hits": 10,
+          "ex_total": 15,
+          "ex_errors": 0,
+          "schema_rate": 0.8667,
+          "avg_runtime_s": 946.567,
+          "component_f1": {
+            "TABLE": 0.8,
+            "SEL": 0.4667,
+            "JOINON": 0.0,
+            "WHERE": 0.1778,
+            "GROUP": 0.0,
+            "ORDER": 0.1333,
+            "LIMIT": 0.5333
+          }
+        },
+        "Medium": {
+          "n": 15,
+          "micro_f1": 0.8075,
+          "micro_precision": 0.7647,
+          "micro_recall": 0.8553,
+          "tp": 65,
+          "fp": 20,
+          "fn": 11,
+          "ex_rate": 0.8,
+          "ex_hits": 12,
+          "ex_total": 15,
+          "ex_errors": 0,
+          "schema_rate": 1.0,
+          "avg_runtime_s": 792.25,
+          "component_f1": {
+            "TABLE": 0.8889,
+            "SEL": 0.62,
+            "JOINON": 0.4667,
+            "WHERE": 0.1333,
+            "GROUP": 0.2667,
+            "ORDER": 0.2,
+            "LIMIT": 0.3333
+          }
+        },
+        "Hard": {
+          "n": 15,
+          "micro_f1": 0.79,
+          "micro_precision": 0.7453,
+          "micro_recall": 0.8404,
+          "tp": 79,
+          "fp": 27,
+          "fn": 15,
+          "ex_rate": 0.4,
+          "ex_hits": 6,
+          "ex_total": 15,
+          "ex_errors": 0,
+          "schema_rate": 1.0,
+          "avg_runtime_s": 709.872,
+          "component_f1": {
+            "TABLE": 0.9422,
+            "SEL": 0.7222,
+            "JOINON": 0.5778,
+            "WHERE": 0.0,
+            "GROUP": 0.5333,
+            "ORDER": 0.5333,
+            "LIMIT": 0.4667
+          }
+        },
+        "Extra (Nested Query)": {
+          "n": 15,
+          "micro_f1": 0.6667,
+          "micro_precision": 0.6267,
+          "micro_recall": 0.7121,
+          "tp": 47,
+          "fp": 28,
+          "fn": 19,
+          "ex_rate": 0.4,
+          "ex_hits": 6,
+          "ex_total": 15,
+          "ex_errors": 0,
+          "schema_rate": 0.9333,
+          "avg_runtime_s": 780.52,
+          "component_f1": {
+            "TABLE": 0.9333,
+            "SEL": 0.8,
+            "JOINON": 0.6,
+            "WHERE": 0.0333,
+            "GROUP": 0.0,
+            "ORDER": 0.0,
+            "LIMIT": 0.0
+          }
+        }
+      },
+      "schema_violation_distribution": {
+        "other": 3
+      }
+    }
+  }
+}

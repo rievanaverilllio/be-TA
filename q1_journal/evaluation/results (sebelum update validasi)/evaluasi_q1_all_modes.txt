@@ -1,0 +1,823 @@
+======================================================================
+  Q1 Journal Evaluation Report — ALL MODES
+======================================================================
+Generated : 2026-08-18 08:20:33
+Modes     : cot_splade, only_cot, only_splade, baseline
+
+
+======================================================================
+  SECTION 1 — Aggregate Overview per Mode
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+  Total tests            : 60
+  Avg Inference Time (s) : 1059.5050
+
+  ── Component Matching (Micro) ──
+    Precision : 0.7634
+    Recall    : 0.8040
+    F1        : 0.7832
+    TP=242, FP=75, FN=59
+
+  ── Execution Accuracy ──
+    EX Rate   : 56.67%  (34/60)
+
+  ── Component F1 per SQL Clause (Macro Avg) ──
+    TABLE   : 0.9578
+    SEL     : 0.7694
+    JOINON  : 0.3833
+    WHERE   : 0.1722
+    GROUP   : 0.1944
+    ORDER   : 0.1833
+    LIMIT   : 0.2833
+
+  ── Schema Validity ──
+    Rate   : 0.9500  (57/60 valid)
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+  Total tests            : 60
+  Avg Inference Time (s) : 1068.4270
+
+  ── Component Matching (Micro) ──
+    Precision : 0.7572
+    Recall    : 0.7874
+    F1        : 0.7720
+    TP=237, FP=76, FN=64
+
+  ── Execution Accuracy ──
+    EX Rate   : 56.67%  (34/60)
+
+  ── Component F1 per SQL Clause (Macro Avg) ──
+    TABLE   : 0.9550
+    SEL     : 0.7467
+    JOINON  : 0.3333
+    WHERE   : 0.1722
+    GROUP   : 0.1611
+    ORDER   : 0.2167
+    LIMIT   : 0.3333
+
+  ── Schema Validity ──
+    Rate   : 0.8667  (52/60 valid)
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+  Total tests            : 60
+  Avg Inference Time (s) : 807.3020
+
+  ── Component Matching (Micro) ──
+    Precision : 0.6686
+    Recall    : 0.7708
+    F1        : 0.7160
+    TP=232, FP=115, FN=69
+
+  ── Execution Accuracy ──
+    EX Rate   : 56.67%  (34/60)
+
+  ── Component F1 per SQL Clause (Macro Avg) ──
+    TABLE   : 0.8911
+    SEL     : 0.6522
+    JOINON  : 0.4111
+    WHERE   : 0.0861
+    GROUP   : 0.2000
+    ORDER   : 0.2167
+    LIMIT   : 0.3333
+
+  ── Schema Validity ──
+    Rate   : 0.9500  (57/60 valid)
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+  Total tests            : 60
+  Avg Inference Time (s) : 598.9020
+
+  ── Component Matching (Micro) ──
+    Precision : 0.6067
+    Recall    : 0.7176
+    F1        : 0.6575
+    TP=216, FP=140, FN=85
+
+  ── Execution Accuracy ──
+    EX Rate   : 56.67%  (34/60)
+
+  ── Component F1 per SQL Clause (Macro Avg) ──
+    TABLE   : 0.8328
+    SEL     : 0.6056
+    JOINON  : 0.4111
+    WHERE   : 0.1222
+    GROUP   : 0.1333
+    ORDER   : 0.1667
+    LIMIT   : 0.3333
+
+  ── Schema Validity ──
+    Rate   : 0.9667  (58/60 valid)
+
+======================================================================
+  SECTION 2 — Ablation Comparison Table (All Modes)
+======================================================================
+
+Metric                                  cot_splade        only_cot          only_splade       baseline          
+----------------------------------------------------------------------------------------------------------------
+EX Rate (Execution Accuracy)            56.67%            56.67%            56.67%            56.67%            
+Component F1 (Micro)                    0.7832            0.7720            0.7160            0.6575            
+Component Precision (Micro)             0.7634            0.7572            0.6686            0.6067            
+Component Recall (Micro)                0.8040            0.7874            0.7708            0.7176            
+Schema Validity Rate                    95.00%            86.67%            95.00%            96.67%            
+Avg Inference Time (s)                  1059.505          1068.427          807.302           598.902           
+TABLE F1 (Macro Avg)                    0.9578            0.9550            0.8911            0.8328            
+SEL F1 (Macro Avg)                      0.7694            0.7467            0.6522            0.6056            
+JOINON F1 (Macro Avg)                   0.3833            0.3333            0.4111            0.4111            
+WHERE F1 (Macro Avg)                    0.1722            0.1722            0.0861            0.1222            
+GROUP F1 (Macro Avg)                    0.1944            0.1611            0.2000            0.1333            
+ORDER F1 (Macro Avg)                    0.1833            0.2167            0.2167            0.1667            
+LIMIT F1 (Macro Avg)                    0.2833            0.3333            0.3333            0.3333            
+
+======================================================================
+  SECTION 3 — Per Difficulty Level
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+  [Easy]  n=15
+    Component F1  : 0.8806  (P=0.8551, R=0.9077)
+    EX Rate       : 73.33%  (11/15)
+    Schema Valid  : 100.00%
+    Avg Time      : 758.102s
+
+  [Medium]  n=15
+    Component F1  : 0.8933  (P=0.9054, R=0.8816)
+    EX Rate       : 80.00%  (12/15)
+    Schema Valid  : 86.67%
+    Avg Time      : 798.887s
+
+  [Hard]  n=15
+    Component F1  : 0.7263  (P=0.7188, R=0.7340)
+    EX Rate       : 26.67%  (4/15)
+    Schema Valid  : 100.00%
+    Avg Time      : 1398.527s
+
+  [Extra (Nested Query)]  n=15
+    Component F1  : 0.6528  (P=0.6026, R=0.7121)
+    EX Rate       : 46.67%  (7/15)
+    Schema Valid  : 93.33%
+    Avg Time      : 1282.504s
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+  [Easy]  n=15
+    Component F1  : 0.8806  (P=0.8551, R=0.9077)
+    EX Rate       : 73.33%  (11/15)
+    Schema Valid  : 93.33%
+    Avg Time      : 713.745s
+
+  [Medium]  n=15
+    Component F1  : 0.9091  (P=0.8974, R=0.9211)
+    EX Rate       : 80.00%  (12/15)
+    Schema Valid  : 86.67%
+    Avg Time      : 868.508s
+
+  [Hard]  n=15
+    Component F1  : 0.6429  (P=0.6176, R=0.6702)
+    EX Rate       : 26.67%  (4/15)
+    Schema Valid  : 86.67%
+    Avg Time      : 1455.967s
+
+  [Extra (Nested Query)]  n=15
+    Component F1  : 0.6923  (P=0.7031, R=0.6818)
+    EX Rate       : 46.67%  (7/15)
+    Schema Valid  : 80.00%
+    Avg Time      : 1235.486s
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+  [Easy]  n=15
+    Component F1  : 0.5616  (P=0.5062, R=0.6308)
+    EX Rate       : 66.67%  (10/15)
+    Schema Valid  : 86.67%
+    Avg Time      : 946.567s
+
+  [Medium]  n=15
+    Component F1  : 0.8075  (P=0.7647, R=0.8553)
+    EX Rate       : 80.00%  (12/15)
+    Schema Valid  : 100.00%
+    Avg Time      : 792.250s
+
+  [Hard]  n=15
+    Component F1  : 0.7900  (P=0.7453, R=0.8404)
+    EX Rate       : 40.00%  (6/15)
+    Schema Valid  : 100.00%
+    Avg Time      : 709.872s
+
+  [Extra (Nested Query)]  n=15
+    Component F1  : 0.6667  (P=0.6267, R=0.7121)
+    EX Rate       : 40.00%  (6/15)
+    Schema Valid  : 93.33%
+    Avg Time      : 780.520s
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+  [Easy]  n=15
+    Component F1  : 0.6014  (P=0.5513, R=0.6615)
+    EX Rate       : 73.33%  (11/15)
+    Schema Valid  : 93.33%
+    Avg Time      : 925.080s
+
+  [Medium]  n=15
+    Component F1  : 0.6512  (P=0.5833, R=0.7368)
+    EX Rate       : 46.67%  (7/15)
+    Schema Valid  : 100.00%
+    Avg Time      : 474.610s
+
+  [Hard]  n=15
+    Component F1  : 0.7200  (P=0.6792, R=0.7660)
+    EX Rate       : 60.00%  (9/15)
+    Schema Valid  : 100.00%
+    Avg Time      : 499.283s
+
+  [Extra (Nested Query)]  n=15
+    Component F1  : 0.6338  (P=0.5921, R=0.6818)
+    EX Rate       : 46.67%  (7/15)
+    Schema Valid  : 93.33%
+    Avg Time      : 496.637s
+
+======================================================================
+  SECTION 4 — Cross-Mode Difficulty Comparison (EX Rate & F1)
+======================================================================
+
+  [EX Rate (%)]
+  Difficulty                  cot_splade            only_cot              only_splade           baseline              
+  --------------------------------------------------------------------------------------------------------------------
+  Easy                        73.33%                73.33%                66.67%                73.33%                
+  Medium                      80.00%                80.00%                80.00%                46.67%                
+  Hard                        26.67%                26.67%                40.00%                60.00%                
+  Extra (Nested Query)        46.67%                46.67%                40.00%                46.67%                
+
+  [Component F1]
+  Difficulty                  cot_splade            only_cot              only_splade           baseline              
+  --------------------------------------------------------------------------------------------------------------------
+  Easy                        0.8806                0.8806                0.5616                0.6014                
+  Medium                      0.8933                0.9091                0.8075                0.6512                
+  Hard                        0.7263                0.6429                0.7900                0.7200                
+  Extra (Nested Query)        0.6528                0.6923                0.6667                0.6338                
+
+  [Schema Valid (%)]
+  Difficulty                  cot_splade            only_cot              only_splade           baseline              
+  --------------------------------------------------------------------------------------------------------------------
+  Easy                        100.00%               93.33%                86.67%                93.33%                
+  Medium                      86.67%                86.67%                100.00%               100.00%               
+  Hard                        100.00%               86.67%                100.00%               100.00%               
+  Extra (Nested Query)        93.33%                80.00%                93.33%                93.33%                
+
+======================================================================
+  SECTION 5 — Component F1 per SQL Clause × Difficulty × Mode
+======================================================================
+
+  [TABLE]
+  Difficulty                  cot_splade        only_cot          only_splade       baseline          
+  ----------------------------------------------------------------------------------------------------
+  Easy                        0.9778            1.0000            0.8000            0.7778            
+  Medium                      1.0000            1.0000            0.8889            0.7422            
+  Hard                        0.8978            0.8556            0.9422            0.9000            
+  Extra (Nested Query)        0.9556            0.9644            0.9333            0.9111            
+
+  [SEL]
+  Difficulty                  cot_splade        only_cot          only_splade       baseline          
+  ----------------------------------------------------------------------------------------------------
+  Easy                        0.9000            0.8667            0.4667            0.5000            
+  Medium                      0.7111            0.7200            0.6200            0.5333            
+  Hard                        0.6667            0.4667            0.7222            0.6556            
+  Extra (Nested Query)        0.8000            0.9333            0.8000            0.7333            
+
+  [JOINON]
+  Difficulty                  cot_splade        only_cot          only_splade       baseline          
+  ----------------------------------------------------------------------------------------------------
+  Easy                        0.0000            0.0000            0.0000            0.0000            
+  Medium                      0.4000            0.4667            0.4667            0.4444            
+  Hard                        0.5333            0.4667            0.5778            0.6000            
+  Extra (Nested Query)        0.6000            0.4000            0.6000            0.6000            
+
+  [WHERE]
+  Difficulty                  cot_splade        only_cot          only_splade       baseline          
+  ----------------------------------------------------------------------------------------------------
+  Easy                        0.3778            0.3778            0.1778            0.2444            
+  Medium                      0.2667            0.2667            0.1333            0.2000            
+  Hard                        0.0000            0.0000            0.0000            0.0000            
+  Extra (Nested Query)        0.0444            0.0444            0.0333            0.0444            
+
+  [GROUP]
+  Difficulty                  cot_splade        only_cot          only_splade       baseline          
+  ----------------------------------------------------------------------------------------------------
+  Easy                        0.0000            0.0000            0.0000            0.0000            
+  Medium                      0.3333            0.3333            0.2667            0.0667            
+  Hard                        0.4444            0.3111            0.5333            0.4667            
+  Extra (Nested Query)        0.0000            0.0000            0.0000            0.0000            
+
+  [ORDER]
+  Difficulty                  cot_splade        only_cot          only_splade       baseline          
+  ----------------------------------------------------------------------------------------------------
+  Easy                        0.2000            0.2667            0.1333            0.2000            
+  Medium                      0.2000            0.2000            0.2000            0.2000            
+  Hard                        0.3333            0.4000            0.5333            0.2667            
+  Extra (Nested Query)        0.0000            0.0000            0.0000            0.0000            
+
+  [LIMIT]
+  Difficulty                  cot_splade        only_cot          only_splade       baseline          
+  ----------------------------------------------------------------------------------------------------
+  Easy                        0.5333            0.5333            0.5333            0.5333            
+  Medium                      0.2667            0.3333            0.3333            0.3333            
+  Hard                        0.3333            0.4667            0.4667            0.4667            
+  Extra (Nested Query)        0.0000            0.0000            0.0000            0.0000            
+
+======================================================================
+  SECTION 6 — Error Analysis (Schema Violations)
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE
+----------------------------------------------------------------------
+  Runner errors (inference failed)  : 0
+  Schema violation distribution:
+    other                                   : 3
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT
+----------------------------------------------------------------------
+  Runner errors (inference failed)  : 0
+  Schema violation distribution:
+    other                                   : 8
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Runner errors (inference failed)  : 0
+  Schema violation distribution:
+    other                                   : 3
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: BASELINE
+----------------------------------------------------------------------
+  Runner errors (inference failed)  : 0
+  Schema violation distribution:
+    other                                   : 2
+
+======================================================================
+  SECTION 7 — EX Failure Pattern Analysis
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+  [SECTION 7 TIDAK DITEMUKAN]
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+  [SECTION 7 TIDAK DITEMUKAN]
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+  [SECTION 7 TIDAK DITEMUKAN]
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+  [SECTION 7 TIDAK DITEMUKAN]
+
+======================================================================
+  SECTION 8 — Latency Breakdown Analysis
+======================================================================
+
+  Avg latency per pipeline stage (detik), broken down by mode and difficulty.
+
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+  Avg latency per pipeline stage (detik), broken down by mode and difficulty.
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE
+----------------------------------------------------------------------
+  Stage                             Avg (s)    Total (s)
+  ------------------------------------------------------
+  SPLADE Retrieval                    9.922        595.3
+  CoT Reasoning                     347.756      20865.4
+  SQL Gen (initial)                 328.501      19710.1
+  SQL Gen (correction)              373.303      22398.2
+  SQL Gen (total)                   701.804      42108.2
+  TOTAL (end-to-end)               1059.505      63570.3
+
+  Difficulty                     Avg Total(s)  Avg SPLADE(s)  Avg Reason(s)   Avg SQL(s)
+  ------------------------------------------------------------------------------------
+  Easy                                 758.10          11.94         310.64       435.46
+  Medium                               798.89           9.12         306.56       483.20
+  Hard                                1398.53           9.75         406.96       981.81
+  Extra (Nested Query)                1282.50           8.88         366.86       906.75
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+  Avg latency per pipeline stage (detik), broken down by mode and difficulty.
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT
+----------------------------------------------------------------------
+  Stage                             Avg (s)    Total (s)
+  ------------------------------------------------------
+  SPLADE Retrieval                    0.000          N/A
+  CoT Reasoning                     371.625      22297.5
+  SQL Gen (initial)                 320.617      19237.0
+  SQL Gen (correction)              376.168      22570.1
+  SQL Gen (total)                   696.785      41807.1
+  TOTAL (end-to-end)               1068.427      64105.6
+
+  Difficulty                     Avg Total(s)  Avg SPLADE(s)  Avg Reason(s)   Avg SQL(s)
+  ------------------------------------------------------------------------------------
+  Easy                                 713.74           0.00         325.00       388.72
+  Medium                               868.51           0.00         376.29       492.20
+  Hard                                1455.97           0.00         393.48      1062.47
+  Extra (Nested Query)                1235.49           0.00         391.72       843.75
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+  Avg latency per pipeline stage (detik), broken down by mode and difficulty.
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Stage                             Avg (s)    Total (s)
+  ------------------------------------------------------
+  SPLADE Retrieval                   11.144        668.6
+  CoT Reasoning                       0.000          N/A
+  SQL Gen (initial)                 393.801      23628.0
+  SQL Gen (correction)              402.311      24138.6
+  SQL Gen (total)                   796.111      47766.7
+  TOTAL (end-to-end)                807.302      48438.1
+
+  Difficulty                     Avg Total(s)  Avg SPLADE(s)  Avg Reason(s)   Avg SQL(s)
+  ------------------------------------------------------------------------------------
+  Easy                                 946.57          12.41           0.00       934.05
+  Medium                               792.25          11.30           0.00       780.92
+  Hard                                 709.87          11.51           0.00       698.33
+  Extra (Nested Query)                 780.52           9.36           0.00       771.15
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+  Avg latency per pipeline stage (detik), broken down by mode and difficulty.
+
+----------------------------------------------------------------------
+  Mode: BASELINE
+----------------------------------------------------------------------
+  Stage                             Avg (s)    Total (s)
+  ------------------------------------------------------
+  SPLADE Retrieval                    0.000          N/A
+  CoT Reasoning                       0.000          N/A
+  SQL Gen (initial)                 291.358      17481.5
+  SQL Gen (correction)              307.521      18451.2
+  SQL Gen (total)                   598.878      35932.7
+  TOTAL (end-to-end)                598.902      35934.1
+
+  Difficulty                     Avg Total(s)  Avg SPLADE(s)  Avg Reason(s)   Avg SQL(s)
+  ------------------------------------------------------------------------------------
+  Easy                                 925.08           0.00           0.00       925.05
+  Medium                               474.61           0.00           0.00       474.58
+  Hard                                 499.28           0.00           0.00       499.27
+  Extra (Nested Query)                 496.64           0.00           0.00       496.62
+
+======================================================================
+  SECTION 9 — SPLADE Retrieval Quality
+======================================================================
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE
+----------------------------------------------------------------------
+  Avg SPLADE Candidate Count  : 20.0
+  Table Recall Hit Rate       : 100.00%  (60/60)
+  Avg Column Recall@K         : 0.9319
+
+  Difficulty                     Table Recall   Col Recall@K   Avg Candidates
+  --------------------------------------------------------------------------
+  Easy                                100.00%         1.0000             20.0
+  Medium                              100.00%         0.9433             20.0
+  Hard                                100.00%         0.8644             20.0
+  Extra (Nested Query)                100.00%         0.9200             20.0
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT
+----------------------------------------------------------------------
+  Avg SPLADE Candidate Count  : 81.0
+  Table Recall Hit Rate       : 100.00%  (60/60)
+  Avg Column Recall@K         : 0.9800
+
+  Difficulty                     Table Recall   Col Recall@K   Avg Candidates
+  --------------------------------------------------------------------------
+  Easy                                100.00%         1.0000             81.0
+  Medium                              100.00%         1.0000             81.0
+  Hard                                100.00%         0.9867             81.0
+  Extra (Nested Query)                100.00%         0.9333             81.0
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Avg SPLADE Candidate Count  : 20.0
+  Table Recall Hit Rate       : 100.00%  (60/60)
+  Avg Column Recall@K         : 0.9319
+
+  Difficulty                     Table Recall   Col Recall@K   Avg Candidates
+  --------------------------------------------------------------------------
+  Easy                                100.00%         1.0000             20.0
+  Medium                              100.00%         0.9433             20.0
+  Hard                                100.00%         0.8644             20.0
+  Extra (Nested Query)                100.00%         0.9200             20.0
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+----------------------------------------------------------------------
+  Mode: BASELINE
+----------------------------------------------------------------------
+  Avg SPLADE Candidate Count  : 81.0
+  Table Recall Hit Rate       : 100.00%  (60/60)
+  Avg Column Recall@K         : 0.9800
+
+  Difficulty                     Table Recall   Col Recall@K   Avg Candidates
+  --------------------------------------------------------------------------
+  Easy                                100.00%         1.0000             81.0
+  Medium                              100.00%         1.0000             81.0
+  Hard                                100.00%         0.9867             81.0
+  Extra (Nested Query)                100.00%         0.9333             81.0
+
+======================================================================
+  SECTION 10 — CoT Reasoning Quality
+======================================================================
+
+  Mengukur akurasi prediksi CoT reasoning trace terhadap karakteristik
+  gold SQL: join_needed, nested_needed, heuristic override, retry count.
+
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+  Mengukur akurasi prediksi CoT reasoning trace terhadap karakteristik
+  gold SQL: join_needed, nested_needed, heuristic override, retry count.
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE
+----------------------------------------------------------------------
+  Join Prediction Accuracy    : 83.33%  (50/60)
+  Nested Prediction Accuracy  : 73.33%  (44/60)
+  Heuristic Override Rate     : 35.00%  (21/60 tests)
+  Avg Reasoning Retry Count   : 0.00
+
+  Nested Pattern Distribution (pred):
+    none                          : 38
+    scalar_comparison             : 19
+    having_subquery               : 1
+    in_subquery                   : 1
+    correlated_lookup             : 1
+
+  Difficulty                     Join Acc   Nested Acc  Override%  Avg Retry
+  ------------------------------------------------------------------------
+  Easy                             93.33%       86.67%     13.33%       0.00
+  Medium                           86.67%       93.33%      6.67%       0.00
+  Hard                             80.00%       26.67%     60.00%       0.00
+  Extra (Nested Query)             73.33%       86.67%     60.00%       0.00
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+  Mengukur akurasi prediksi CoT reasoning trace terhadap karakteristik
+  gold SQL: join_needed, nested_needed, heuristic override, retry count.
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT
+----------------------------------------------------------------------
+  Join Prediction Accuracy    : 73.33%  (44/60)
+  Nested Prediction Accuracy  : 73.33%  (44/60)
+  Heuristic Override Rate     : 35.00%  (21/60 tests)
+  Avg Reasoning Retry Count   : 0.00
+
+  Nested Pattern Distribution (pred):
+    none                          : 39
+    scalar_comparison             : 18
+    having_subquery               : 1
+    in_subquery                   : 1
+    correlated_lookup             : 1
+
+  Difficulty                     Join Acc   Nested Acc  Override%  Avg Retry
+  ------------------------------------------------------------------------
+  Easy                            100.00%       86.67%     13.33%       0.00
+  Medium                           86.67%       93.33%      6.67%       0.00
+  Hard                             53.33%       26.67%     60.00%       0.00
+  Extra (Nested Query)             53.33%       86.67%     60.00%       0.00
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+  Mengukur akurasi prediksi CoT reasoning trace terhadap karakteristik
+  gold SQL: join_needed, nested_needed, heuristic override, retry count.
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Join Prediction Accuracy    : 58.33%  (35/60)
+  Nested Prediction Accuracy  : 75.00%  (45/60)
+  Heuristic Override Rate     : 0.00%  (0/60 tests)
+  Avg Reasoning Retry Count   : 3.00
+
+  Nested Pattern Distribution (pred):
+    none                          : 60
+
+  Difficulty                     Join Acc   Nested Acc  Override%  Avg Retry
+  ------------------------------------------------------------------------
+  Easy                            100.00%      100.00%      0.00%       3.00
+  Medium                           53.33%      100.00%      0.00%       3.00
+  Hard                             40.00%      100.00%      0.00%       3.00
+  Extra (Nested Query)             40.00%        0.00%      0.00%       3.00
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+  Mengukur akurasi prediksi CoT reasoning trace terhadap karakteristik
+  gold SQL: join_needed, nested_needed, heuristic override, retry count.
+
+----------------------------------------------------------------------
+  Mode: BASELINE
+----------------------------------------------------------------------
+  Join Prediction Accuracy    : 58.33%  (35/60)
+  Nested Prediction Accuracy  : 75.00%  (45/60)
+  Heuristic Override Rate     : 0.00%  (0/60 tests)
+  Avg Reasoning Retry Count   : 3.00
+
+  Nested Pattern Distribution (pred):
+    none                          : 60
+
+  Difficulty                     Join Acc   Nested Acc  Override%  Avg Retry
+  ------------------------------------------------------------------------
+  Easy                            100.00%      100.00%      0.00%       3.00
+  Medium                           53.33%      100.00%      0.00%       3.00
+  Hard                             40.00%      100.00%      0.00%       3.00
+  Extra (Nested Query)             40.00%        0.00%      0.00%       3.00
+
+======================================================================
+  SECTION 11 — SQL Self-Correction Analysis
+======================================================================
+
+  Menganalisis efektivitas schema validation loop:
+  apakah self-correction membantu dan jenis violation apa yang paling sering.
+
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+  Menganalisis efektivitas schema validation loop:
+  apakah self-correction membantu dan jenis violation apa yang paling sering.
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE
+----------------------------------------------------------------------
+  Self-Correction Trigger Rate: 5.00%  (3/60 tests)
+  Avg Schema Violations/Test  : 0.05
+  Schema Valid Rate (initial) : 95.00%  (57/60)
+
+  EX Rate (with correction)   : 33.33%  (1/3)
+  EX Rate (no correction)     : 57.89%  (33/57)
+
+  Schema Violation Type Distribution:
+    unknown_qualified_column                : 2
+    sql_parse_error                         : 1
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+  Menganalisis efektivitas schema validation loop:
+  apakah self-correction membantu dan jenis violation apa yang paling sering.
+
+----------------------------------------------------------------------
+  Mode: ONLY_COT
+----------------------------------------------------------------------
+  Self-Correction Trigger Rate: 13.33%  (8/60 tests)
+  Avg Schema Violations/Test  : 0.13
+  Schema Valid Rate (initial) : 86.67%  (52/60)
+
+  EX Rate (with correction)   : 12.50%  (1/8)
+  EX Rate (no correction)     : 63.46%  (33/52)
+
+  Schema Violation Type Distribution:
+    unknown_qualified_column                : 6
+    sql_parse_error                         : 2
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+  Menganalisis efektivitas schema validation loop:
+  apakah self-correction membantu dan jenis violation apa yang paling sering.
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Self-Correction Trigger Rate: 5.00%  (3/60 tests)
+  Avg Schema Violations/Test  : 0.05
+  Schema Valid Rate (initial) : 95.00%  (57/60)
+
+  EX Rate (with correction)   : 0.00%  (0/3)
+  EX Rate (no correction)     : 59.65%  (34/57)
+
+  Schema Violation Type Distribution:
+    unknown_qualified_column                : 3
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+  Menganalisis efektivitas schema validation loop:
+  apakah self-correction membantu dan jenis violation apa yang paling sering.
+
+----------------------------------------------------------------------
+  Mode: BASELINE
+----------------------------------------------------------------------
+  Self-Correction Trigger Rate: 3.33%  (2/60 tests)
+  Avg Schema Violations/Test  : 0.03
+  Schema Valid Rate (initial) : 96.67%  (58/60)
+
+  EX Rate (with correction)   : 50.00%  (1/2)
+  EX Rate (no correction)     : 56.90%  (33/58)
+
+  Schema Violation Type Distribution:
+    sql_parse_error                         : 2
+
+======================================================================
+  END OF REPORT
+======================================================================
