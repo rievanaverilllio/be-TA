@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-18 08:19:44",
+  "generated_at": "2026-08-25 16:17:07",
   "modes": [
     "only_cot"
   ],
@@ -22,12 +22,42 @@
         "component_f1": {
           "TABLE": 0.955,
           "SEL": 0.7467,
-          "JOINON": 0.3333,
-          "WHERE": 0.1722,
-          "GROUP": 0.1611,
-          "ORDER": 0.2167,
-          "LIMIT": 0.3333
-        }
+          "JOINON": 0.7407,
+          "WHERE": 0.3229,
+          "GROUP": 0.4394,
+          "ORDER": 0.7222,
+          "LIMIT": 0.7692
+        },
+        "component_n": {
+          "TABLE": 60,
+          "SEL": 60,
+          "JOINON": 27,
+          "WHERE": 32,
+          "GROUP": 22,
+          "ORDER": 18,
+          "LIMIT": 26
+        },
+        "component_exact": {
+          "TABLE": 54,
+          "SEL": 41,
+          "JOINON": 20,
+          "WHERE": 9,
+          "GROUP": 9,
+          "ORDER": 13,
+          "LIMIT": 20
+        },
+        "latency": {
+          "splade": 0.0,
+          "reasoning": 371.625,
+          "sql_init": 320.617,
+          "sql_corr": 376.168,
+          "sql_gen_total": 696.785
+        },
+        "self_correction_rate": 0.1333,
+        "join_acc": 0.7333,
+        "nested_acc": 0.7333,
+        "table_recall_1": 1.0,
+        "col_recall": 0.98
       },
       "by_difficulty": {
         "Easy": {
@@ -48,11 +78,41 @@
             "TABLE": 1.0,
             "SEL": 0.8667,
             "JOINON": 0.0,
-            "WHERE": 0.3778,
+            "WHERE": 0.8095,
             "GROUP": 0.0,
-            "ORDER": 0.2667,
-            "LIMIT": 0.5333
-          }
+            "ORDER": 0.8,
+            "LIMIT": 1.0
+          },
+          "component_n": {
+            "TABLE": 15,
+            "SEL": 15,
+            "JOINON": 0,
+            "WHERE": 7,
+            "GROUP": 1,
+            "ORDER": 5,
+            "LIMIT": 8
+          },
+          "component_exact": {
+            "TABLE": 15,
+            "SEL": 12,
+            "JOINON": 0,
+            "WHERE": 5,
+            "GROUP": 0,
+            "ORDER": 4,
+            "LIMIT": 8
+          },
+          "latency": {
+            "splade": 0.0,
+            "reasoning": 325.001,
+            "sql_init": 273.675,
+            "sql_corr": 115.042,
+            "sql_gen_total": 388.717
+          },
+          "self_correction_rate": 0.0667,
+          "join_acc": 1.0,
+          "nested_acc": 0.8667,
+          "table_recall_1": 1.0,
+          "col_recall": 1.0
         },
         "Medium": {
           "n": 15,
@@ -71,12 +131,42 @@
           "component_f1": {
             "TABLE": 1.0,
             "SEL": 0.72,
-            "JOINON": 0.4667,
-            "WHERE": 0.2667,
-            "GROUP": 0.3333,
-            "ORDER": 0.2,
-            "LIMIT": 0.3333
-          }
+            "JOINON": 1.0,
+            "WHERE": 1.0,
+            "GROUP": 1.0,
+            "ORDER": 1.0,
+            "LIMIT": 0.8333
+          },
+          "component_n": {
+            "TABLE": 15,
+            "SEL": 15,
+            "JOINON": 7,
+            "WHERE": 4,
+            "GROUP": 5,
+            "ORDER": 3,
+            "LIMIT": 6
+          },
+          "component_exact": {
+            "TABLE": 15,
+            "SEL": 9,
+            "JOINON": 7,
+            "WHERE": 4,
+            "GROUP": 5,
+            "ORDER": 3,
+            "LIMIT": 5
+          },
+          "latency": {
+            "splade": 0.0,
+            "reasoning": 376.293,
+            "sql_init": 263.099,
+            "sql_corr": 229.105,
+            "sql_gen_total": 492.204
+          },
+          "self_correction_rate": 0.1333,
+          "join_acc": 0.8667,
+          "nested_acc": 0.9333,
+          "table_recall_1": 1.0,
+          "col_recall": 1.0
         },
         "Hard": {
           "n": 15,
@@ -95,12 +185,42 @@
           "component_f1": {
             "TABLE": 0.8556,
             "SEL": 0.4667,
-            "JOINON": 0.4667,
+            "JOINON": 0.6364,
             "WHERE": 0.0,
             "GROUP": 0.3111,
-            "ORDER": 0.4,
-            "LIMIT": 0.4667
-          }
+            "ORDER": 0.6667,
+            "LIMIT": 0.7
+          },
+          "component_n": {
+            "TABLE": 15,
+            "SEL": 15,
+            "JOINON": 11,
+            "WHERE": 6,
+            "GROUP": 15,
+            "ORDER": 9,
+            "LIMIT": 10
+          },
+          "component_exact": {
+            "TABLE": 11,
+            "SEL": 6,
+            "JOINON": 7,
+            "WHERE": 0,
+            "GROUP": 4,
+            "ORDER": 6,
+            "LIMIT": 7
+          },
+          "latency": {
+            "splade": 0.0,
+            "reasoning": 393.484,
+            "sql_init": 403.739,
+            "sql_corr": 658.729,
+            "sql_gen_total": 1062.468
+          },
+          "self_correction_rate": 0.1333,
+          "join_acc": 0.5333,
+          "nested_acc": 0.2667,
+          "table_recall_1": 1.0,
+          "col_recall": 0.9867
         },
         "Extra (Nested Query)": {
           "n": 15,
@@ -119,12 +239,42 @@
           "component_f1": {
             "TABLE": 0.9644,
             "SEL": 0.9333,
-            "JOINON": 0.4,
+            "JOINON": 0.6667,
             "WHERE": 0.0444,
             "GROUP": 0.0,
             "ORDER": 0.0,
             "LIMIT": 0.0
-          }
+          },
+          "component_n": {
+            "TABLE": 15,
+            "SEL": 15,
+            "JOINON": 9,
+            "WHERE": 15,
+            "GROUP": 1,
+            "ORDER": 1,
+            "LIMIT": 2
+          },
+          "component_exact": {
+            "TABLE": 13,
+            "SEL": 14,
+            "JOINON": 6,
+            "WHERE": 0,
+            "GROUP": 0,
+            "ORDER": 0,
+            "LIMIT": 0
+          },
+          "latency": {
+            "splade": 0.0,
+            "reasoning": 391.723,
+            "sql_init": 341.955,
+            "sql_corr": 501.794,
+            "sql_gen_total": 843.75
+          },
+          "self_correction_rate": 0.2,
+          "join_acc": 0.5333,
+          "nested_acc": 0.8667,
+          "table_recall_1": 1.0,
+          "col_recall": 0.9333
         }
       },
       "schema_violation_distribution": {

@@ -1,6 +1,6 @@
 ========================================================================
   PER-TEST DETAILS — MODE: ONLY_COT
-  Generated : 2026-08-18 08:19:44
+  Generated : 2026-08-25 16:17:07
   Total     : 60 tests
 ========================================================================
 
@@ -13,6 +13,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=4, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 600.066
@@ -41,6 +44,14 @@
   SCORE       : EX=FAIL | F1=0.3333 | P=0.2857 | R=0.4000
   COMPONENTS  : TP=2, FP=5, FN=3
   SCHEMA      : INVALID  [sql_parse_error]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: sql_parse_error
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
   LATENCY (s)
     Total             : 2106.800
@@ -75,6 +86,9 @@
   COMPONENTS  : TP=4, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
   LATENCY (s)
     Total             : 557.286
     SPLADE Retrieval  : 0.000
@@ -102,6 +116,9 @@
   SCORE       : EX=PASS | F1=0.9231 | P=0.8571 | R=1.0000
   COMPONENTS  : TP=6, FP=1, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
   LATENCY (s)
     Total             : 493.699
@@ -131,6 +148,9 @@
   COMPONENTS  : TP=4, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
   LATENCY (s)
     Total             : 633.334
     SPLADE Retrieval  : 0.000
@@ -159,6 +179,9 @@
   COMPONENTS  : TP=4, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 633.065
     SPLADE Retrieval  : 0.000
@@ -186,6 +209,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=5, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 1144.772
@@ -216,6 +242,9 @@
   COMPONENTS  : TP=4, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 497.110
     SPLADE Retrieval  : 0.000
@@ -243,6 +272,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=4, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 781.029
@@ -272,6 +304,9 @@
   COMPONENTS  : TP=5, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 513.218
     SPLADE Retrieval  : 0.000
@@ -299,6 +334,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=3, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 486.155
@@ -328,6 +366,10 @@
   COMPONENTS  : TP=3, FP=2, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
   LATENCY (s)
     Total             : 588.235
     SPLADE Retrieval  : 0.000
@@ -355,6 +397,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=4, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 470.097
@@ -384,6 +429,9 @@
   COMPONENTS  : TP=5, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 771.316
     SPLADE Retrieval  : 0.000
@@ -411,6 +459,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=2, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 429.990
@@ -440,6 +491,9 @@
   COMPONENTS  : TP=1, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
   LATENCY (s)
     Total             : 479.348
     SPLADE Retrieval  : 0.000
@@ -468,6 +522,9 @@
   COMPONENTS  : TP=4, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 499.306
     SPLADE Retrieval  : 0.000
@@ -495,6 +552,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=7, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 1369.528
@@ -525,6 +585,9 @@
   COMPONENTS  : TP=8, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 739.158
     SPLADE Retrieval  : 0.000
@@ -552,6 +615,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=4, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 500.464
@@ -581,6 +647,9 @@
   COMPONENTS  : TP=3, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
   LATENCY (s)
     Total             : 458.919
     SPLADE Retrieval  : 0.000
@@ -608,6 +677,11 @@
   SCORE       : EX=FAIL | F1=0.8333 | P=0.8333 | R=0.8333
   COMPONENTS  : TP=5, FP=1, FN=1
   SCHEMA      : INVALID  [unknown_qualified_column]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: unknown_qualified_column
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
   LATENCY (s)
     Total             : 1644.148
@@ -642,6 +716,9 @@
   COMPONENTS  : TP=3, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 779.230
     SPLADE Retrieval  : 0.000
@@ -669,6 +746,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=7, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 1457.676
@@ -699,6 +779,9 @@
   COMPONENTS  : TP=8, FP=1, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
   LATENCY (s)
     Total             : 1325.156
     SPLADE Retrieval  : 0.000
@@ -728,6 +811,9 @@
   COMPONENTS  : TP=8, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 599.558
     SPLADE Retrieval  : 0.000
@@ -755,6 +841,9 @@
   SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
   COMPONENTS  : TP=4, FP=0, FN=0
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 465.355
@@ -784,6 +873,9 @@
   COMPONENTS  : TP=3, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 665.497
     SPLADE Retrieval  : 0.000
@@ -811,6 +903,10 @@
   SCORE       : EX=FAIL | F1=0.6154 | P=0.5714 | R=0.6667
   COMPONENTS  : TP=4, FP=3, FN=2
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
   LATENCY (s)
     Total             : 1447.348
@@ -840,6 +936,11 @@
   SCORE       : EX=PASS | F1=0.5000 | P=0.5000 | R=0.5000
   COMPONENTS  : TP=1, FP=1, FN=1
   SCHEMA      : INVALID  [sql_parse_error]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: sql_parse_error
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
   LATENCY (s)
     Total             : 596.926
@@ -874,6 +975,9 @@
   COMPONENTS  : TP=4, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 1638.837
     SPLADE Retrieval  : 0.000
@@ -902,6 +1006,11 @@
   SCORE       : EX=PASS | F1=0.2222 | P=0.1667 | R=0.3333
   COMPONENTS  : TP=1, FP=5, FN=2
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
   LATENCY (s)
     Total             : 1829.908
@@ -932,6 +1041,11 @@
   COMPONENTS  : TP=6, FP=2, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
   LATENCY (s)
     Total             : 1650.382
     SPLADE Retrieval  : 0.000
@@ -960,6 +1074,10 @@
   SCORE       : EX=FAIL | F1=0.8421 | P=0.8889 | R=0.8000
   COMPONENTS  : TP=8, FP=1, FN=2
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
   LATENCY (s)
     Total             : 1612.412
@@ -990,6 +1108,12 @@
   COMPONENTS  : TP=5, FP=2, FN=3
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
   LATENCY (s)
     Total             : 651.110
     SPLADE Retrieval  : 0.000
@@ -1017,6 +1141,12 @@
   SCORE       : EX=FAIL | F1=0.5455 | P=0.6000 | R=0.5000
   COMPONENTS  : TP=3, FP=2, FN=3
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
   LATENCY (s)
     Total             : 1394.431
@@ -1047,6 +1177,9 @@
   COMPONENTS  : TP=9, FP=0, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+
   LATENCY (s)
     Total             : 1455.277
     SPLADE Retrieval  : 0.000
@@ -1075,6 +1208,13 @@
   SCORE       : EX=FAIL | F1=0.1818 | P=0.1667 | R=0.2000
   COMPONENTS  : TP=1, FP=5, FN=4
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
+    [*] [WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
   LATENCY (s)
     Total             : 1380.510
@@ -1105,6 +1245,13 @@
   COMPONENTS  : TP=0, FP=5, FN=4
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
   LATENCY (s)
     Total             : 1282.392
     SPLADE Retrieval  : 0.000
@@ -1134,6 +1281,13 @@
   COMPONENTS  : TP=2, FP=6, FN=4
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
   LATENCY (s)
     Total             : 1135.617
     SPLADE Retrieval  : 0.000
@@ -1162,6 +1316,15 @@
   SCORE       : EX=FAIL | F1=0.3077 | P=0.2500 | R=0.4000
   COMPONENTS  : TP=2, FP=6, FN=3
   SCHEMA      : INVALID  [unknown_qualified_column]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: unknown_qualified_column
+    [*] [SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.
+    [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
   LATENCY (s)
     Total             : 1481.459
@@ -1196,6 +1359,9 @@
   COMPONENTS  : TP=5, FP=1, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
   LATENCY (s)
     Total             : 1793.069
     SPLADE Retrieval  : 0.000
@@ -1224,6 +1390,13 @@
   SCORE       : EX=FAIL | F1=0.6667 | P=0.6250 | R=0.7143
   COMPONENTS  : TP=5, FP=3, FN=2
   SCHEMA      : INVALID  [unknown_qualified_column]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: unknown_qualified_column
+    [*] [SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
   LATENCY (s)
     Total             : 2020.021
@@ -1258,6 +1431,9 @@
   COMPONENTS  : TP=6, FP=0, FN=0
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 1523.578
     SPLADE Retrieval  : 0.000
@@ -1286,6 +1462,9 @@
   SCORE       : EX=FAIL | F1=0.8000 | P=0.8571 | R=0.7500
   COMPONENTS  : TP=6, FP=1, FN=2
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
   LATENCY (s)
     Total             : 990.509
@@ -1316,6 +1495,11 @@
   COMPONENTS  : TP=5, FP=2, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
   LATENCY (s)
     Total             : 1614.005
     SPLADE Retrieval  : 0.000
@@ -1345,6 +1529,9 @@
   COMPONENTS  : TP=2, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 665.153
     SPLADE Retrieval  : 0.000
@@ -1372,6 +1559,15 @@
   SCORE       : EX=FAIL | F1=0.2222 | P=0.2500 | R=0.2000
   COMPONENTS  : TP=1, FP=3, FN=4
   SCHEMA      : INVALID  [unknown_qualified_column]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: unknown_qualified_column
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
+    [*] [WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
   LATENCY (s)
     Total             : 1439.185
@@ -1406,6 +1602,9 @@
   COMPONENTS  : TP=2, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 834.052
     SPLADE Retrieval  : 0.000
@@ -1435,6 +1634,9 @@
   COMPONENTS  : TP=4, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 2007.770
     SPLADE Retrieval  : 0.000
@@ -1463,6 +1665,11 @@
   SCORE       : EX=FAIL | F1=0.6000 | P=0.6000 | R=0.6000
   COMPONENTS  : TP=3, FP=2, FN=2
   SCHEMA      : INVALID  [unknown_qualified_column]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: unknown_qualified_column
+    [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
 
   LATENCY (s)
     Total             : 1576.416
@@ -1497,6 +1704,10 @@
   COMPONENTS  : TP=4, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
   LATENCY (s)
     Total             : 1577.026
     SPLADE Retrieval  : 0.000
@@ -1526,6 +1737,9 @@
   COMPONENTS  : TP=2, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
   LATENCY (s)
     Total             : 571.054
     SPLADE Retrieval  : 0.000
@@ -1554,6 +1768,9 @@
   COMPONENTS  : TP=2, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 852.068
     SPLADE Retrieval  : 0.000
@@ -1581,6 +1798,9 @@
   SCORE       : EX=PASS | F1=0.8000 | P=0.8000 | R=0.8000
   COMPONENTS  : TP=4, FP=1, FN=1
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
   LATENCY (s)
     Total             : 1866.526
@@ -1611,6 +1831,9 @@
   COMPONENTS  : TP=4, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 1775.624
     SPLADE Retrieval  : 0.000
@@ -1640,6 +1863,9 @@
   COMPONENTS  : TP=3, FP=1, FN=1
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
   LATENCY (s)
     Total             : 567.485
     SPLADE Retrieval  : 0.000
@@ -1667,6 +1893,12 @@
   SCORE       : EX=FAIL | F1=0.6667 | P=0.7500 | R=0.6000
   COMPONENTS  : TP=3, FP=1, FN=2
   SCHEMA      : INVALID  [unknown_qualified_column]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: unknown_qualified_column
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
 
   LATENCY (s)
     Total             : 1748.741
@@ -1701,6 +1933,9 @@
   COMPONENTS  : TP=2, FP=1, FN=2
   SCHEMA      : VALID
 
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
+
   LATENCY (s)
     Total             : 620.149
     SPLADE Retrieval  : 0.000
@@ -1728,6 +1963,10 @@
   SCORE       : EX=FAIL | F1=0.8000 | P=0.8000 | R=0.8000
   COMPONENTS  : TP=4, FP=1, FN=1
   SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
   LATENCY (s)
     Total             : 817.038

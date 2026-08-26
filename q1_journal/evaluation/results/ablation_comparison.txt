@@ -5,16 +5,16 @@
 Metric                                  cot_splade        only_splade       only_cot          baseline          
 ----------------------------------------------------------------------------------------------------------------
 EX Rate (Execution Accuracy)            56.67%            56.67%            56.67%            56.67%            
-Component F1 (Micro)                    0.7832            0.7160            0.7720            0.6575            
-Component Precision (Micro)             0.7634            0.6686            0.7572            0.6067            
-Component Recall (Micro)                0.8040            0.7708            0.7874            0.7176            
-Schema Validity Rate                    95.00%            95.00%            86.67%            96.67%            
-Avg Inference Time (s)                  1059.505          807.302           1068.427          598.902           
-TABLE F1 (Macro Avg)                    0.9578            0.8911            0.9550            0.8328            
-SEL F1 (Macro Avg)                      0.7694            0.6522            0.7467            0.6056            
-JOINON F1 (Macro Avg)                   0.3833            0.4111            0.3333            0.4111            
-WHERE F1 (Macro Avg)                    0.1722            0.0861            0.1722            0.1222            
-GROUP F1 (Macro Avg)                    0.1944            0.2000            0.1611            0.1333            
-ORDER F1 (Macro Avg)                    0.1833            0.2167            0.2167            0.1667            
-LIMIT F1 (Macro Avg)                    0.2833            0.3333            0.3333            0.3333            
+Component F1 (Micro)                    0.7832            0.7344            0.7720            0.7145            
+Component Precision (Micro)             0.7634            0.6932            0.7572            0.6735            
+Component Recall (Micro)                0.8040            0.7807            0.7874            0.7608            
+Schema Validity Rate                    95.00%            83.33%            86.67%            83.33%            
+Avg Inference Time (s)                  1059.505          561.215           1068.427          371.545           
+TABLE F1 (Macro Avg)                    0.9578 (54/60)    0.9222 (47/60)    0.9550 (54/60)    0.8944 (47/60)    
+SEL F1 (Macro Avg)                      0.7694 (40/60)    0.7333 (41/60)    0.7467 (41/60)    0.7012 (39/60)    
+JOINON F1 (Macro Avg)                   0.8214 (23/28)    0.6396 (23/37)    0.7407 (20/27)    0.6757 (25/37)    
+WHERE F1 (Macro Avg)                    0.3444 (9/30)     0.2644 (7/29)     0.3229 (9/32)     0.2889 (8/30)     
+GROUP F1 (Macro Avg)                    0.5303 (11/22)    0.5000 (11/22)    0.4394 (9/22)     0.3210 (8/27)     
+ORDER F1 (Macro Avg)                    0.6111 (11/18)    0.5789 (11/19)    0.7222 (13/18)    0.5263 (10/19)    
+LIMIT F1 (Macro Avg)                    0.6538 (17/26)    0.7407 (20/27)    0.7692 (20/26)    0.7407 (20/27)    
 

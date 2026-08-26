@@ -104,6 +104,77 @@ def _mode_header(mode: str) -> str:
     return "\n" + _hr("-") + f"\n  Mode: {mode.upper()}  ({label})\n" + _hr("-")
 
 
+def _section6_latency(modes: List[str], summaries: Dict[str, Any]) -> str:
+    """Latency Breakdown (SPLADE vs CoT vs SQL Gen)."""
+    lines = [_section("6", "Computational Efficiency (Latency Breakdown)")]
+    col_w = 20
+    
+    for diff in DIFFICULTIES:
+        lines.append(f"\n  [{diff}]")
+        header = _col("Phase", 28) + "".join(_col(m, col_w) for m in modes)
+        lines.append("  " + header)
+        lines.append("  " + "-" * (28 + col_w * len(modes)))
+        metrics = [
+            ("Retrieval (SPLADE)", "splade"),
+            ("Reasoning (CoT)", "reasoning"),
+            ("SQL Gen (Initial)", "sql_init"),
+            ("SQL Gen (Correction)", "sql_corr"),
+            ("SQL Gen (Total)", "sql_gen_total"),
+            ("Total Pipeline", "total_pipeline"),
+        ]
+        for label, key in metrics:
+            row = _col(label, 28)
+            for mode in modes:
+                data = summaries.get(mode)
+                bd = _by_diff(data, mode, diff) if data else None
+                if not bd:
+                    row += _col("N/A", col_w)
+                    continue
+                lat = bd.get("latency", {})
+                if key == "total_pipeline":
+                    v = bd.get("avg_runtime_s")
+                    row += _col(f"{v:.2f} s" if v else "N/A", col_w)
+                else:
+                    v = lat.get(key)
+                    row += _col(f"{v:.2f} s" if v is not None else "N/A", col_w)
+            lines.append("  " + row)
+    return "\n".join(lines)
+
+
+def _section7_reasoning(modes: List[str], summaries: Dict[str, Any]) -> str:
+    """Reasoning & Self-Correction Effectiveness."""
+    lines = [_section("7", "Reasoning & Self-Correction Effectiveness")]
+    col_w = 20
+    
+    for diff in DIFFICULTIES:
+        lines.append(f"\n  [{diff}]")
+        header = _col("Metric", 28) + "".join(_col(m, col_w) for m in modes)
+        lines.append("  " + header)
+        lines.append("  " + "-" * (28 + col_w * len(modes)))
+        metrics = [
+            ("JOIN Prediction Acc", "join_acc", "pct"),
+            ("NESTED Prediction Acc", "nested_acc", "pct"),
+            ("Self-Correction Triggered", "self_correction_rate", "pct"),
+            ("Table Recall @1", "table_recall_1", "pct"),
+            ("Column Recall @K", "col_recall", "pct"),
+        ]
+        for label, key, fmt in metrics:
+            row = _col(label, 28)
+            for mode in modes:
+                data = summaries.get(mode)
+                bd = _by_diff(data, mode, diff) if data else None
+                if not bd:
+                    row += _col("N/A", col_w)
+                    continue
+                v = bd.get(key)
+                if v is not None:
+                    row += _col(f"{v*100:.2f}%" if fmt == "pct" else f"{v:.4f}", col_w)
+                else:
+                    row += _col("N/A", col_w)
+            lines.append("  " + row)
+    return "\n".join(lines)
+
+
 # =============================================================================
 # Sections
 # =============================================================================
@@ -146,9 +217,16 @@ def _section1(modes: List[str], summaries: Dict[str, Any]) -> str:
         lines.append(f"    EX Rate   : {_pct(ex_rate).strip()}  ({ex_hits}/{ex_tot})")
         lines.append("")
         lines.append("  ── Component F1 per SQL Clause (Macro Avg) ──")
+        cn = ov.get("component_n", {})
+        cx = ov.get("component_exact", {})
         for cl in CLAUSES:
             v = cf.get(cl)
-            lines.append(f"    {cl:<7} : {_f4(v)}")
+            n_val = cn.get(cl)
+            x_val = cx.get(cl)
+            if n_val is not None and x_val is not None:
+                lines.append(f"    {cl:<7} : {_f4(v)}  ({x_val}/{n_val})")
+            else:
+                lines.append(f"    {cl:<7} : {_f4(v)}")
         lines.append("")
         lines.append("  ── Schema Validity ──")
         valid_cnt = round((schema or 0) * n)
@@ -187,13 +265,22 @@ def _section2(modes: List[str], summaries: Dict[str, Any]) -> str:
             if ov is None:
                 row += _col("N/A", col_w)
                 continue
-            v = ov.get(key) if key not in CLAUSES else ov.get("component_f1", {}).get(key)
-            if fmt == "pct":
-                row += _col(f"{(v or 0)*100:.2f}%", col_w)
-            elif fmt == "f4":
-                row += _col(f"{v:.4f}" if v is not None else "N/A", col_w)
+            if key in CLAUSES:
+                v = ov.get("component_f1", {}).get(key)
+                cn = ov.get("component_n", {}).get(key)
+                cx = ov.get("component_exact", {}).get(key)
+                if v is not None and cn is not None and cx is not None:
+                    row += _col(f"{v:.4f} ({cx}/{cn})", col_w)
+                else:
+                    row += _col(f"{v:.4f}" if v is not None else "N/A", col_w)
             else:
-                row += _col(f"{v:.3f}" if v is not None else "N/A", col_w)
+                v = ov.get(key)
+                if fmt == "pct":
+                    row += _col(f"{(v or 0)*100:.2f}%", col_w)
+                elif fmt == "f4":
+                    row += _col(f"{v:.4f}" if v is not None else "N/A", col_w)
+                else:
+                    row += _col(f"{v:.3f}" if v is not None else "N/A", col_w)
         lines.append(row)
     return "\n".join(lines)
 
@@ -271,8 +358,15 @@ def _section5(modes: List[str], summaries: Dict[str, Any]) -> str:
                 data = summaries.get(mode)
                 bd   = _by_diff(data, mode, diff) if data else None
                 cf   = bd.get("component_f1", {}) if bd else {}
+                cn   = bd.get("component_n", {}) if bd else {}
+                cx   = bd.get("component_exact", {}) if bd else {}
                 v    = cf.get(cl)
-                row += _col(f"{v:.4f}" if v is not None else "N/A", col_w)
+                n_val = cn.get(cl)
+                x_val = cx.get(cl)
+                if v is not None and n_val is not None and x_val is not None:
+                    row += _col(f"{v:.4f} ({x_val}/{n_val})", col_w)
+                else:
+                    row += _col(f"{v:.4f}" if v is not None else "N/A", col_w)
             lines.append("  " + row)
     return "\n".join(lines)
 
@@ -324,6 +418,16 @@ def _section6_error(modes: List[str]) -> str:
     for mode in modes:
         lines.append(_mode_header(mode))
         content = _load_section_from_txt(mode, "6")
+        lines.append(content if content.strip() else "  (tidak ada data)")
+    return "\n".join(lines)
+
+
+def _section6_5_deep_error(modes: List[str]) -> str:
+    """Error Root Cause Distribution (Deep Analysis) — collected from per-mode txt."""
+    lines = [_section("6.5", "Error Root Cause Distribution (Deep Analysis)")]
+    for mode in modes:
+        lines.append(_mode_header(mode))
+        content = _load_section_from_txt(mode, "6.5")
         lines.append(content if content.strip() else "  (tidak ada data)")
     return "\n".join(lines)
 
@@ -465,7 +569,10 @@ def main():
         _section3(modes, summaries),
         _section4_comparison(modes, summaries),
         _section5(modes, summaries),
+        _section6_latency(modes, summaries),
+        _section7_reasoning(modes, summaries),
         _section6_error(modes),
+        _section6_5_deep_error(modes),
         _section7_from_modes(modes),
         _section8_latency(modes),
         _section9_splade(modes),

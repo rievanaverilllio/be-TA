@@ -55,6 +55,109 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+try:
+    import numpy as np
+    from statsmodels.stats.contingency_tables import mcnemar
+except ImportError:
+    np = None
+    mcnemar = None
+
+def write_statistical_analysis(results_by_mode: Dict[str, List['TestResult']], out_dir: Path, timestamp: str):
+    """
+    Menghitung uji signifikansi statistik (McNemar untuk EX, Median/IQR untuk Latency)
+    untuk SEMUA konfigurasi, dan membandingkannya terhadap baseline.
+    """
+    if "baseline" not in results_by_mode:
+        print("[WARN] Konfigurasi 'baseline' tidak ditemukan. Uji McNemar butuh baseline sebagai acuan.")
+        return
+        
+    if np is None or mcnemar is None:
+        print("[WARN] numpy atau statsmodels tidak terinstall. Lewati uji statistik.")
+        return
+
+    base_results = {r.test_id: r for r in results_by_mode["baseline"]}
+    modes = list(results_by_mode.keys())
+    modes.remove("baseline")
+    
+    safe_timestamp = timestamp.replace(':', '-')
+    out_file = out_dir / f"q1_statistical_analysis_{safe_timestamp}.txt"
+    
+    with open(out_file, "w", encoding="utf-8") as f:
+        f.write("="*70 + "\n")
+        f.write("ANALISIS UJI STATISTIK SIGNIFIKANSI (SEMUA KONFIGURASI)\n")
+        f.write("="*70 + "\n\n")
+        
+        f.write("1. UJI MCNEMAR (Execution Accuracy vs Baseline)\n")
+        f.write("-" * 70 + "\n")
+        f.write("Menguji apakah perubahan akurasi eksekusi pada setiap konfigurasi\n")
+        f.write("berbeda secara signifikan secara statistik dibandingkan dengan baseline.\n\n")
+        
+        mode_names = {
+            "baseline": "Baseline",
+            "only_cot": "Query Decomposition",
+            "only_splade": "SPLADE",
+            "cot_splade": "Query Decomposition + SPLADE"
+        }
+        
+        for mode in sorted(modes):
+            target_results = {r.test_id: r for r in results_by_mode[mode]}
+            common_ids = set(base_results.keys()).intersection(set(target_results.keys()))
+            
+            b_right_t_right = 0
+            b_wrong_t_right = 0
+            b_right_t_wrong = 0
+            b_wrong_t_wrong = 0
+            
+            for tid in common_ids:
+                b_ex = bool(base_results[tid].execution_match)
+                t_ex = bool(target_results[tid].execution_match)
+                if b_ex and t_ex: b_right_t_right += 1
+                elif not b_ex and t_ex: b_wrong_t_right += 1
+                elif b_ex and not t_ex: b_right_t_wrong += 1
+                else: b_wrong_t_wrong += 1
+                
+            table = [[b_right_t_right, b_right_t_wrong],
+                     [b_wrong_t_right, b_wrong_t_wrong]]
+            
+            if len(common_ids) > 0:
+                result = mcnemar(table, exact=True)
+                formal_mode = mode_names.get(mode, mode)
+                f.write(f"[{formal_mode.upper()} vs BASELINE]\n")
+                f.write(f"  - Sama-sama Benar     : {b_right_t_right}\n")
+                f.write(f"  - Sama-sama Salah     : {b_wrong_t_wrong}\n")
+                f.write(f"  - Baseline Benar, {formal_mode} Salah (Regresi): {b_right_t_wrong}\n")
+                f.write(f"  - Baseline Salah, {formal_mode} Benar (Perbaikan) : {b_wrong_t_right}\n")
+                f.write(f"  >> P-Value   : {result.pvalue:.4f}\n")
+                f.write(f"  >> Statistic : {result.statistic}\n")
+                
+                if result.pvalue < 0.05:
+                    f.write("  >> KESIMPULAN: Perubahan performa SIGNIFIKAN (p < 0.05).\n\n")
+                else:
+                    f.write("  >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).\n\n")
+
+        f.write("2. ANALISIS WAKTU INFERENSI (Total Latency - Detik)\n")
+        f.write("-" * 70 + "\n")
+        f.write(f"{'Konfigurasi':<32} | {'Median':<10} | {'IQR':<10} | {'P95':<10}\n")
+        f.write("-" * 70 + "\n")
+        
+        # Calculate latency for all modes including baseline
+        all_modes = ["baseline"] + sorted(modes)
+        for mode in all_modes:
+            formal_mode = mode_names.get(mode, mode)
+            latencies = [r.runtime_s for r in results_by_mode[mode] if r.runtime_s is not None]
+            if latencies:
+                med = np.median(latencies)
+                q1, q3 = np.percentile(latencies, [25, 75])
+                iqr = q3 - q1
+                p95 = np.percentile(latencies, 95)
+                f.write(f"{formal_mode:<32} | {med:<10.2f} | {iqr:<10.2f} | {p95:<10.2f}\n")
+            else:
+                f.write(f"{formal_mode:<32} | {'N/A':<10} | {'N/A':<10} | {'N/A':<10}\n")
+                
+        f.write("-" * 70 + "\n")
+            
+    print(f"[OUT] Statistical Analysis -> {out_file.name}")
+
 # =============================================================================
 # Paths
 # =============================================================================
@@ -74,6 +177,11 @@ MODE_JSONL: Dict[str, Path] = {
     "baseline":    Q1_RESULTS_DIR / "baseline"    / "test_growntruth_type_baseline.jsonl",
 }
 MODE_ORDER = ["cot_splade", "only_splade", "only_cot", "baseline"]
+
+# Modes that use CoT reasoning (have actual join_needed_pred / nested_needed_pred predictions)
+MODES_WITH_COT = {"cot_splade", "only_cot"}
+# Modes that use SPLADE retrieval (limited candidate schema instead of full schema)
+MODES_WITH_SPLADE = {"cot_splade", "only_splade"}
 
 # Default PostgreSQL credentials (same as api_server.py)
 DEFAULT_PG = {
@@ -433,6 +541,10 @@ def extract_components(sql: str, *, ignore_order_by: bool = False) -> Set[str]:
             if single_table:
                 atom_norm = _strip_single_table_prefix(atom_norm, single_table)
             if atom_norm:
+                if "=" in atom_norm:
+                    pts = atom_norm.split("=", 1)
+                    l, r = pts[0].strip(), pts[1].strip()
+                    atom_norm = f"{min(l,r)} = {max(l,r)}"
                 components.add(f"WHERE:{atom_norm.lower()}")
 
     # GROUP BY
@@ -610,6 +722,57 @@ def _parse_breakdown_splade(bd_text: str) -> Dict[str, Any]:
     return result
 
 
+def analyze_root_causes(r: "TestResult") -> List[str]:
+    ignore_ob = not _question_requires_order_by(r.question)
+    gold_comp = extract_components(r.gold_sql, ignore_order_by=ignore_ob)
+    pred_comp = extract_components(r.pred_sql, ignore_order_by=ignore_ob)
+    missing  = gold_comp - pred_comp
+    extra    = pred_comp - gold_comp
+    
+    causes: List[str] = []
+    miss_cats  = {_component_category(c) for c in missing}
+    extra_cats = {_component_category(c) for c in extra}
+    
+    if r.schema_violations:
+        causes.append("[SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.")
+        causes.append(f"  Pelanggaran: {' | '.join(r.schema_violations)}")
+    if r.execution_error:
+        causes.append("[EXECUTION ERROR] Pred SQL gagal dieksekusi di database.")
+    if "NESTED QUERY / SUBQUERY" in miss_cats and "NESTED QUERY / SUBQUERY" not in extra_cats:
+        causes.append("[MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.")
+    if "NESTED QUERY / SUBQUERY" not in miss_cats and "NESTED QUERY / SUBQUERY" in extra_cats:
+        causes.append("[SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.")
+    if "JOIN" in miss_cats:
+        causes.append("[MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.")
+    if "FROM / TABLE" in miss_cats:
+        causes.append("[WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.")
+    if "SELECT" in miss_cats or "AGGREGATION" in miss_cats:
+        causes.append("[SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.")
+    if "WHERE" in miss_cats:
+        causes.append("[MISSING WHERE] Kondisi filter hilang di Pred SQL.")
+    if "WHERE" in extra_cats:
+        causes.append("[EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.")
+    if "GROUP BY" in miss_cats:
+        causes.append("[MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.")
+    if "GROUP BY" in extra_cats:
+        causes.append("[EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.")
+    if "HAVING" in miss_cats:
+        causes.append("[MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.")
+    if "ORDER BY" in miss_cats:
+        causes.append("[MISSING ORDER BY] Pengurutan hilang di Pred SQL.")
+    if "ORDER BY" in extra_cats:
+        causes.append("[EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.")
+    if "LIMIT" in miss_cats or "LIMIT" in extra_cats:
+        causes.append("[LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.")
+    if not causes and r.execution_match is False:
+        causes.append("[SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).")
+    if not causes and r.execution_match is True:
+        causes.append("[CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.")
+    if not causes:
+        causes.append("[UNKNOWN] Tidak dapat menentukan root cause secara otomatis.")
+    return causes
+
+
 def _format_deep_analysis(
     r: "TestResult",
     *,
@@ -691,46 +854,7 @@ def _format_deep_analysis(
 
     # Root Cause
     lines += [sep, "[ERROR ROOT CAUSE ANALYSIS]", ""]
-    causes: List[str] = []
-    miss_cats  = {_component_category(c) for c in missing}
-    extra_cats = {_component_category(c) for c in extra}
-    if r.schema_violations:
-        causes.append("[SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.")
-        causes.append(f"  Pelanggaran: {' | '.join(r.schema_violations)}")
-    if r.execution_error:
-        causes.append("[EXECUTION ERROR] Pred SQL gagal dieksekusi di database.")
-    if "NESTED QUERY / SUBQUERY" in miss_cats and "NESTED QUERY / SUBQUERY" not in extra_cats:
-        causes.append("[MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.")
-    if "NESTED QUERY / SUBQUERY" not in miss_cats and "NESTED QUERY / SUBQUERY" in extra_cats:
-        causes.append("[SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.")
-    if "JOIN" in miss_cats:
-        causes.append("[MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.")
-    if "FROM / TABLE" in miss_cats:
-        causes.append("[WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.")
-    if "SELECT" in miss_cats or "AGGREGATION" in miss_cats:
-        causes.append("[SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.")
-    if "WHERE" in miss_cats:
-        causes.append("[MISSING WHERE] Kondisi filter hilang di Pred SQL.")
-    if "WHERE" in extra_cats:
-        causes.append("[EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.")
-    if "GROUP BY" in miss_cats:
-        causes.append("[MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.")
-    if "GROUP BY" in extra_cats:
-        causes.append("[EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.")
-    if "HAVING" in miss_cats:
-        causes.append("[MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.")
-    if "ORDER BY" in miss_cats:
-        causes.append("[MISSING ORDER BY] Pengurutan hilang di Pred SQL.")
-    if "ORDER BY" in extra_cats:
-        causes.append("[EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.")
-    if "LIMIT" in miss_cats or "LIMIT" in extra_cats:
-        causes.append("[LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.")
-    if not causes and r.execution_match is False:
-        causes.append("[SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).")
-    if not causes and r.execution_match is True:
-        causes.append("[CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.")
-    if not causes:
-        causes.append("[UNKNOWN] Tidak dapat menentukan root cause secara otomatis.")
+    causes = analyze_root_causes(r)
     for c in causes:
         lines.append(f"  [*] {c}")
     lines.append("")
@@ -852,6 +976,7 @@ class PRF1:
     precision: float
     recall: float
     f1: float
+    present: bool = False
 
 
 def prf1(pred: Set[str], gold: Set[str]) -> Tuple[PRF1, int, int, int]:
@@ -861,7 +986,8 @@ def prf1(pred: Set[str], gold: Set[str]) -> Tuple[PRF1, int, int, int]:
     precision = tp / (tp + fp) if (tp + fp) else 0.0
     recall    = tp / (tp + fn) if (tp + fn) else 0.0
     f1        = (2 * precision * recall / (precision + recall)) if (precision + recall) else 0.0
-    return PRF1(precision=precision, recall=recall, f1=f1), tp, fp, fn
+    present   = (tp + fp + fn) > 0
+    return PRF1(precision=precision, recall=recall, f1=f1, present=present), tp, fp, fn
 
 
 def component_prf1_by_prefix(pred: Set[str], gold: Set[str]) -> Dict[str, PRF1]:
@@ -937,7 +1063,7 @@ def try_ex_postgres(
         gold_rows = run(gold_sql)
         pred_rows = run(pred_sql)
 
-        if not _has_order_by(gold_sql) and not _has_order_by(pred_sql):
+        if not _has_order_by(gold_sql):
             return (sorted(_normalize_rows(gold_rows)) == sorted(_normalize_rows(pred_rows))), None
         else:
             return (_normalize_rows(gold_rows) == _normalize_rows(pred_rows)), None
@@ -995,6 +1121,14 @@ class TestResult:
     group_f1:       float  = 0.0
     order_f1:       float  = 0.0
     limit_f1:       float  = 0.0
+
+    table_present:  bool   = False
+    sel_present:    bool   = False
+    joinon_present: bool   = False
+    where_present:  bool   = False
+    group_present:  bool   = False
+    order_present:  bool   = False
+    limit_present:  bool   = False
 
     # Gold SQL characteristics
     gold_is_join:      bool = False
@@ -1120,13 +1254,13 @@ def evaluate_record(
 
     # Per-prefix PRF1
     pfx_scores = component_prf1_by_prefix(pred_comp, gold_comp)
-    r.table_f1  = pfx_scores["TABLE"].f1
-    r.sel_f1    = pfx_scores["SEL"].f1
-    r.joinon_f1 = pfx_scores["JOINON"].f1
-    r.where_f1  = pfx_scores["WHERE"].f1
-    r.group_f1  = pfx_scores["GROUP"].f1
-    r.order_f1  = pfx_scores["ORDER"].f1
-    r.limit_f1  = pfx_scores["LIMIT"].f1
+    r.table_f1,  r.table_present  = pfx_scores["TABLE"].f1,  pfx_scores["TABLE"].present
+    r.sel_f1,    r.sel_present    = pfx_scores["SEL"].f1,    pfx_scores["SEL"].present
+    r.joinon_f1, r.joinon_present = pfx_scores["JOINON"].f1, pfx_scores["JOINON"].present
+    r.where_f1,  r.where_present  = pfx_scores["WHERE"].f1,  pfx_scores["WHERE"].present
+    r.group_f1,  r.group_present  = pfx_scores["GROUP"].f1,  pfx_scores["GROUP"].present
+    r.order_f1,  r.order_present  = pfx_scores["ORDER"].f1,  pfx_scores["ORDER"].present
+    r.limit_f1,  r.limit_present  = pfx_scores["LIMIT"].f1,  pfx_scores["LIMIT"].present
 
     # Schema Validity — gunakan pre-computed dari JSONL jika ada
     pre_schema_valid = _opt_bool("sql_initial_schema_valid")
@@ -1182,6 +1316,22 @@ class AggStats:
     group_f1_sum:  float = 0.0
     order_f1_sum:  float = 0.0
     limit_f1_sum:  float = 0.0
+
+    table_present_cnt:  int = 0
+    sel_present_cnt:    int = 0
+    joinon_present_cnt: int = 0
+    where_present_cnt:  int = 0
+    group_present_cnt:  int = 0
+    order_present_cnt:  int = 0
+    limit_present_cnt:  int = 0
+
+    table_exact_cnt:    int = 0
+    sel_exact_cnt:      int = 0
+    joinon_exact_cnt:   int = 0
+    where_exact_cnt:    int = 0
+    group_exact_cnt:    int = 0
+    order_exact_cnt:    int = 0
+    limit_exact_cnt:    int = 0
     # Latency breakdown sums
     splade_lat_sum:       float = 0.0
     splade_lat_count:     int   = 0
@@ -1225,13 +1375,34 @@ class AggStats:
                 self.ex_hits += 1
             if r.execution_error:
                 self.ex_errors += 1
-        self.table_f1_sum  += r.table_f1
-        self.sel_f1_sum    += r.sel_f1
-        self.joinon_f1_sum += r.joinon_f1
-        self.where_f1_sum  += r.where_f1
-        self.group_f1_sum  += r.group_f1
-        self.order_f1_sum  += r.order_f1
-        self.limit_f1_sum  += r.limit_f1
+        if r.table_present:
+            self.table_f1_sum  += r.table_f1
+            self.table_present_cnt += 1
+            if r.table_f1 == 1.0: self.table_exact_cnt += 1
+        if r.sel_present:
+            self.sel_f1_sum    += r.sel_f1
+            self.sel_present_cnt += 1
+            if r.sel_f1 == 1.0: self.sel_exact_cnt += 1
+        if r.joinon_present:
+            self.joinon_f1_sum += r.joinon_f1
+            self.joinon_present_cnt += 1
+            if r.joinon_f1 == 1.0: self.joinon_exact_cnt += 1
+        if r.where_present:
+            self.where_f1_sum  += r.where_f1
+            self.where_present_cnt += 1
+            if r.where_f1 == 1.0: self.where_exact_cnt += 1
+        if r.group_present:
+            self.group_f1_sum  += r.group_f1
+            self.group_present_cnt += 1
+            if r.group_f1 == 1.0: self.group_exact_cnt += 1
+        if r.order_present:
+            self.order_f1_sum  += r.order_f1
+            self.order_present_cnt += 1
+            if r.order_f1 == 1.0: self.order_exact_cnt += 1
+        if r.limit_present:
+            self.limit_f1_sum  += r.limit_f1
+            self.limit_present_cnt += 1
+            if r.limit_f1 == 1.0: self.limit_exact_cnt += 1
         # Latency breakdown
         if r.splade_latency_s is not None:
             self.splade_lat_sum += r.splade_latency_s
@@ -1355,14 +1526,15 @@ class AggStats:
     def avg_schema_violations(self) -> float:
         return self.schema_viol_sum / self.n if self.n else 0.0
 
-    def macro_prefix_f1(self, prefix: str) -> float:
-        if self.n == 0:
-            return 0.0
-        s = {"TABLE": self.table_f1_sum, "SEL": self.sel_f1_sum,
-             "JOINON": self.joinon_f1_sum, "WHERE": self.where_f1_sum,
-             "GROUP": self.group_f1_sum, "ORDER": self.order_f1_sum,
-             "LIMIT": self.limit_f1_sum}.get(prefix, 0.0)
-        return s / self.n
+    def macro_prefix_f1(self, prefix: str) -> Tuple[float, int, int]:
+        s = {"TABLE": (self.table_f1_sum, self.table_present_cnt, self.table_exact_cnt),
+             "SEL": (self.sel_f1_sum, self.sel_present_cnt, self.sel_exact_cnt),
+             "JOINON": (self.joinon_f1_sum, self.joinon_present_cnt, self.joinon_exact_cnt),
+             "WHERE": (self.where_f1_sum, self.where_present_cnt, self.where_exact_cnt),
+             "GROUP": (self.group_f1_sum, self.group_present_cnt, self.group_exact_cnt),
+             "ORDER": (self.order_f1_sum, self.order_present_cnt, self.order_exact_cnt),
+             "LIMIT": (self.limit_f1_sum, self.limit_present_cnt, self.limit_exact_cnt)}.get(prefix, (0.0, 0, 0))
+        return (s[0] / s[1] if s[1] > 0 else 0.0), s[1], s[2]
 
 
 def _pct(v: Optional[float]) -> str:
@@ -1410,14 +1582,16 @@ def write_report(
     modes_present: List[str],
     ex_available: bool,
     report_timestamp: str,
+    skip_header: bool = False,
 ) -> None:
 
     # Collect all unique difficulties in order
     diff_order = ["Easy", "Medium", "Hard", "Extra (Nested Query)", "Unknown"]
 
-    f.write(_box("Q1 Journal Evaluation Report") + "\n")
-    f.write(f"Generated : {report_timestamp}\n")
-    f.write(f"Modes     : {', '.join(modes_present)}\n\n")
+    if not skip_header:
+        f.write(_box("Q1 Journal Evaluation Report") + "\n")
+        f.write(f"Generated : {report_timestamp}\n")
+        f.write(f"Modes     : {', '.join(modes_present)}\n\n")
 
     # ── SECTION 1: Aggregate Overview per Mode ──────────────────────────────
     f.write(_box("SECTION 1 — Aggregate Overview per Mode") + "\n\n")
@@ -1440,7 +1614,8 @@ def write_report(
 
         f.write(f"  ── Component F1 per SQL Clause (Macro Avg) ──\n")
         for pfx in COMPONENT_PREFIXES:
-            f.write(f"    {pfx:<8}: {agg.macro_prefix_f1(pfx):.4f}\n")
+            f1_score, n_cnt, exact_cnt = agg.macro_prefix_f1(pfx)
+            f.write(f"    {pfx:<8}: {f1_score:.4f}  ({exact_cnt}/{n_cnt})\n")
         f.write("\n")
 
         f.write(f"  ── Schema Validity ──\n")
@@ -1472,13 +1647,13 @@ def write_report(
         ("Component Recall (Micro)",          lambda a: f"{a.micro_recall:.4f}"),
         ("Schema Validity Rate",              lambda a: _pct(a.schema_rate)),
         ("Avg Inference Time (s)",            lambda a: _fmt(a.avg_runtime, 3)),
-        ("TABLE F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('TABLE'):.4f}"),
-        ("SEL F1 (Macro Avg)",                lambda a: f"{a.macro_prefix_f1('SEL'):.4f}"),
-        ("JOINON F1 (Macro Avg)",             lambda a: f"{a.macro_prefix_f1('JOINON'):.4f}"),
-        ("WHERE F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('WHERE'):.4f}"),
-        ("GROUP F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('GROUP'):.4f}"),
-        ("ORDER F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('ORDER'):.4f}"),
-        ("LIMIT F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('LIMIT'):.4f}"),
+        ("TABLE F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('TABLE')[0]:.4f} ({a.macro_prefix_f1('TABLE')[2]}/{a.macro_prefix_f1('TABLE')[1]})"),
+        ("SEL F1 (Macro Avg)",                lambda a: f"{a.macro_prefix_f1('SEL')[0]:.4f} ({a.macro_prefix_f1('SEL')[2]}/{a.macro_prefix_f1('SEL')[1]})"),
+        ("JOINON F1 (Macro Avg)",             lambda a: f"{a.macro_prefix_f1('JOINON')[0]:.4f} ({a.macro_prefix_f1('JOINON')[2]}/{a.macro_prefix_f1('JOINON')[1]})"),
+        ("WHERE F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('WHERE')[0]:.4f} ({a.macro_prefix_f1('WHERE')[2]}/{a.macro_prefix_f1('WHERE')[1]})"),
+        ("GROUP F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('GROUP')[0]:.4f} ({a.macro_prefix_f1('GROUP')[2]}/{a.macro_prefix_f1('GROUP')[1]})"),
+        ("ORDER F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('ORDER')[0]:.4f} ({a.macro_prefix_f1('ORDER')[2]}/{a.macro_prefix_f1('ORDER')[1]})"),
+        ("LIMIT F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('LIMIT')[0]:.4f} ({a.macro_prefix_f1('LIMIT')[2]}/{a.macro_prefix_f1('LIMIT')[1]})"),
     ]
     for label, fn in metrics:
         row = f"{label:<40}" + "".join(f"{fn(agg_by_mode.get(m, AggStats())):<18}" for m in modes_present)
@@ -1542,7 +1717,7 @@ def write_report(
                 for r in results_by_mode.get(mode, []):
                     by_diff2[r.difficulty_type].add(r)
                 agg = by_diff2.get(diff, AggStats())
-                row2 += f"{agg.macro_prefix_f1(pfx):<18.4f}"
+                row2 += f"{agg.macro_prefix_f1(pfx)[0]:<18.4f}"
             f.write(row2 + "\n")
         f.write("\n")
 
@@ -1563,9 +1738,36 @@ def write_report(
             f.write(f"    {vtype:<40}: {cnt}\n")
         f.write("\n")
 
-    # ── SECTION 7: Partial Match & EX Failure Analysis ─────────────────────
+    # ── SECTION 7: Error Root Cause Distribution (Deep Analysis) ───────────
+    f.write(_box("SECTION 7 — Error Root Cause Distribution (Deep Analysis)") + "\n\n")
+    for mode in modes_present:
+        f.write(_section(f"Mode: {mode.upper()}") + "\n")
+        cause_counter: Dict[str, int] = defaultdict(int)
+        failed_count = 0
+        for r in results_by_mode.get(mode, []):
+            if r.execution_match is False or r.f1 < 1.0:
+                failed_count += 1
+                causes = analyze_root_causes(r)
+                if causes:
+                    for c in causes:
+                        m = re.match(r"^\[(.*?)\]", c)
+                        if m:
+                            cause_counter[m.group(1)] += 1
+                        else:
+                            cause_counter[c] += 1
+        
+        f.write(f"  Total imperfect queries (EX=FAIL or F1<1.0): {failed_count}\n")
+        if cause_counter:
+            for cause, cnt in sorted(cause_counter.items(), key=lambda x: -x[1]):
+                if cause == "CORRECT": continue
+                f.write(f"    {cause:<35}: {cnt}\n")
+        else:
+            f.write("    No identified root causes.\n")
+        f.write("\n")
+
+    # ── SECTION 8: EX Failure Pattern Analysis ─────────────────────
     if ex_available:
-        f.write(_box("SECTION 7 — EX Failure Pattern Analysis") + "\n\n")
+        f.write(_box("SECTION 8 — EX Failure Pattern Analysis") + "\n\n")
         for mode in modes_present:
             failed_join    = [r for r in results_by_mode.get(mode, []) if r.execution_match is False and r.gold_is_join]
             failed_nojoin  = [r for r in results_by_mode.get(mode, []) if r.execution_match is False and not r.gold_is_join]
@@ -1579,8 +1781,8 @@ def write_report(
             f.write(f"    EX=0 with Schema Invalid  : {len(failed_schema)}\n\n")
 
 
-    # ── SECTION 8: Latency Breakdown Analysis (sebelumnya Section 9) ────────
-    f.write(_box("SECTION 8 — Latency Breakdown Analysis") + "\n\n")
+    # ── SECTION 9: Latency Breakdown Analysis ────────
+    f.write(_box("SECTION 9 — Latency Breakdown Analysis") + "\n\n")
     f.write("  Avg latency per pipeline stage (detik), broken down by mode and difficulty.\n\n")
     for mode in modes_present:
         f.write(_section(f"Mode: {mode.upper()}") + "\n")
@@ -1621,8 +1823,8 @@ def write_report(
                     f" {_fmt(da.avg_sql_gen_lat, 2):>12}\n")
         f.write("\n")
 
-    # ── SECTION 9: SPLADE Retrieval Quality ──────────────────────────────────
-    f.write(_box("SECTION 9 — SPLADE Retrieval Quality") + "\n\n")
+    # ── SECTION 10: SPLADE Retrieval Quality ──────────────────────────────────
+    f.write(_box("SECTION 10 — SPLADE Retrieval Quality") + "\n\n")
     f.write("  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan\n")
     f.write("  berhasil diambil oleh SPLADE sebelum SQL generation.\n\n")
     for mode in modes_present:
@@ -1633,46 +1835,86 @@ def write_report(
             agg_all.add(r)
             by_diff_r[r.difficulty_type].add(r)
 
-        f.write(f"  Avg SPLADE Candidate Count  : {agg_all.avg_splade_candidates:.1f}\n")
-        f.write(f"  Table Recall Hit Rate       : {_pct(agg_all.table_recall_rate)}  "
-                f"({agg_all.table_recall_hits}/{agg_all.table_recall_count})\n")
-        f.write(f"  Avg Column Recall@K         : {_fmt(agg_all.avg_col_recall, 4)}\n\n")
+        has_splade = mode.lower() in MODES_WITH_SPLADE
+        if not has_splade:
+            f.write("  [CATATAN] Mode ini TIDAK menggunakan SPLADE retrieval.\n")
+            f.write("  Full schema digunakan (semua tabel & kolom tersedia untuk SQL generation).\n")
+            f.write(f"  Avg Schema Columns Used     : {agg_all.avg_splade_candidates:.1f} (full schema — bukan SPLADE)\n")
+            f.write(f"  Table Coverage              : {_pct(agg_all.table_recall_rate)}  "
+                    f"({agg_all.table_recall_hits}/{agg_all.table_recall_count}) — gold tables always in full schema\n")
+            f.write(f"  Avg Column Coverage@K       : {_fmt(agg_all.avg_col_recall, 4)} — full schema always covers all columns\n\n")
+        else:
+            f.write(f"  Avg SPLADE Candidate Count  : {agg_all.avg_splade_candidates:.1f}\n")
+            f.write(f"  Table Recall Hit Rate       : {_pct(agg_all.table_recall_rate)}  "
+                    f"({agg_all.table_recall_hits}/{agg_all.table_recall_count})\n")
+            f.write(f"  Avg Column Recall@K         : {_fmt(agg_all.avg_col_recall, 4)}\n\n")
 
-        f.write(f"  {'Difficulty':<28} {'Table Recall':>14} {'Col Recall@K':>14} {'Avg Candidates':>16}\n")
-        f.write("  " + "-" * 74 + "\n")
-        for diff in ["Easy", "Medium", "Hard", "Extra (Nested Query)"]:
-            da = by_diff_r.get(diff)
-            if da is None or da.n == 0:
-                continue
-            f.write(f"  {diff:<28}"
-                    f" {_pct(da.table_recall_rate):>14}"
-                    f" {_fmt(da.avg_col_recall, 4):>14}"
-                    f" {da.avg_splade_candidates:>16.1f}\n")
-        f.write("\n")
+            f.write(f"  {'Difficulty':<28} {'Table Recall':>14} {'Col Recall@K':>14} {'Avg Candidates':>16}\n")
+            f.write("  " + "-" * 74 + "\n")
+            for diff in ["Easy", "Medium", "Hard", "Extra (Nested Query)"]:
+                da = by_diff_r.get(diff)
+                if da is None or da.n == 0:
+                    continue
+                f.write(f"  {diff:<28}"
+                        f" {_pct(da.table_recall_rate):>14}"
+                        f" {_fmt(da.avg_col_recall, 4):>14}"
+                        f" {da.avg_splade_candidates:>16.1f}\n")
+            f.write("\n")
 
-    # ── SECTION 10: CoT Reasoning Quality ────────────────────────────────────
-    f.write(_box("SECTION 10 — CoT Reasoning Quality") + "\n\n")
+    # ── SECTION 11: CoT Reasoning Quality ────────────────────────────────────
+    f.write(_box("SECTION 11 — CoT Reasoning Quality") + "\n\n")
     f.write("  Mengukur akurasi prediksi CoT reasoning trace terhadap karakteristik\n")
-    f.write("  gold SQL: join_needed, nested_needed, heuristic override, retry count.\n\n")
+    f.write("  gold SQL: join_needed, nested_needed, heuristic override, retry count.\n")
+    f.write("  CATATAN: Metrik ini hanya bermakna untuk mode yang menggunakan CoT (cot_splade, only_cot).\n\n")
     for mode in modes_present:
         f.write(_section(f"Mode: {mode.upper()}") + "\n")
+        has_cot = mode.lower() in MODES_WITH_COT
+
+        if not has_cot:
+            f.write("  [Mode ini TIDAK menggunakan CoT Reasoning]\n")
+            f.write("  join_needed_pred dan nested_needed_pred tidak dihasilkan oleh proses reasoning.\n")
+            f.write("  Nilai default False tersimpan di JSONL — akurasi di bawah TIDAK bermakna.\n\n")
+            # Tampilkan retry count saja (relevan untuk semua mode)
+            agg_all = AggStats()
+            for r in results_by_mode.get(mode, []):
+                agg_all.add(r)
+            f.write(f"  Heuristic Override Rate     : N/A (no CoT)\n")
+            f.write(f"  Avg Reasoning Retry Count   : {agg_all.avg_reasoning_retry:.2f}  "
+                    f"(retry adalah SQL self-correction, bukan CoT retry)\n\n")
+            continue
+
         agg_all = AggStats()
         by_diff_cot: Dict[str, AggStats] = defaultdict(AggStats)
         for r in results_by_mode.get(mode, []):
             agg_all.add(r)
             by_diff_cot[r.difficulty_type].add(r)
 
+        # Compute nested True-positive breakdown for more informative reporting
+        results_mode = results_by_mode.get(mode, [])
+        nested_gold_true  = [r for r in results_mode if r.gold_is_subquery]
+        nested_gold_false = [r for r in results_mode if not r.gold_is_subquery]
+        nested_tp = sum(1 for r in nested_gold_true  if r.nested_needed_pred is True)
+        nested_tn = sum(1 for r in nested_gold_false if r.nested_needed_pred is False)
+        join_gold_true  = [r for r in results_mode if r.gold_is_join]
+        join_gold_false = [r for r in results_mode if not r.gold_is_join]
+        join_tp = sum(1 for r in join_gold_true  if r.join_needed_pred is True)
+        join_tn = sum(1 for r in join_gold_false if r.join_needed_pred is False)
+
         f.write(f"  Join Prediction Accuracy    : {_pct(agg_all.join_accuracy)}  "
                 f"({agg_all.join_pred_correct}/{agg_all.join_pred_count})\n")
+        f.write(f"    (Gold JOIN=True  -> Pred=True  : {join_tp}/{len(join_gold_true)}  [True Positives])\n")
+        f.write(f"    (Gold JOIN=False -> Pred=False : {join_tn}/{len(join_gold_false)}  [True Negatives])\n")
         f.write(f"  Nested Prediction Accuracy  : {_pct(agg_all.nested_accuracy)}  "
                 f"({agg_all.nested_pred_correct}/{agg_all.nested_pred_count})\n")
+        f.write(f"    (Gold Nested=True  -> Pred=True  : {nested_tp}/{len(nested_gold_true)}  [True Positives])\n")
+        f.write(f"    (Gold Nested=False -> Pred=False : {nested_tn}/{len(nested_gold_false)}  [True Negatives])\n")
         f.write(f"  Heuristic Override Rate     : {_pct(agg_all.heuristic_override_rate)}  "
                 f"({agg_all.heuristic_override_n}/{agg_all.n} tests)\n")
         f.write(f"  Avg Reasoning Retry Count   : {agg_all.avg_reasoning_retry:.2f}\n\n")
 
         # Nested pattern distribution
         pattern_counter: Dict[str, int] = defaultdict(int)
-        for r in results_by_mode.get(mode, []):
+        for r in results_mode:
             if r.nested_pattern_pred:
                 pattern_counter[r.nested_pattern_pred] += 1
         if pattern_counter:
@@ -1694,8 +1936,8 @@ def write_report(
                     f" {da.avg_reasoning_retry:>10.2f}\n")
         f.write("\n")
 
-    # ── SECTION 11: SQL Self-Correction Analysis ──────────────────────────────
-    f.write(_box("SECTION 11 — SQL Self-Correction Analysis") + "\n\n")
+    # ── SECTION 12: SQL Self-Correction Analysis ──────────────────────────────
+    f.write(_box("SECTION 12 — SQL Self-Correction Analysis") + "\n\n")
     f.write("  Menganalisis efektivitas schema validation loop:\n")
     f.write("  apakah self-correction membantu dan jenis violation apa yang paling sering.\n\n")
     for mode in modes_present:
@@ -1874,6 +2116,14 @@ def write_per_test_report(
             if r.schema_violations:
                 f.write(f"  [{' | '.join(r.schema_violations)}]")
             f.write("\n")
+            
+            # Deep Root Causes
+            causes = analyze_root_causes(r)
+            if causes:
+                f.write(f"\n  ROOT CAUSES (DEEP ANALYSIS)\n")
+                for c in causes:
+                    f.write(f"    [*] {c}\n")
+
             # Latency
             if r.runtime_s is not None:
                 f.write(f"\n  LATENCY (s)\n")
@@ -1957,13 +2207,13 @@ def write_summary_csv(path: Path, results_by_mode: Dict[str, List[TestResult]], 
                     agg.ex_hits, agg.ex_total, agg.ex_errors,
                     round(agg.schema_rate, 4),
                     round(agg.avg_runtime, 3) if agg.avg_runtime is not None else "",
-                    round(agg.macro_prefix_f1("TABLE"), 4),
-                    round(agg.macro_prefix_f1("SEL"), 4),
-                    round(agg.macro_prefix_f1("JOINON"), 4),
-                    round(agg.macro_prefix_f1("WHERE"), 4),
-                    round(agg.macro_prefix_f1("GROUP"), 4),
-                    round(agg.macro_prefix_f1("ORDER"), 4),
-                    round(agg.macro_prefix_f1("LIMIT"), 4),
+                    round(agg.macro_prefix_f1("TABLE")[0], 4),
+                    round(agg.macro_prefix_f1("SEL")[0], 4),
+                    round(agg.macro_prefix_f1("JOINON")[0], 4),
+                    round(agg.macro_prefix_f1("WHERE")[0], 4),
+                    round(agg.macro_prefix_f1("GROUP")[0], 4),
+                    round(agg.macro_prefix_f1("ORDER")[0], 4),
+                    round(agg.macro_prefix_f1("LIMIT")[0], 4),
                 ])
 
 
@@ -1999,8 +2249,26 @@ def write_json_summary(path: Path, results_by_mode: Dict[str, List[TestResult]],
                 "schema_rate": round(agg.schema_rate, 4),
                 "avg_runtime_s": round(agg.avg_runtime, 3) if agg.avg_runtime is not None else None,
                 "component_f1": {
-                    pfx: round(agg.macro_prefix_f1(pfx), 4) for pfx in COMPONENT_PREFIXES
+                    pfx: round(agg.macro_prefix_f1(pfx)[0], 4) for pfx in COMPONENT_PREFIXES
                 },
+                "component_n": {
+                    pfx: agg.macro_prefix_f1(pfx)[1] for pfx in COMPONENT_PREFIXES
+                },
+                "component_exact": {
+                    pfx: agg.macro_prefix_f1(pfx)[2] for pfx in COMPONENT_PREFIXES
+                },
+                "latency": {
+                    "splade": round(agg.splade_lat_sum / agg.splade_lat_count if agg.splade_lat_count else 0.0, 3),
+                    "reasoning": round(agg.reasoning_lat_sum / agg.reasoning_lat_count if agg.reasoning_lat_count else 0.0, 3),
+                    "sql_init": round(agg.sql_init_lat_sum / agg.sql_init_lat_count if agg.sql_init_lat_count else 0.0, 3),
+                    "sql_corr": round(agg.sql_corr_lat_sum / agg.sql_corr_lat_count if agg.sql_corr_lat_count else 0.0, 3),
+                    "sql_gen_total": round(agg.sql_gen_lat_sum / agg.sql_gen_lat_count if agg.sql_gen_lat_count else 0.0, 3)
+                },
+                "self_correction_rate": round(agg.self_correction_n / agg.n if agg.n else 0.0, 4),
+                "join_acc": round(agg.join_pred_correct / agg.join_pred_count if agg.join_pred_count else 0.0, 4),
+                "nested_acc": round(agg.nested_pred_correct / agg.nested_pred_count if agg.nested_pred_count else 0.0, 4),
+                "table_recall_1": round(agg.table_recall_hits / agg.table_recall_count if agg.table_recall_count else 0.0, 4),
+                "col_recall": round(agg.col_recall_sum / agg.col_recall_count if agg.col_recall_count else 0.0, 4),
             }
 
         out["by_mode"][mode] = {
@@ -2246,13 +2514,13 @@ def main() -> int:
             ("Component Recall (Micro)",          lambda a: f"{a.micro_recall:.4f}"),
             ("Schema Validity Rate",              lambda a: _pct(a.schema_rate)),
             ("Avg Inference Time (s)",            lambda a: _fmt(a.avg_runtime, 3)),
-            ("TABLE F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('TABLE'):.4f}"),
-            ("SEL F1 (Macro Avg)",                lambda a: f"{a.macro_prefix_f1('SEL'):.4f}"),
-            ("JOINON F1 (Macro Avg)",             lambda a: f"{a.macro_prefix_f1('JOINON'):.4f}"),
-            ("WHERE F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('WHERE'):.4f}"),
-            ("GROUP F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('GROUP'):.4f}"),
-            ("ORDER F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('ORDER'):.4f}"),
-            ("LIMIT F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('LIMIT'):.4f}"),
+            ("TABLE F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('TABLE')[0]:.4f} ({a.macro_prefix_f1('TABLE')[2]}/{a.macro_prefix_f1('TABLE')[1]})"),
+            ("SEL F1 (Macro Avg)",                lambda a: f"{a.macro_prefix_f1('SEL')[0]:.4f} ({a.macro_prefix_f1('SEL')[2]}/{a.macro_prefix_f1('SEL')[1]})"),
+            ("JOINON F1 (Macro Avg)",             lambda a: f"{a.macro_prefix_f1('JOINON')[0]:.4f} ({a.macro_prefix_f1('JOINON')[2]}/{a.macro_prefix_f1('JOINON')[1]})"),
+            ("WHERE F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('WHERE')[0]:.4f} ({a.macro_prefix_f1('WHERE')[2]}/{a.macro_prefix_f1('WHERE')[1]})"),
+            ("GROUP F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('GROUP')[0]:.4f} ({a.macro_prefix_f1('GROUP')[2]}/{a.macro_prefix_f1('GROUP')[1]})"),
+            ("ORDER F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('ORDER')[0]:.4f} ({a.macro_prefix_f1('ORDER')[2]}/{a.macro_prefix_f1('ORDER')[1]})"),
+            ("LIMIT F1 (Macro Avg)",              lambda a: f"{a.macro_prefix_f1('LIMIT')[0]:.4f} ({a.macro_prefix_f1('LIMIT')[2]}/{a.macro_prefix_f1('LIMIT')[1]})"),
         ]
         for label, fn in metrics:
             row = f"{label:<40}" + "".join(f"{fn(agg_by_mode.get(m, AggStats())):<18}" for m in modes_present)
@@ -2304,6 +2572,39 @@ def main() -> int:
         print(f"      Detail CSV    : evaluasi_q1_detail_{mode}.csv")
 
 
+    # --- Combined ALL MODES Report ---
+    if len(modes_present) > 1:
+        combined_txt_path = out_dir / "evaluasi_q1_all_modes.txt"
+        with combined_txt_path.open("w", encoding="utf-8") as f:
+            f.write("=" * 70 + "\n")
+            f.write("  Q1 Journal Evaluation Report — ALL MODES\n")
+            f.write("=" * 70 + "\n")
+            f.write(f"Generated : {timestamp}\n")
+            f.write(f"Modes     : {', '.join(modes_present)}\n\n\n")
+            write_report(
+                f,
+                results_by_mode=results_by_mode,
+                modes_present=modes_present,
+                ex_available=use_ex,
+                report_timestamp=timestamp,
+                skip_header=True,
+            )
+        print(f"[OUT] Combined ALL MODES  -> {combined_txt_path.name}")
+
+        # Combined Detail CSV
+        combined_csv_path = out_dir / "evaluasi_q1_all_modes_detail.csv"
+        all_results_combined: List[TestResult] = []
+        for m in modes_present:
+            all_results_combined.extend(results_by_mode.get(m, []))
+        write_detail_csv(combined_csv_path, all_results_combined)
+
+        # Combined Summary CSV & JSON
+        combined_sumcsv_path = out_dir / "evaluasi_q1_all_modes_summary.csv"
+        write_summary_csv(combined_sumcsv_path, results_by_mode, modes_present)
+        combined_json_path = out_dir / "evaluasi_q1_all_modes_summary.json"
+        write_json_summary(combined_json_path, results_by_mode, modes_present)
+        print(f"[OUT] Combined CSVs/JSON  -> {combined_csv_path.name}, {combined_json_path.name}")
+
     # Deep Error Analysis (optional)
     if args.deep_errors:
         print(f"\n[DEEP] Generating deep error analysis...")
@@ -2314,6 +2615,12 @@ def main() -> int:
             only_failures=args.failures_only,
             breakdown_dir=Path(args.breakdown_dir),
         )
+
+    # ── Statistical Analysis (McNemar, F1 Bootstrap, Latency Stats) ──
+    try:
+        write_statistical_analysis(results_by_mode, out_dir, timestamp)
+    except Exception as e:
+        print(f"[WARN] Failed to write statistical analysis: {e}")
 
     # ── Print quick summary ───────────────────────────────────────────────────
     print(f"\n{'='*60}")

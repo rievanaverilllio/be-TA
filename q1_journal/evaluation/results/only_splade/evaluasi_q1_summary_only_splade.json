@@ -1,0 +1,285 @@
+{
+  "generated_at": "2026-08-25 16:17:07",
+  "modes": [
+    "only_splade"
+  ],
+  "by_mode": {
+    "only_splade": {
+      "overall": {
+        "n": 60,
+        "micro_f1": 0.7344,
+        "micro_precision": 0.6932,
+        "micro_recall": 0.7807,
+        "tp": 235,
+        "fp": 104,
+        "fn": 66,
+        "ex_rate": 0.5667,
+        "ex_hits": 34,
+        "ex_total": 60,
+        "ex_errors": 0,
+        "schema_rate": 0.8333,
+        "avg_runtime_s": 561.215,
+        "component_f1": {
+          "TABLE": 0.9222,
+          "SEL": 0.7333,
+          "JOINON": 0.6396,
+          "WHERE": 0.2644,
+          "GROUP": 0.5,
+          "ORDER": 0.5789,
+          "LIMIT": 0.7407
+        },
+        "component_n": {
+          "TABLE": 60,
+          "SEL": 60,
+          "JOINON": 37,
+          "WHERE": 29,
+          "GROUP": 22,
+          "ORDER": 19,
+          "LIMIT": 27
+        },
+        "component_exact": {
+          "TABLE": 47,
+          "SEL": 41,
+          "JOINON": 23,
+          "WHERE": 7,
+          "GROUP": 11,
+          "ORDER": 11,
+          "LIMIT": 20
+        },
+        "latency": {
+          "splade": 13.362,
+          "reasoning": 0.0,
+          "sql_init": 353.124,
+          "sql_corr": 194.628,
+          "sql_gen_total": 547.752
+        },
+        "self_correction_rate": 0.1667,
+        "join_acc": 0.5833,
+        "nested_acc": 0.75,
+        "table_recall_1": 1.0,
+        "col_recall": 0.9319
+      },
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "micro_f1": 0.6389,
+          "micro_precision": 0.5823,
+          "micro_recall": 0.7077,
+          "tp": 46,
+          "fp": 33,
+          "fn": 19,
+          "ex_rate": 0.8,
+          "ex_hits": 12,
+          "ex_total": 15,
+          "ex_errors": 0,
+          "schema_rate": 0.8,
+          "avg_runtime_s": 487.243,
+          "component_f1": {
+            "TABLE": 0.8667,
+            "SEL": 0.6,
+            "JOINON": 0.0,
+            "WHERE": 0.5714,
+            "GROUP": 0.0,
+            "ORDER": 0.4,
+            "LIMIT": 1.0
+          },
+          "component_n": {
+            "TABLE": 15,
+            "SEL": 15,
+            "JOINON": 6,
+            "WHERE": 7,
+            "GROUP": 0,
+            "ORDER": 5,
+            "LIMIT": 8
+          },
+          "component_exact": {
+            "TABLE": 9,
+            "SEL": 9,
+            "JOINON": 0,
+            "WHERE": 4,
+            "GROUP": 0,
+            "ORDER": 2,
+            "LIMIT": 8
+          },
+          "latency": {
+            "splade": 15.327,
+            "reasoning": 0.0,
+            "sql_init": 332.868,
+            "sql_corr": 138.838,
+            "sql_gen_total": 471.705
+          },
+          "self_correction_rate": 0.2,
+          "join_acc": 1.0,
+          "nested_acc": 1.0,
+          "table_recall_1": 1.0,
+          "col_recall": 1.0
+        },
+        "Medium": {
+          "n": 15,
+          "micro_f1": 0.96,
+          "micro_precision": 0.973,
+          "micro_recall": 0.9474,
+          "tp": 72,
+          "fp": 2,
+          "fn": 4,
+          "ex_rate": 0.6667,
+          "ex_hits": 10,
+          "ex_total": 15,
+          "ex_errors": 0,
+          "schema_rate": 0.8,
+          "avg_runtime_s": 423.852,
+          "component_f1": {
+            "TABLE": 1.0,
+            "SEL": 0.8778,
+            "JOINON": 1.0,
+            "WHERE": 0.75,
+            "GROUP": 1.0,
+            "ORDER": 1.0,
+            "LIMIT": 1.0
+          },
+          "component_n": {
+            "TABLE": 15,
+            "SEL": 15,
+            "JOINON": 7,
+            "WHERE": 4,
+            "GROUP": 5,
+            "ORDER": 3,
+            "LIMIT": 5
+          },
+          "component_exact": {
+            "TABLE": 15,
+            "SEL": 12,
+            "JOINON": 7,
+            "WHERE": 3,
+            "GROUP": 5,
+            "ORDER": 3,
+            "LIMIT": 5
+          },
+          "latency": {
+            "splade": 18.875,
+            "reasoning": 0.0,
+            "sql_init": 330.583,
+            "sql_corr": 74.224,
+            "sql_gen_total": 404.808
+          },
+          "self_correction_rate": 0.2,
+          "join_acc": 0.5333,
+          "nested_acc": 1.0,
+          "table_recall_1": 1.0,
+          "col_recall": 0.9433
+        },
+        "Hard": {
+          "n": 15,
+          "micro_f1": 0.7035,
+          "micro_precision": 0.6667,
+          "micro_recall": 0.7447,
+          "tp": 70,
+          "fp": 35,
+          "fn": 24,
+          "ex_rate": 0.4667,
+          "ex_hits": 7,
+          "ex_total": 15,
+          "ex_errors": 0,
+          "schema_rate": 0.8667,
+          "avg_runtime_s": 653.832,
+          "component_f1": {
+            "TABLE": 0.8889,
+            "SEL": 0.6556,
+            "JOINON": 0.6667,
+            "WHERE": 0.0,
+            "GROUP": 0.4,
+            "ORDER": 0.6667,
+            "LIMIT": 0.7778
+          },
+          "component_n": {
+            "TABLE": 15,
+            "SEL": 15,
+            "JOINON": 12,
+            "WHERE": 3,
+            "GROUP": 15,
+            "ORDER": 9,
+            "LIMIT": 9
+          },
+          "component_exact": {
+            "TABLE": 11,
+            "SEL": 8,
+            "JOINON": 8,
+            "WHERE": 0,
+            "GROUP": 6,
+            "ORDER": 6,
+            "LIMIT": 7
+          },
+          "latency": {
+            "splade": 10.409,
+            "reasoning": 0.0,
+            "sql_init": 358.953,
+            "sql_corr": 284.457,
+            "sql_gen_total": 643.41
+          },
+          "self_correction_rate": 0.1333,
+          "join_acc": 0.4,
+          "nested_acc": 1.0,
+          "table_recall_1": 1.0,
+          "col_recall": 0.8644
+        },
+        "Extra (Nested Query)": {
+          "n": 15,
+          "micro_f1": 0.6395,
+          "micro_precision": 0.5802,
+          "micro_recall": 0.7121,
+          "tp": 47,
+          "fp": 34,
+          "fn": 19,
+          "ex_rate": 0.3333,
+          "ex_hits": 5,
+          "ex_total": 15,
+          "ex_errors": 0,
+          "schema_rate": 0.8667,
+          "avg_runtime_s": 679.933,
+          "component_f1": {
+            "TABLE": 0.9333,
+            "SEL": 0.8,
+            "JOINON": 0.7222,
+            "WHERE": 0.0444,
+            "GROUP": 0.0,
+            "ORDER": 0.0,
+            "LIMIT": 0.0
+          },
+          "component_n": {
+            "TABLE": 15,
+            "SEL": 15,
+            "JOINON": 12,
+            "WHERE": 15,
+            "GROUP": 2,
+            "ORDER": 2,
+            "LIMIT": 5
+          },
+          "component_exact": {
+            "TABLE": 12,
+            "SEL": 12,
+            "JOINON": 8,
+            "WHERE": 0,
+            "GROUP": 0,
+            "ORDER": 0,
+            "LIMIT": 0
+          },
+          "latency": {
+            "splade": 8.837,
+            "reasoning": 0.0,
+            "sql_init": 390.093,
+            "sql_corr": 280.992,
+            "sql_gen_total": 671.085
+          },
+          "self_correction_rate": 0.1333,
+          "join_acc": 0.4,
+          "nested_acc": 0.0,
+          "table_recall_1": 1.0,
+          "col_recall": 0.92
+        }
+      },
+      "schema_violation_distribution": {
+        "other": 10
+      }
+    }
+  }
+}

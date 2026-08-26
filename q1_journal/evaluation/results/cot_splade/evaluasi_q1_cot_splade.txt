@@ -1,7 +1,7 @@
 ======================================================================
   Q1 Journal Evaluation Report
 ======================================================================
-Generated : 2026-08-18 08:19:44
+Generated : 2026-08-25 16:17:07
 Modes     : cot_splade
 
 ======================================================================
@@ -21,13 +21,13 @@ Modes     : cot_splade
     TP=242, FP=75, FN=59
 
   ── Component F1 per SQL Clause (Macro Avg) ──
-    TABLE   : 0.9578
-    SEL     : 0.7694
-    JOINON  : 0.3833
-    WHERE   : 0.1722
-    GROUP   : 0.1944
-    ORDER   : 0.1833
-    LIMIT   : 0.2833
+    TABLE   : 0.9578  (54/60)
+    SEL     : 0.7694  (40/60)
+    JOINON  : 0.8214  (23/28)
+    WHERE   : 0.3444  (9/30)
+    GROUP   : 0.5303  (11/22)
+    ORDER   : 0.6111  (11/18)
+    LIMIT   : 0.6538  (17/26)
 
   ── Schema Validity ──
     Rate   : 0.9500  (57/60 valid)
@@ -45,13 +45,13 @@ Component Precision (Micro)             0.7634
 Component Recall (Micro)                0.8040            
 Schema Validity Rate                    95.00%            
 Avg Inference Time (s)                  1059.505          
-TABLE F1 (Macro Avg)                    0.9578            
-SEL F1 (Macro Avg)                      0.7694            
-JOINON F1 (Macro Avg)                   0.3833            
-WHERE F1 (Macro Avg)                    0.1722            
-GROUP F1 (Macro Avg)                    0.1944            
-ORDER F1 (Macro Avg)                    0.1833            
-LIMIT F1 (Macro Avg)                    0.2833            
+TABLE F1 (Macro Avg)                    0.9578 (54/60)    
+SEL F1 (Macro Avg)                      0.7694 (40/60)    
+JOINON F1 (Macro Avg)                   0.8214 (23/28)    
+WHERE F1 (Macro Avg)                    0.3444 (9/30)     
+GROUP F1 (Macro Avg)                    0.5303 (11/22)    
+ORDER F1 (Macro Avg)                    0.6111 (11/18)    
+LIMIT F1 (Macro Avg)                    0.6538 (17/26)    
 
 ======================================================================
   SECTION 3 — Per Difficulty Level
@@ -127,16 +127,16 @@ LIMIT F1 (Macro Avg)                    0.2833
   Difficulty                  cot_splade        
   ----------------------------------------------
   Easy                        0.0000            
-  Medium                      0.4000            
-  Hard                        0.5333            
-  Extra (Nested Query)        0.6000            
+  Medium                      0.8571            
+  Hard                        0.8000            
+  Extra (Nested Query)        0.9000            
   Unknown                     0.0000            
 
   [WHERE]
   Difficulty                  cot_splade        
   ----------------------------------------------
-  Easy                        0.3778            
-  Medium                      0.2667            
+  Easy                        0.8095            
+  Medium                      0.8000            
   Hard                        0.0000            
   Extra (Nested Query)        0.0444            
   Unknown                     0.0000            
@@ -145,7 +145,7 @@ LIMIT F1 (Macro Avg)                    0.2833
   Difficulty                  cot_splade        
   ----------------------------------------------
   Easy                        0.0000            
-  Medium                      0.3333            
+  Medium                      1.0000            
   Hard                        0.4444            
   Extra (Nested Query)        0.0000            
   Unknown                     0.0000            
@@ -153,18 +153,18 @@ LIMIT F1 (Macro Avg)                    0.2833
   [ORDER]
   Difficulty                  cot_splade        
   ----------------------------------------------
-  Easy                        0.2000            
-  Medium                      0.2000            
-  Hard                        0.3333            
+  Easy                        0.6000            
+  Medium                      1.0000            
+  Hard                        0.5556            
   Extra (Nested Query)        0.0000            
   Unknown                     0.0000            
 
   [LIMIT]
   Difficulty                  cot_splade        
   ----------------------------------------------
-  Easy                        0.5333            
-  Medium                      0.2667            
-  Hard                        0.3333            
+  Easy                        1.0000            
+  Medium                      0.8000            
+  Hard                        0.5000            
   Extra (Nested Query)        0.0000            
   Unknown                     0.0000            
 
@@ -180,7 +180,33 @@ LIMIT F1 (Macro Avg)                    0.2833
     other                                   : 3
 
 ======================================================================
-  SECTION 8 — Latency Breakdown Analysis
+  SECTION 7 — Error Root Cause Distribution (Deep Analysis)
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: COT_SPLADE
+----------------------------------------------------------------------
+  Total imperfect queries (EX=FAIL or F1<1.0): 38
+    SELECT MISMATCH                    : 15
+    LIMIT MISMATCH                     : 9
+    MISSING ORDER BY                   : 6
+    EXTRA WHERE                        : 6
+    EXTRA ORDER BY                     : 5
+    MISSING GROUP BY                   : 5
+    MISSING HAVING                     : 4
+    SCHEMA HALLUCINATION               : 3
+    SPURIOUS SUBQUERY                  : 3
+    EXTRA GROUP BY                     : 3
+    MISSING SUBQUERY                   : 3
+    MISSING WHERE                      : 2
+      Pelanggaran: unknown_qualified_column: 2
+    MISSING JOIN                       : 2
+    SEMANTIC MISMATCH                  : 2
+      Pelanggaran: sql_parse_error     : 1
+    WRONG TABLE                        : 1
+
+======================================================================
+  SECTION 9 — Latency Breakdown Analysis
 ======================================================================
 
   Avg latency per pipeline stage (detik), broken down by mode and difficulty.
@@ -205,7 +231,7 @@ LIMIT F1 (Macro Avg)                    0.2833
   Extra (Nested Query)                1282.50           8.88         366.86       906.75
 
 ======================================================================
-  SECTION 9 — SPLADE Retrieval Quality
+  SECTION 10 — SPLADE Retrieval Quality
 ======================================================================
 
   Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
@@ -226,17 +252,22 @@ LIMIT F1 (Macro Avg)                    0.2833
   Extra (Nested Query)                100.00%         0.9200             20.0
 
 ======================================================================
-  SECTION 10 — CoT Reasoning Quality
+  SECTION 11 — CoT Reasoning Quality
 ======================================================================
 
   Mengukur akurasi prediksi CoT reasoning trace terhadap karakteristik
   gold SQL: join_needed, nested_needed, heuristic override, retry count.
+  CATATAN: Metrik ini hanya bermakna untuk mode yang menggunakan CoT (cot_splade, only_cot).
 
 ----------------------------------------------------------------------
   Mode: COT_SPLADE
 ----------------------------------------------------------------------
   Join Prediction Accuracy    : 83.33%  (50/60)
+    (Gold JOIN=True  -> Pred=True  : 16/25  [True Positives])
+    (Gold JOIN=False -> Pred=False : 34/35  [True Negatives])
   Nested Prediction Accuracy  : 73.33%  (44/60)
+    (Gold Nested=True  -> Pred=True  : 13/15  [True Positives])
+    (Gold Nested=False -> Pred=False : 31/45  [True Negatives])
   Heuristic Override Rate     : 35.00%  (21/60 tests)
   Avg Reasoning Retry Count   : 0.00
 
@@ -255,7 +286,7 @@ LIMIT F1 (Macro Avg)                    0.2833
   Extra (Nested Query)             73.33%       86.67%     60.00%       0.00
 
 ======================================================================
-  SECTION 11 — SQL Self-Correction Analysis
+  SECTION 12 — SQL Self-Correction Analysis
 ======================================================================
 
   Menganalisis efektivitas schema validation loop:

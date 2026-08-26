@@ -1,0 +1,2053 @@
+========================================================================
+  PER-TEST DETAILS — MODE: ONLY_SPLADE
+  Generated : 2026-08-25 16:17:07
+  Total     : 60 tests
+========================================================================
+
+[✓] TEST 01  [Easy]
+------------------------------------------------------------------------
+  question    : Show the first name and last name of employees in state 'MA'.
+  gold_sql    : SELECT first_name, last_name FROM employee_data WHERE state = 'MA';
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.state = 'MA';
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=4, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 308.269
+    SPLADE Retrieval  : 57.619
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 248.178
+    SQL Gen (total)   : 248.178
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 02  [Easy]
+------------------------------------------------------------------------
+  question    : Show the 10 training records with the highest cost.
+  gold_sql    : SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;
+  pred_sql    : SELECT td.training_cost, ed.first_name, ed.last_name FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id ORDER BY td.training_cost DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.3077 | P=0.2500 | R=0.4000
+  COMPONENTS  : TP=2, FP=6, FN=3
+  SCHEMA      : INVALID  [unknown_qualified_column]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: unknown_qualified_column
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 1362.022
+    SPLADE Retrieval  : 12.705
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 266.436
+    SQL Gen (correct) : 1082.564
+    SQL Gen (total)   : 1349.000
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : unknown_qualified_column
+
+[✗] TEST 03  [Easy]
+------------------------------------------------------------------------
+  question    : Show the top 10 employee IDs and their work life balance scores.
+  gold_sql    : SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;
+  pred_sql    : SELECT ed.employee_id, ee.work_life_balance_score FROM employee_engagement AS ee JOIN employee_data AS ed ON ee.employee_id = ed.emp_id ORDER BY ee.work_life_balance_score DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.3333 | P=0.2857 | R=0.4000
+  COMPONENTS  : TP=2, FP=5, FN=3
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: sql_parse_error
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 591.051
+    SPLADE Retrieval  : 13.003
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 278.968
+    SQL Gen (correct) : 299.035
+    SQL Gen (total)   : 578.003
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✓] TEST 04  [Easy]
+------------------------------------------------------------------------
+  question    : List the ID, first name, last name of 20 active employees (where exit date is null).
+  gold_sql    : SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;
+  pred_sql    : SELECT ed.emp_id, ed.first_name, ed.last_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.exit_date IS NULL LIMIT 20;
+
+  SCORE       : EX=PASS | F1=0.2857 | P=0.2500 | R=0.3333
+  COMPONENTS  : TP=2, FP=6, FN=4
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 387.589
+    SPLADE Retrieval  : 9.793
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 377.782
+    SQL Gen (total)   : 377.782
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 05  [Easy]
+------------------------------------------------------------------------
+  question    : List the employee ID and training date for the 10 most expensive training sessions.
+  gold_sql    : SELECT employee_id, training_date FROM training_and_development ORDER BY training_cost DESC LIMIT 10;
+  pred_sql    : SELECT ed.emp_id, td.training_date FROM employee_data AS ed JOIN training_and_development AS td ON ed.emp_id = td.employee_id ORDER BY td.training_cost DESC LIMIT 10;
+
+  SCORE       : EX=PASS | F1=0.3333 | P=0.2857 | R=0.4000
+  COMPONENTS  : TP=2, FP=5, FN=3
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 540.787
+    SPLADE Retrieval  : 10.019
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 530.715
+    SQL Gen (total)   : 530.715
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 06  [Easy]
+------------------------------------------------------------------------
+  question    : Show the training program name and outcome where location is 'Port Greg'.
+  gold_sql    : SELECT training_program_name, training_outcome FROM training_and_development WHERE location = 'Port Greg';
+  pred_sql    : SELECT td.training_program_name, td.training_outcome FROM training_and_development AS td JOIN employee_data AS ed ON td.employee_id = ed.emp_id WHERE td.location = 'Port Greg';
+
+  SCORE       : EX=PASS | F1=0.2000 | P=0.1667 | R=0.2500
+  COMPONENTS  : TP=1, FP=5, FN=3
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 301.423
+    SPLADE Retrieval  : 13.173
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 288.242
+    SQL Gen (total)   : 288.242
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 07  [Easy]
+------------------------------------------------------------------------
+  question    : Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.
+  gold_sql    : SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;
+  pred_sql    : SELECT rd.applicant_id, rd.desired_salary FROM recruitment_data AS rd ORDER BY rd.desired_salary DESC LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=5, FP=0, FN=0
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: sql_parse_error
+
+  LATENCY (s)
+    Total             : 1017.264
+    SPLADE Retrieval  : 10.508
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 517.251
+    SQL Gen (correct) : 489.476
+    SQL Gen (total)   : 1006.727
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✓] TEST 08  [Easy]
+------------------------------------------------------------------------
+  question    : List the first name and email of employees whose title includes 'Software Engineer'.
+  gold_sql    : SELECT first_name, ad_email FROM employee_data WHERE title LIKE '%Software Engineer%';
+  pred_sql    : SELECT ed.first_name, ed.ad_email FROM employee_data AS ed WHERE ed.title LIKE '%Software Engineer%';
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=4, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 346.892
+    SPLADE Retrieval  : 10.125
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 336.755
+    SQL Gen (total)   : 336.755
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 09  [Easy]
+------------------------------------------------------------------------
+  question    : Show the first name and last name of active employees.
+  gold_sql    : SELECT first_name, last_name FROM employee_data WHERE employee_status = 'Active';
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.employee_status = 'Active';
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=4, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 294.539
+    SPLADE Retrieval  : 9.918
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 284.618
+    SQL Gen (total)   : 284.618
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 10  [Easy]
+------------------------------------------------------------------------
+  question    : List the first and last names of contract workers with 'Unk' termination type.
+  gold_sql    : SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_type = 'Contract';
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.termination_type = 'Unk' AND ed.employee_type = 'Contract';
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=5, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 540.571
+    SPLADE Retrieval  : 9.945
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 530.600
+    SQL Gen (total)   : 530.600
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 11  [Easy]
+------------------------------------------------------------------------
+  question    : Show 10 unique states from the recruitment data in alphabetical order.
+  gold_sql    : SELECT DISTINCT state FROM recruitment_data ORDER BY state ASC LIMIT 10;
+  pred_sql    : SELECT DISTINCT rd.state FROM recruitment_data AS rd ORDER BY rd.state ASC LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=3, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 247.449
+    SPLADE Retrieval  : 11.577
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 235.845
+    SQL Gen (total)   : 235.845
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 12  [Easy]
+------------------------------------------------------------------------
+  question    : Show the first name and start date of employees hired after 2021-01-01.
+  gold_sql    : SELECT first_name, start_date FROM employee_data WHERE start_date > '2021-01-01';
+  pred_sql    : SELECT ed.first_name, ed.start_date FROM employee_data AS ed WHERE ed.exit_date > '2021-01-01' AND ed.employee_status = 'Active';
+
+  SCORE       : EX=FAIL | F1=0.6667 | P=0.6000 | R=0.7500
+  COMPONENTS  : TP=3, FP=2, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 338.740
+    SPLADE Retrieval  : 16.524
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 322.168
+    SQL Gen (total)   : 322.168
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 13  [Easy]
+------------------------------------------------------------------------
+  question    : Show the employee ID and engagement score for 10 survey records.
+  gold_sql    : SELECT employee_id, engagement_score FROM employee_engagement LIMIT 10;
+  pred_sql    : SELECT ed.emp_id, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id LIMIT 10;
+
+  SCORE       : EX=PASS | F1=0.4000 | P=0.3333 | R=0.5000
+  COMPONENTS  : TP=2, FP=4, FN=2
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+  LATENCY (s)
+    Total             : 528.385
+    SPLADE Retrieval  : 18.581
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 298.250
+    SQL Gen (correct) : 211.491
+    SQL Gen (total)   : 509.741
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 14  [Easy]
+------------------------------------------------------------------------
+  question    : Show the first name and last name of the 5 oldest employees based on date of birth.
+  gold_sql    : SELECT first_name, last_name FROM employee_data ORDER BY dob ASC LIMIT 5;
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed ORDER BY ed.dob ASC LIMIT 5;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=5, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 259.903
+    SPLADE Retrieval  : 13.628
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 246.248
+    SQL Gen (total)   : 246.248
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 15  [Easy]
+------------------------------------------------------------------------
+  question    : List all unique pay zones from employee data.
+  gold_sql    : SELECT DISTINCT pay_zone FROM employee_data;
+  pred_sql    : SELECT DISTINCT ed.pay_zone FROM employee_data AS ed;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=2, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 243.760
+    SPLADE Retrieval  : 12.782
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 230.958
+    SQL Gen (total)   : 230.958
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 16  [Medium]
+------------------------------------------------------------------------
+  question    : How many employees are there in total?
+  gold_sql    : SELECT COUNT(emp_id) FROM employee_data;
+  pred_sql    : SELECT COUNT(ed.emp_id) FROM employee_data AS ed;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=2, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 254.547
+    SPLADE Retrieval  : 12.021
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 242.487
+    SQL Gen (total)   : 242.487
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 17  [Medium]
+------------------------------------------------------------------------
+  question    : How many engagement surveys were taken on each date?
+  gold_sql    : SELECT survey_date, COUNT(id) FROM employee_engagement GROUP BY survey_date;
+  pred_sql    : SELECT ee.survey_date, COUNT(ee.id) AS survey_count FROM employee_engagement AS ee GROUP BY ee.survey_date;
+
+  SCORE       : EX=FAIL | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=4, FP=0, FN=0
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: sql_parse_error
+
+  LATENCY (s)
+    Total             : 869.645
+    SPLADE Retrieval  : 12.453
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 364.167
+    SQL Gen (correct) : 492.992
+    SQL Gen (total)   : 857.158
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✓] TEST 18  [Medium]
+------------------------------------------------------------------------
+  question    : Show the first name, last name, and satisfaction score for employees with an engagement score of 5.
+  gold_sql    : SELECT employee_data.first_name, employee_data.last_name, employee_engagement.satisfaction_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = 5;
+  pred_sql    : SELECT ed.first_name, ed.last_name, ee.satisfaction_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ee.engagement_score = 5;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=7, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 290.121
+    SPLADE Retrieval  : 12.926
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 277.166
+    SQL Gen (total)   : 277.166
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 19  [Medium]
+------------------------------------------------------------------------
+  question    : List the employee's first name, last name, and training cost for the top 10 most expensive training records.
+  gold_sql    : SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_cost FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id ORDER BY training_and_development.training_cost DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.last_name, td.training_cost FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id ORDER BY td.training_cost DESC LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=8, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 288.587
+    SPLADE Retrieval  : 9.864
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 278.710
+    SQL Gen (total)   : 278.710
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 20  [Medium]
+------------------------------------------------------------------------
+  question    : What is the average training cost for each training outcome?
+  gold_sql    : SELECT training_outcome, AVG(training_cost) FROM training_and_development GROUP BY training_outcome;
+  pred_sql    : SELECT td.training_cost, AVG(td.training_cost) FROM training_and_development AS td GROUP BY td.training_outcome;
+
+  SCORE       : EX=FAIL | F1=0.7500 | P=0.7500 | R=0.7500
+  COMPONENTS  : TP=3, FP=1, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+  LATENCY (s)
+    Total             : 308.942
+    SPLADE Retrieval  : 10.072
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 298.842
+    SQL Gen (total)   : 298.842
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 21  [Medium]
+------------------------------------------------------------------------
+  question    : How many training sessions resulted in each outcome?
+  gold_sql    : SELECT training_outcome, COUNT(id) FROM training_and_development GROUP BY training_outcome;
+  pred_sql    : SELECT td.training_outcome, COUNT(td.id) AS training_sessions_count FROM training_and_development AS td GROUP BY td.training_outcome;
+
+  SCORE       : EX=FAIL | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=4, FP=0, FN=0
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: sql_parse_error
+
+  LATENCY (s)
+    Total             : 881.346
+    SPLADE Retrieval  : 109.150
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 317.727
+    SQL Gen (correct) : 452.191
+    SQL Gen (total)   : 769.918
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✓] TEST 22  [Medium]
+------------------------------------------------------------------------
+  question    : Show the first name and engagement score for 10 employees.
+  gold_sql    : SELECT employee_data.first_name, employee_engagement.engagement_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=6, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 334.890
+    SPLADE Retrieval  : 15.955
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 318.909
+    SQL Gen (total)   : 318.909
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 23  [Medium]
+------------------------------------------------------------------------
+  question    : How many engagement surveys have a satisfaction score of 5?
+  gold_sql    : SELECT COUNT(id) FROM employee_engagement WHERE satisfaction_score = 5;
+  pred_sql    : SELECT COUNT(ee.id) FROM employee_engagement AS ee WHERE ee.satisfaction_score = 5;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=3, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 340.344
+    SPLADE Retrieval  : 12.585
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 327.743
+    SQL Gen (total)   : 327.743
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 24  [Medium]
+------------------------------------------------------------------------
+  question    : Show the employee's first name, last name, and training program name for 10 training records.
+  gold_sql    : SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_program_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.last_name, td.training_program_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=7, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 351.454
+    SPLADE Retrieval  : 12.441
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 339.006
+    SQL Gen (total)   : 339.006
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 25  [Medium]
+------------------------------------------------------------------------
+  question    : Show the top 10 active employees with the highest engagement scores, including their first name and engagement score.
+  gold_sql    : SELECT employee_data.first_name, employee_engagement.engagement_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.engagement_score DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ee.engagement_score FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id ORDER BY ee.engagement_score DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.9333 | P=1.0000 | R=0.8750
+  COMPONENTS  : TP=7, FP=0, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
+
+  LATENCY (s)
+    Total             : 654.795
+    SPLADE Retrieval  : 12.249
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 642.532
+    SQL Gen (total)   : 642.532
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 26  [Medium]
+------------------------------------------------------------------------
+  question    : Show the employee's first name, division, and survey date for the 10 most recent surveys.
+  gold_sql    : SELECT employee_data.first_name, employee_data.division, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id ORDER BY employee_engagement.survey_date DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.division, ee.survey_date FROM employee_engagement AS ee JOIN employee_data AS ed ON ee.employee_id = ed.emp_id ORDER BY ee.survey_date DESC LIMIT 10;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=8, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 351.985
+    SPLADE Retrieval  : 11.967
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 340.013
+    SQL Gen (total)   : 340.013
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 27  [Medium]
+------------------------------------------------------------------------
+  question    : How many applicants are there for each education level?
+  gold_sql    : SELECT education_level, COUNT(applicant_id) FROM recruitment_data GROUP BY education_level;
+  pred_sql    : SELECT COUNT(rd.applicant_id) FROM recruitment_data AS rd GROUP BY rd.education_level;
+
+  SCORE       : EX=FAIL | F1=0.8571 | P=1.0000 | R=0.7500
+  COMPONENTS  : TP=3, FP=0, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+  LATENCY (s)
+    Total             : 283.187
+    SPLADE Retrieval  : 11.592
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 271.584
+    SQL Gen (total)   : 271.584
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 28  [Medium]
+------------------------------------------------------------------------
+  question    : How many engagement surveys have an engagement score of 1?
+  gold_sql    : SELECT COUNT(id) FROM employee_engagement WHERE engagement_score = 1;
+  pred_sql    : SELECT COUNT(ee.id) FROM employee_engagement AS ee WHERE ee.engagement_score = 1;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=3, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 283.566
+    SPLADE Retrieval  : 11.533
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 272.030
+    SQL Gen (total)   : 272.030
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 29  [Medium]
+------------------------------------------------------------------------
+  question    : What is the total training cost for each division?
+  gold_sql    : SELECT employee_data.division, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.division;
+  pred_sql    : SELECT ed.division, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.division;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=6, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 386.906
+    SPLADE Retrieval  : 15.042
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 371.841
+    SQL Gen (total)   : 371.841
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.7500
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 30  [Medium]
+------------------------------------------------------------------------
+  question    : How many applicants are there in total?
+  gold_sql    : SELECT COUNT(applicant_id) FROM recruitment_data;
+  pred_sql    : SELECT COUNT(*) FROM recruitment_data AS rd;
+
+  SCORE       : EX=PASS | F1=0.5000 | P=0.5000 | R=0.5000
+  COMPONENTS  : TP=1, FP=1, FN=1
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: sql_parse_error
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+  LATENCY (s)
+    Total             : 477.464
+    SPLADE Retrieval  : 13.269
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 295.992
+    SQL Gen (correct) : 168.183
+    SQL Gen (total)   : 464.175
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✓] TEST 31  [Hard]
+------------------------------------------------------------------------
+  question    : Show the pay zones that have more than 20 employees and their maximum current employee rating.
+  gold_sql    : SELECT pay_zone, MAX(current_employee_rating) FROM employee_data GROUP BY pay_zone HAVING COUNT(emp_id) > 20;
+  pred_sql    : SELECT ed.pay_zone, MAX(ed.current_employee_rating) FROM employee_data AS ed GROUP BY ed.pay_zone HAVING COUNT(ed.emp_id) > 20;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=4, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 316.129
+    SPLADE Retrieval  : 10.414
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 305.709
+    SQL Gen (total)   : 305.709
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 32  [Hard]
+------------------------------------------------------------------------
+  question    : Find the IDs of employees who attended more than 3 training sessions and have an average training duration over 10 days.
+  gold_sql    : SELECT employee_id FROM training_and_development GROUP BY employee_id HAVING COUNT(id) > 3 AND AVG(training_duration_days) > 10;
+  pred_sql    : SELECT ed.emp_id FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id HAVING COUNT(td.id) > 3 AND AVG(td.training_duration_days) > 10;
+
+  SCORE       : EX=PASS | F1=0.2500 | P=0.2000 | R=0.3333
+  COMPONENTS  : TP=1, FP=4, FN=2
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+  LATENCY (s)
+    Total             : 641.566
+    SPLADE Retrieval  : 11.477
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 335.823
+    SQL Gen (correct) : 294.253
+    SQL Gen (total)   : 630.076
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 33  [Hard]
+------------------------------------------------------------------------
+  question    : Show the first name and total training cost for employees whose total cost exceeds 500, ordered from highest to lowest.
+  gold_sql    : SELECT employee_data.first_name, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.first_name HAVING SUM(training_and_development.training_cost) > 500 ORDER BY SUM(training_and_development.training_cost) DESC;
+  pred_sql    : SELECT ed.first_name, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE td.training_cost > 500 GROUP BY ed.first_name ORDER BY SUM(td.training_cost) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.7500 | P=0.6667 | R=0.8571
+  COMPONENTS  : TP=6, FP=3, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+  LATENCY (s)
+    Total             : 301.692
+    SPLADE Retrieval  : 9.780
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 291.907
+    SQL Gen (total)   : 291.907
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.7500
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 34  [Hard]
+------------------------------------------------------------------------
+  question    : Show the first name, department, and total training cost for the 10 employees with the highest total training costs.
+  gold_sql    : SELECT employee_data.first_name, employee_data.department_type, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.first_name, employee_data.department_type ORDER BY SUM(training_and_development.training_cost) DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.department_type, SUM(td.training_cost) FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id GROUP BY ed.emp_id ORDER BY SUM(td.training_cost) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.8421 | P=0.8889 | R=0.8000
+  COMPONENTS  : TP=8, FP=1, FN=2
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+
+  LATENCY (s)
+    Total             : 1381.338
+    SPLADE Retrieval  : 9.889
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 337.153
+    SQL Gen (correct) : 1034.284
+    SQL Gen (total)   : 1371.437
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 35  [Hard]
+------------------------------------------------------------------------
+  question    : Find the most recent survey date for each employee. Show the top 10 latest dates along with the employee's first name.
+  gold_sql    : SELECT employee_data.first_name, MAX(employee_engagement.survey_date) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name ORDER BY MAX(employee_engagement.survey_date) DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ee.survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id ORDER BY ee.survey_date DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.6667 | P=0.7143 | R=0.6250
+  COMPONENTS  : TP=5, FP=2, FN=3
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 593.589
+    SPLADE Retrieval  : 9.980
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 275.763
+    SQL Gen (correct) : 307.839
+    SQL Gen (total)   : 583.602
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 36  [Hard]
+------------------------------------------------------------------------
+  question    : Which 3 job functions have the highest average current employee rating?
+  gold_sql    : SELECT job_function_description, AVG(current_employee_rating) FROM employee_data GROUP BY job_function_description ORDER BY AVG(current_employee_rating) DESC LIMIT 3;
+  pred_sql    : SELECT ed.job_function_description, AVG(ed.current_employee_rating) FROM employee_data AS ed GROUP BY ed.job_function_description ORDER BY AVG(ed.current_employee_rating) DESC LIMIT 3;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=6, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 258.152
+    SPLADE Retrieval  : 9.683
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 248.465
+    SQL Gen (total)   : 248.465
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 37  [Hard]
+------------------------------------------------------------------------
+  question    : Show the first name, business unit, and maximum engagement score for the top 10 employees with the highest engagement scores.
+  gold_sql    : SELECT employee_data.first_name, employee_data.business_unit, MAX(employee_engagement.engagement_score) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name, employee_data.business_unit ORDER BY MAX(employee_engagement.engagement_score) DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.business_unit, MAX(ee.engagement_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.emp_id ORDER BY MAX(ee.engagement_score) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.8421 | P=0.8889 | R=0.8000
+  COMPONENTS  : TP=8, FP=1, FN=2
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+
+  LATENCY (s)
+    Total             : 915.057
+    SPLADE Retrieval  : 9.642
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 313.825
+    SQL Gen (correct) : 591.578
+    SQL Gen (total)   : 905.404
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 38  [Hard]
+------------------------------------------------------------------------
+  question    : Which states have an average employee engagement score strictly greater than 4?
+  gold_sql    : SELECT employee_data.state FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.state HAVING AVG(employee_engagement.engagement_score) > 4;
+  pred_sql    : SELECT ed.state, AVG(ee.satisfaction_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.state HAVING AVG(ee.satisfaction_score) > 4;
+
+  SCORE       : EX=FAIL | F1=0.7273 | P=0.6667 | R=0.8000
+  COMPONENTS  : TP=4, FP=2, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+  LATENCY (s)
+    Total             : 518.821
+    SPLADE Retrieval  : 9.643
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 296.315
+    SQL Gen (correct) : 212.848
+    SQL Gen (total)   : 509.163
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 39  [Hard]
+------------------------------------------------------------------------
+  question    : Which locations hosted more than 5 training sessions? Show the location and session count.
+  gold_sql    : SELECT location, COUNT(id) FROM training_and_development GROUP BY location HAVING COUNT(id) > 5;
+  pred_sql    : SELECT rd.location, COUNT(rd.id) FROM recruitment_data AS rd JOIN training_and_development AS td ON rd.applicant_id = td.employee_id WHERE rd.applicant_id IN (SELECT ed.emp_id FROM employee_data AS ed GROUP BY ed.emp_id HAVING COUNT(ed.emp_id) > 5) GROUP BY rd.location;
+
+  SCORE       : EX=FAIL | F1=0.1667 | P=0.1250 | R=0.2500
+  COMPONENTS  : TP=1, FP=7, FN=3
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: sql_parse_error
+    [*] [SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+    [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+  LATENCY (s)
+    Total             : 1121.678
+    SPLADE Retrieval  : 9.631
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 565.646
+    SQL Gen (correct) : 546.365
+    SQL Gen (total)   : 1112.012
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✓] TEST 40  [Hard]
+------------------------------------------------------------------------
+  question    : Show the top 5 supervisors with the most employees, including the supervisor's name and employee count.
+  gold_sql    : SELECT supervisor, COUNT(emp_id) FROM employee_data GROUP BY supervisor ORDER BY COUNT(emp_id) DESC LIMIT 5;
+  pred_sql    : SELECT ed.supervisor, COUNT(ed.emp_id) FROM employee_data AS ed JOIN employee_engagement AS ee ON ed.emp_id = ee.employee_id GROUP BY ed.supervisor ORDER BY COUNT(ed.emp_id) DESC LIMIT 5;
+
+  SCORE       : EX=PASS | F1=0.2857 | P=0.2500 | R=0.3333
+  COMPONENTS  : TP=2, FP=6, FN=4
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 332.692
+    SPLADE Retrieval  : 9.746
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 322.941
+    SQL Gen (total)   : 322.941
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 41  [Hard]
+------------------------------------------------------------------------
+  question    : Which marital status groups have an average satisfaction score above 3.5?
+  gold_sql    : SELECT employee_data.marital_desc FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.marital_desc HAVING AVG(employee_engagement.satisfaction_score) > 3.5;
+  pred_sql    : SELECT ed.marital_desc, AVG(ee.satisfaction_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.marital_desc HAVING AVG(ee.satisfaction_score) > 3.5;
+
+  SCORE       : EX=PASS | F1=0.9091 | P=0.8333 | R=1.0000
+  COMPONENTS  : TP=5, FP=1, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 332.159
+    SPLADE Retrieval  : 9.800
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 322.354
+    SQL Gen (total)   : 322.354
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.6000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 42  [Hard]
+------------------------------------------------------------------------
+  question    : Which job titles in recruitment have an average desired salary above 70000? Sort by highest average salary.
+  gold_sql    : SELECT job_title, AVG(desired_salary) FROM recruitment_data GROUP BY job_title HAVING AVG(desired_salary) > 70000 ORDER BY AVG(desired_salary) DESC;
+  pred_sql    : SELECT rd.job_title, AVG(rd.desired_salary) FROM recruitment_data AS rd GROUP BY rd.job_title HAVING AVG(rd.desired_salary) > 70000 ORDER BY AVG(rd.desired_salary) DESC LIMIT 5;
+
+  SCORE       : EX=FAIL | F1=0.9091 | P=0.8333 | R=1.0000
+  COMPONENTS  : TP=5, FP=1, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+  LATENCY (s)
+    Total             : 569.234
+    SPLADE Retrieval  : 10.222
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 559.007
+    SQL Gen (total)   : 559.007
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 43  [Hard]
+------------------------------------------------------------------------
+  question    : Which division has the lowest average work life balance score, considering only divisions with at least 10 survey responses?
+  gold_sql    : SELECT employee_data.division FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.division HAVING COUNT(employee_engagement.id) >= 10 ORDER BY AVG(employee_engagement.work_life_balance_score) ASC LIMIT 1;
+  pred_sql    : SELECT ed.division FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.division HAVING COUNT(ee.id) >= 10 ORDER BY AVG(ee.work_life_balance_score) ASC LIMIT 1;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=7, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 359.061
+    SPLADE Retrieval  : 14.812
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 344.225
+    SQL Gen (total)   : 344.225
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.6000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 44  [Hard]
+------------------------------------------------------------------------
+  question    : Which business units have an average satisfaction score below 3? Show the unit and average score.
+  gold_sql    : SELECT employee_data.business_unit, AVG(employee_engagement.satisfaction_score) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.business_unit HAVING AVG(employee_engagement.satisfaction_score) < 3;
+  pred_sql    : SELECT ed.business_unit, AVG(ee.satisfaction_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id GROUP BY ed.business_unit HAVING AVG(ee.satisfaction_score) < 3;
+
+  SCORE       : EX=PASS | F1=1.0000 | P=1.0000 | R=1.0000
+  COMPONENTS  : TP=6, FP=0, FN=0
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 309.006
+    SPLADE Retrieval  : 11.109
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 297.885
+    SQL Gen (total)   : 297.885
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.7500
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 45  [Hard]
+------------------------------------------------------------------------
+  question    : Show the employee ID and training session count for the 10 employees who attended the most trainings.
+  gold_sql    : SELECT employee_data.emp_id, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.emp_id ORDER BY COUNT(training_and_development.id) DESC LIMIT 10;
+  pred_sql    : SELECT ed.first_name, ed.last_name, ee.survey_date FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.employee_type = 'Contract' ORDER BY COUNT(ee.id) DESC LIMIT 10;
+
+  SCORE       : EX=FAIL | F1=0.2353 | P=0.2222 | R=0.2500
+  COMPONENTS  : TP=2, FP=7, FN=6
+  SCHEMA      : INVALID  [unknown_qualified_column]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: unknown_qualified_column
+    [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
+    [*] [WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+    [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
+    [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 1857.305
+    SPLADE Retrieval  : 10.311
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 567.276
+    SQL Gen (correct) : 1279.690
+    SQL Gen (total)   : 1846.966
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.6667
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=False [✓]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : unknown_qualified_column
+
+[✓] TEST 46  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first name of the employee in the 'Engineers' division with the highest training cost in that division.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE employee_data.division = 'Engineers' AND training_and_development.training_cost = (SELECT MAX(training_and_development.training_cost) FROM training_and_development JOIN employee_data ON training_and_development.employee_id = employee_data.emp_id WHERE employee_data.division = 'Engineers');
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.division = 'Engineers' ORDER BY td.training_cost DESC LIMIT 1;
+
+  SCORE       : EX=PASS | F1=0.7692 | P=0.7143 | R=0.8333
+  COMPONENTS  : TP=5, FP=2, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+  LATENCY (s)
+    Total             : 317.708
+    SPLADE Retrieval  : 8.916
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 308.787
+    SQL Gen (total)   : 308.787
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.8000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 47  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : List the emails of applicants who have more experience years than applicant 1005.
+  gold_sql    : SELECT email FROM recruitment_data WHERE years_of_experience > (SELECT years_of_experience FROM recruitment_data WHERE applicant_id = 1005);
+  pred_sql    : SELECT rd.email FROM recruitment_data AS rd WHERE rd.years_of_experience > (SELECT rd2.years_of_experience FROM recruitment_data AS rd2 WHERE rd2.applicant_id = 1005);
+
+  SCORE       : EX=PASS | F1=0.6667 | P=0.6667 | R=0.6667
+  COMPONENTS  : TP=2, FP=1, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 261.353
+    SPLADE Retrieval  : 8.913
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 252.429
+    SQL Gen (total)   : 252.429
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 48  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Find the first names of employees whose training cost is exactly the minimum recorded training cost.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost = (SELECT MIN(training_cost) FROM training_and_development);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.current_employee_rating = 5 ORDER BY td.training_cost ASC LIMIT 1;
+
+  SCORE       : EX=FAIL | F1=0.7273 | P=0.6667 | R=0.8000
+  COMPONENTS  : TP=4, FP=2, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+  LATENCY (s)
+    Total             : 826.449
+    SPLADE Retrieval  : 9.096
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 321.044
+    SQL Gen (correct) : 496.301
+    SQL Gen (total)   : 817.345
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 49  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Find the IDs of employees who have a current rating higher than the company average.
+  gold_sql    : SELECT emp_id FROM employee_data WHERE current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data);
+  pred_sql    : SELECT ed.emp_id FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.current_employee_rating > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2);
+
+  SCORE       : EX=PASS | F1=0.2500 | P=0.2000 | R=0.3333
+  COMPONENTS  : TP=1, FP=4, FN=2
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+  LATENCY (s)
+    Total             : 768.785
+    SPLADE Retrieval  : 8.777
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 542.977
+    SQL Gen (correct) : 217.024
+    SQL Gen (total)   : 760.001
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 50  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first name of employees with a satisfaction score lower than the average of all active employees.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.satisfaction_score < (SELECT AVG(employee_engagement.satisfaction_score) FROM employee_engagement JOIN employee_data ON employee_engagement.employee_id = employee_data.emp_id WHERE employee_data.employee_status = 'Active');
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.employee_status = 'Active' AND ee.satisfaction_score < (SELECT AVG(ee2.satisfaction_score) FROM employee_engagement AS ee2 JOIN employee_data AS ed2 ON ee2.employee_id = ed2.emp_id);
+
+  SCORE       : EX=FAIL | F1=0.6667 | P=0.5714 | R=0.8000
+  COMPONENTS  : TP=4, FP=3, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 1250.084
+    SPLADE Retrieval  : 8.635
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 545.993
+    SQL Gen (correct) : 695.433
+    SQL Gen (total)   : 1241.426
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 51  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Find the first names of employees whose engagement score equals the maximum recorded score.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = (SELECT MAX(engagement_score) FROM employee_engagement);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.employee_classification_type = 'Contract' AND ee.engagement_score = (SELECT MAX(ee2.engagement_score) FROM employee_engagement AS ee2);
+
+  SCORE       : EX=FAIL | F1=0.7273 | P=0.6667 | R=0.8000
+  COMPONENTS  : TP=4, FP=2, FN=1
+  SCHEMA      : INVALID  [sql_parse_error]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: sql_parse_error
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 787.476
+    SPLADE Retrieval  : 8.711
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 542.376
+    SQL Gen (correct) : 236.378
+    SQL Gen (total)   : 778.754
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : sql_parse_error
+
+[✗] TEST 52  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first name of the employee with the longest training duration.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_duration_days = (SELECT MAX(training_duration_days) FROM training_and_development);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id ORDER BY td.training_duration_days DESC LIMIT 1;
+
+  SCORE       : EX=FAIL | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+  LATENCY (s)
+    Total             : 265.021
+    SPLADE Retrieval  : 8.864
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 256.153
+    SQL Gen (total)   : 256.153
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 53  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Which states have an average employee rating higher than the average rating in 'MA'?
+  gold_sql    : SELECT state FROM employee_data GROUP BY state HAVING AVG(current_employee_rating) > (SELECT AVG(current_employee_rating) FROM employee_data WHERE state = 'MA');
+  pred_sql    : SELECT ed.state, AVG(ee.satisfaction_score) FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.state = 'MA' GROUP BY ed.state HAVING AVG(ee.satisfaction_score) > (SELECT AVG(ee2.satisfaction_score) FROM employee_engagement AS ee2 WHERE ee2.state = 'MA') CLASSIFICATION: CRITICAL ERRORS: - Unknown qualified columns: employee_data.state - Invalid column name: state PART 1: DELETE THE INVALID HALLUCINATED COLUMNS. DELETE FROM `employee_engagement` WHERE column_name IN ('state', 'active');
+
+  SCORE       : EX=FAIL | F1=0.2000 | P=0.1429 | R=0.3333
+  COMPONENTS  : TP=1, FP=6, FN=2
+  SCHEMA      : INVALID  [unknown_qualified_column]
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
+    [*]   Pelanggaran: unknown_qualified_column
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+  LATENCY (s)
+    Total             : 1709.553
+    SPLADE Retrieval  : 8.853
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 545.354
+    SQL Gen (correct) : 1155.309
+    SQL Gen (total)   : 1700.663
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+  SELF-CORRECTION   : TRIGGERED
+    Violations count  : 1
+    Violation types   : unknown_qualified_column
+
+[✗] TEST 54  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : What is the business unit of the employee with the lowest current rating?
+  gold_sql    : SELECT business_unit FROM employee_data WHERE current_employee_rating = (SELECT MIN(current_employee_rating) FROM employee_data);
+  pred_sql    : SELECT ed.business_unit FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id ORDER BY ed.current_employee_rating LIMIT 1;
+
+  SCORE       : EX=FAIL | F1=0.2222 | P=0.1667 | R=0.3333
+  COMPONENTS  : TP=1, FP=5, FN=2
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+    [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+  LATENCY (s)
+    Total             : 678.177
+    SPLADE Retrieval  : 8.650
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 286.058
+    SQL Gen (correct) : 383.449
+    SQL Gen (total)   : 669.507
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 55  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : List the first names of employees whose training cost is above average.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost > (SELECT AVG(training_cost) FROM training_and_development);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.current_employee_rating > (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2);
+
+  SCORE       : EX=FAIL | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
+  LATENCY (s)
+    Total             : 321.087
+    SPLADE Retrieval  : 8.644
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 312.438
+    SQL Gen (total)   : 312.438
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 56  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first names of employees whose training cost is below average.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost < (SELECT AVG(training_cost) FROM training_and_development);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN training_and_development AS td ON td.employee_id = ed.emp_id WHERE ed.current_employee_rating < (SELECT AVG(ed2.current_employee_rating) FROM employee_data AS ed2);
+
+  SCORE       : EX=FAIL | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
+  LATENCY (s)
+    Total             : 339.165
+    SPLADE Retrieval  : 8.665
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 330.496
+    SQL Gen (total)   : 330.496
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 57  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first and last names of employees with the same title as employee 1005.
+  gold_sql    : SELECT first_name, last_name FROM employee_data WHERE title = (SELECT title FROM employee_data WHERE emp_id = 1005);
+  pred_sql    : SELECT ed.first_name, ed.last_name FROM employee_data AS ed WHERE ed.title = (SELECT ed2.title FROM employee_data AS ed2 WHERE ed2.emp_id = 1005);
+
+  SCORE       : EX=PASS | F1=0.7500 | P=0.7500 | R=0.7500
+  COMPONENTS  : TP=3, FP=1, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+  LATENCY (s)
+    Total             : 290.925
+    SPLADE Retrieval  : 8.792
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 282.130
+    SQL Gen (total)   : 282.130
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 58  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Find the first name of the employee with the lowest work life balance score.
+  gold_sql    : SELECT employee_data.first_name FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.work_life_balance_score = (SELECT MIN(work_life_balance_score) FROM employee_engagement);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed WHERE ed.emp_id = (SELECT ed2.emp_id FROM employee_engagement AS ee2 JOIN employee_data AS ed2 ON ee2.employee_id = ed2.emp_id ORDER BY ee2.work_life_balance_score ASC LIMIT 1);
+
+  SCORE       : EX=FAIL | F1=0.8000 | P=0.8000 | R=0.8000
+  COMPONENTS  : TP=4, FP=1, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
+  LATENCY (s)
+    Total             : 756.499
+    SPLADE Retrieval  : 8.708
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 541.479
+    SQL Gen (correct) : 206.298
+    SQL Gen (total)   : 747.777
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✓] TEST 59  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : Show the first names of employees working in the same state as 'Susan Exantus'.
+  gold_sql    : SELECT first_name FROM employee_data WHERE state = (SELECT state FROM employee_data WHERE first_name = 'Susan' AND last_name = 'Exantus');
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed WHERE ed.state = (SELECT ed2.state FROM employee_data AS ed2 WHERE ed2.last_name = 'Exantus');
+
+  SCORE       : EX=PASS | F1=0.5714 | P=0.6667 | R=0.5000
+  COMPONENTS  : TP=2, FP=1, FN=2
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
+
+  LATENCY (s)
+    Total             : 289.292
+    SPLADE Retrieval  : 9.211
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 280.077
+    SQL Gen (total)   : 280.077
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 1.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=False [✓]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+[✗] TEST 60  [Extra (Nested Query)]
+------------------------------------------------------------------------
+  question    : List the first names of employees whose engagement score equals the average score of their own department.
+  gold_sql    : SELECT ed.first_name FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ee.engagement_score = (SELECT AVG(ee2.engagement_score) FROM employee_engagement ee2 JOIN employee_data ed2 ON ee2.employee_id = ed2.emp_id WHERE ed2.department_type = ed.department_type);
+  pred_sql    : SELECT ed.first_name FROM employee_data AS ed JOIN employee_engagement AS ee ON ee.employee_id = ed.emp_id WHERE ed.department_type = 'Sales' GROUP BY ed.first_name ORDER BY ed.first_name LIMIT 5;
+
+  SCORE       : EX=FAIL | F1=0.6667 | P=0.5714 | R=0.8000
+  COMPONENTS  : TP=4, FP=3, FN=1
+  SCHEMA      : VALID
+
+  ROOT CAUSES (DEEP ANALYSIS)
+    [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+    [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+    [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+    [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+  LATENCY (s)
+    Total             : 1337.428
+    SPLADE Retrieval  : 9.124
+    CoT Reasoning     : 0.000
+    SQL Gen (initial) : 503.596
+    SQL Gen (correct) : 824.694
+    SQL Gen (total)   : 1328.291
+
+  SPLADE RETRIEVAL
+    Candidates        : 20
+    Table Recall Hit  : Y
+    Col Recall@K      : 0.0000
+
+  COT REASONING
+    join_needed       : pred=False | gold=True [✗]
+    nested_needed     : pred=False | gold=True [✗]
+    nested_pattern    : none
+    heuristic_override: N
+    retry_count       : 3
+
+========================================================================
+  END OF PER-TEST REPORT — ONLY_SPLADE (60 tests)
+========================================================================

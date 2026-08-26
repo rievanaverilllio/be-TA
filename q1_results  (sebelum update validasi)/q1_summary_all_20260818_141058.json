@@ -1,0 +1,178 @@
+{
+  "generated_at": "2026-08-18 14:10:59",
+  "total_records": 240,
+  "by_mode": {
+    "cot_splade": {
+      "n_tests": 60,
+      "ex_rate_overall": 0.5667,
+      "ex_hits": 34,
+      "ex_n_evaluated": 60,
+      "avg_total_latency_s": 1059.5052,
+      "avg_splade_latency_s": 9.922,
+      "avg_reasoning_latency_s": 347.7559,
+      "avg_sql_gen_initial_latency_s": 328.5012,
+      "avg_sql_gen_correction_latency_s": 373.303,
+      "avg_sql_gen_latency_s": 701.8041,
+      "schema_initial_valid_rate": 0.95,
+      "self_correction_rate": 0.05,
+      "avg_table_recall_hit": 1.0,
+      "avg_col_recall_at_k": 0.9319,
+      "heuristic_override_rate": 0.35,
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "ex_hits": 11,
+          "ex_n": 15,
+          "ex_rate": 0.7333
+        },
+        "Medium": {
+          "n": 15,
+          "ex_hits": 12,
+          "ex_n": 15,
+          "ex_rate": 0.8
+        },
+        "Hard": {
+          "n": 15,
+          "ex_hits": 4,
+          "ex_n": 15,
+          "ex_rate": 0.2667
+        },
+        "Extra (Nested Query)": {
+          "n": 15,
+          "ex_hits": 7,
+          "ex_n": 15,
+          "ex_rate": 0.4667
+        }
+      }
+    },
+    "only_cot": {
+      "n_tests": 60,
+      "ex_rate_overall": 0.5667,
+      "ex_hits": 34,
+      "ex_n_evaluated": 60,
+      "avg_total_latency_s": 1068.4265,
+      "avg_splade_latency_s": 0.0,
+      "avg_reasoning_latency_s": 371.6251,
+      "avg_sql_gen_initial_latency_s": 320.6169,
+      "avg_sql_gen_correction_latency_s": 376.1677,
+      "avg_sql_gen_latency_s": 696.7846,
+      "schema_initial_valid_rate": 0.8667,
+      "self_correction_rate": 0.1333,
+      "avg_table_recall_hit": 1.0,
+      "avg_col_recall_at_k": 0.98,
+      "heuristic_override_rate": 0.35,
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "ex_hits": 11,
+          "ex_n": 15,
+          "ex_rate": 0.7333
+        },
+        "Medium": {
+          "n": 15,
+          "ex_hits": 12,
+          "ex_n": 15,
+          "ex_rate": 0.8
+        },
+        "Hard": {
+          "n": 15,
+          "ex_hits": 4,
+          "ex_n": 15,
+          "ex_rate": 0.2667
+        },
+        "Extra (Nested Query)": {
+          "n": 15,
+          "ex_hits": 7,
+          "ex_n": 15,
+          "ex_rate": 0.4667
+        }
+      }
+    },
+    "only_splade": {
+      "n_tests": 60,
+      "ex_rate_overall": 0.5667,
+      "ex_hits": 34,
+      "ex_n_evaluated": 60,
+      "avg_total_latency_s": 807.3022,
+      "avg_splade_latency_s": 11.1436,
+      "avg_reasoning_latency_s": 0.0,
+      "avg_sql_gen_initial_latency_s": 393.8007,
+      "avg_sql_gen_correction_latency_s": 402.3107,
+      "avg_sql_gen_latency_s": 796.1114,
+      "schema_initial_valid_rate": 0.95,
+      "self_correction_rate": 0.05,
+      "avg_table_recall_hit": 1.0,
+      "avg_col_recall_at_k": 0.9319,
+      "heuristic_override_rate": 0.0,
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "ex_hits": 10,
+          "ex_n": 15,
+          "ex_rate": 0.6667
+        },
+        "Medium": {
+          "n": 15,
+          "ex_hits": 12,
+          "ex_n": 15,
+          "ex_rate": 0.8
+        },
+        "Hard": {
+          "n": 15,
+          "ex_hits": 6,
+          "ex_n": 15,
+          "ex_rate": 0.4
+        },
+        "Extra (Nested Query)": {
+          "n": 15,
+          "ex_hits": 6,
+          "ex_n": 15,
+          "ex_rate": 0.4
+        }
+      }
+    },
+    "baseline": {
+      "n_tests": 60,
+      "ex_rate_overall": 0.5667,
+      "ex_hits": 34,
+      "ex_n_evaluated": 60,
+      "avg_total_latency_s": 598.9024,
+      "avg_splade_latency_s": 0.0,
+      "avg_reasoning_latency_s": 0.0,
+      "avg_sql_gen_initial_latency_s": 291.3576,
+      "avg_sql_gen_correction_latency_s": 307.5205,
+      "avg_sql_gen_latency_s": 598.8781,
+      "schema_initial_valid_rate": 0.9667,
+      "self_correction_rate": 0.0333,
+      "avg_table_recall_hit": 1.0,
+      "avg_col_recall_at_k": 0.98,
+      "heuristic_override_rate": 0.0,
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "ex_hits": 11,
+          "ex_n": 15,
+          "ex_rate": 0.7333
+        },
+        "Medium": {
+          "n": 15,
+          "ex_hits": 7,
+          "ex_n": 15,
+          "ex_rate": 0.4667
+        },
+        "Hard": {
+          "n": 15,
+          "ex_hits": 9,
+          "ex_n": 15,
+          "ex_rate": 0.6
+        },
+        "Extra (Nested Query)": {
+          "n": 15,
+          "ex_hits": 7,
+          "ex_n": 15,
+          "ex_rate": 0.4667
+        }
+      }
+    }
+  }
+}
