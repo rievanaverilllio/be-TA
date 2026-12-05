@@ -1,0 +1,1280 @@
+﻿test_id,mode,difficulty_type,nl_query,gold_sql,pred_sql,splade_latency_s,reasoning_latency_s,sql_gen_initial_latency_s,sql_gen_correction_latency_s,sql_gen_latency_s,total_latency_s,splade_candidate_count,table_recall_hit,splade_recall,join_needed_gold,nested_needed_gold,has_aggregation_gold,decomp_parse_ok,prompt_tokens,raw_sql,join_needed_pred,nested_needed_pred,nested_pattern_pred,advanced_aggregation_pred,heuristic_override_triggered,reasoning_retry_count,sql_initial_schema_valid,self_correction_triggered,schema_violation_count,schema_violation_types,pred_sql_exec_ok,gold_sql_exec_ok,execution_match,error
+1,only_qd,Easy,Show the first name and last name of employees in state 'MA'.,"SELECT first_name, last_name FROM employee_data WHERE state = 'MA';","SELECT first_name, last_name FROM employee_data WHERE state = 'MA';",0.0,25.5978,0.0,0.0,0.0,51.8269,81,0,,0,0,0,0,300,"```sql
+SELECT first_name, last_name 
+FROM employee_data 
+WHERE state = 'MA';",0,0,none,0,0,1,1,0,0,,1,1,1,
+2,only_qd,Easy,Show the 10 training records with the highest cost.,"SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",SELECT id FROM training_and_development ORDER BY training_cost DESC LIMIT 10;,0.0,29.7948,0.0,0.0,0.0,67.9418,81,0,,0,0,0,1,338,"SELECT id FROM training_and_development ORDER BY training_cost DESC LIMIT 10
+```sql
+SELECT id FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",0,0,none,0,0,0,1,0,0,,1,1,0,
+3,only_qd,Easy,Show the top 10 employee IDs and their work life balance scores.,"SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;","SELECT employee_id, work_life_balance_score FROM employee_engagement ORDER BY work_life_balance_score DESC LIMIT 10;",0.0,43.3998,0.0,0.0,0.0,75.7617,81,0,,0,0,0,0,300,"```sql
+SELECT employee_id, work_life_balance_score
+FROM employee_engagement
+ORDER BY work_life_balance_score DESC
+LIMIT 10;",0,0,none,0,0,1,1,0,0,,1,1,1,
+4,only_qd,Easy,"List the ID, first name, last name of 20 active employees (where exit date is null).","SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;","SELECT T1.id, T1.first_name, T1.last_name FROM employee_data AS T1 WHERE T1.exit_date IS NULL AND T1.employee_status = 'active' LIMIT 20;",0.0,35.0218,0.0,0.0,0.0,78.5439,81,0,,0,0,0,0,307,"```sql
+SELECT T1.id, T1.first_name, T1.last_name 
+FROM employee_data AS T1 
+WHERE T1.exit_date IS NULL AND T1.employee_status = 'active' LIMIT 20;",0,0,none,0,0,1,1,0,0,,0,1,0,
+5,only_qd,Easy,List the employee ID and training date for the 10 most expensive training sessions.,"SELECT employee_id, training_date FROM training_and_development ORDER BY training_cost DESC LIMIT 10;","SELECT T1.employee_id, T2.training_date FROM training_and_development AS T1 JOIN sessions AS T2 ON T1.employee_id = T2.user_id ORDER BY T1.training_cost DESC LIMIT 10;",0.0,45.5861,0.0,0.0,0.0,93.0344,81,0,,0,0,0,0,302,"```sql
+SELECT T1.employee_id, T2.training_date 
+FROM training_and_development AS T1 
+JOIN sessions AS T2 ON T1.employee_id = T2.user_id 
+ORDER BY T1.training_cost DESC 
+LIMIT 10;",0,0,none,0,0,1,1,0,0,,0,1,0,
+6,only_qd,Easy,Show the employee ID and survey date for the first 10 engagement surveys.,"SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;","SELECT employee_engagement.id, engagement_survey_date FROM employee_engagement ORDER BY engagement_survey_date ASC LIMIT 10;",0.0,39.431,0.0,0.0,0.0,71.8984,81,0,,0,0,0,0,301,"```sql
+SELECT employee_engagement.id, engagement_survey_date 
+FROM employee_engagement 
+ORDER BY engagement_survey_date ASC 
+LIMIT 10;",0,0,none,0,0,1,1,0,0,,0,1,0,
+7,only_qd,Easy,Show the ID and business unit of the first 10 employees.,"SELECT emp_id, business_unit FROM employee_data ORDER BY emp_id ASC LIMIT 10;","SELECT id ,  business_unit FROM employee_data LIMIT 10;",0.0,30.6124,0.0,0.0,0.0,54.1615,81,0,,0,0,0,0,299,"```sql
+SELECT id ,  business_unit FROM employee_data LIMIT 10;",0,0,none,0,0,1,1,0,0,,0,1,0,
+8,only_qd,Easy,Show the training program name and outcome where location is 'Port Greg'.,"SELECT training_program_name, training_outcome FROM training_and_development WHERE location = 'Port Greg';","SELECT T1.training_program_name, T1.training_outcome FROM training_and_development AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id WHERE T2.location_code = 'Port Greg';",0.0,38.7791,0.0,0.0,0.0,86.7667,81,0,,0,0,0,0,300,"```sql
+SELECT T1.training_program_name, T1.training_outcome 
+FROM training_and_development AS T1 
+JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id 
+WHERE T2.location_code = 'Port Greg';",0,0,none,0,0,1,1,0,0,,0,1,0,
+9,only_qd,Easy,Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.,"SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;","SELECT applicant_id ,  desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",0.0,34.8279,0.0,0.0,0.0,62.754,81,0,,0,0,0,0,304,"```sql
+SELECT applicant_id ,  desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",0,0,none,0,0,1,1,0,0,,1,1,1,
+10,only_qd,Easy,"Show the first name, last name, and division of employees who resigned, sorted by start date.","SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;","SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'Resigned' ORDER BY start_date;",0.0,34.2441,0.0,0.0,0.0,67.7557,81,0,,0,0,0,0,306,"```sql
+SELECT first_name, last_name, division 
+FROM employee_data 
+WHERE employee_status = 'Resigned' 
+ORDER BY start_date;",0,0,none,0,0,1,1,0,0,,1,1,0,
+11,only_qd,Easy,Show the 5 most recent application dates from recruitment.,SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;,SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;,0.0,31.1924,0.0,0.0,0.0,56.0018,81,0,,0,0,0,0,297,"```sql
+SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",0,0,none,0,0,1,1,0,0,,1,1,1,
+12,only_qd,Easy,List the first name and email of employees whose title includes 'Software Engineer'.,"SELECT first_name, ad_email FROM employee_data WHERE title LIKE '%Software Engineer%';","SELECT first_name, email FROM employee_data WHERE title LIKE '%Software Engineer%';",0.0,33.391,0.0,0.0,0.0,59.0857,81,0,,0,0,0,0,301,"```sql
+SELECT first_name, email FROM employee_data WHERE title LIKE '%Software Engineer%';",0,0,none,0,0,1,1,0,0,,0,1,0,
+13,only_qd,Easy,List all unique business units from employee data.,SELECT DISTINCT business_unit FROM employee_data;,SELECT DISTINCT business_unit FROM employee_data;,0.0,26.8818,0.0,0.0,0.0,46.5095,81,0,,0,0,0,1,332,SELECT DISTINCT business_unit FROM employee_data;,0,0,none,0,0,0,1,0,0,,1,1,1,
+14,only_qd,Easy,Show the first name and last name of active employees.,"SELECT first_name, last_name FROM employee_data WHERE employee_status = 'Active';","SELECT first_name, last_name FROM employee_data WHERE employee_status = 'active';",0.0,31.8242,0.0,0.0,0.0,57.3102,81,0,,0,0,0,0,297,"```sql
+SELECT first_name, last_name FROM employee_data WHERE employee_status = 'active';",0,0,none,0,0,1,1,0,0,,1,1,0,
+15,only_qd,Easy,List the first and last names of contract workers with 'Unk' termination type.,"SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_type = 'Contract';","SELECT first_name ,  last_name FROM employee_data WHERE employee_type  =  'Contract' AND termination_type  =  'Unk';",0.0,32.9096,0.0,0.0,0.0,67.4577,81,0,,0,0,0,0,303,"```sql
+SELECT first_name ,  last_name FROM employee_data WHERE employee_type  =  'Contract' AND termination_type  =  'Unk';",0,0,none,0,0,1,1,0,0,,1,1,1,
+16,only_qd,Easy,List the emails of applicants with a Master's degree.,SELECT email FROM recruitment_data WHERE education_level = 'Master';,"SELECT T1.email FROM recruitment_data AS T1 JOIN education_level AS T2 ON T1.education_level  =  T2.id WHERE T2.degree  =  ""Master's"";",0.0,33.1878,0.0,0.0,0.0,395.8729,81,0,,0,0,0,1,336,"SELECT T1.email FROM recruitment_data AS T1 JOIN education_level AS T2 ON T1.education_level  =  T2.id WHERE T2.degree  =  ""Master's""
+```sql
+SELECT T1.email FROM recruitment_data AS T1 JOIN education_level AS T2 ON T1.education_level  =  T2.id WHERE T2.degree  =  ""Master's""
+```
+
+### Explanation:
+This SQL query selects the 'email' column from the 'recruitment_data' table where the 'education_level' is associated with a 'degree' of ""Master's"". The join operation is used to link the 'recruitment_data' table with the 'education_level' table based on the 'education_level' column.
+
+### Note:
+The actual SQL query may vary based on the actual table and column names used in the database schema. The above query is based on the provided table and column names. 
+
+### Example Use Case:
+This query can be used in a recruitment system to identify applicants with a Master's degree, which can help in shortlisting candidates for further evaluation. 
+
+### SQL Code:
+```sql
+SELECT T1.email FROM recruitment_data AS T1 JOIN education_level AS T2 ON T1.education_level  =  T2.id WHERE T2.degree  =  ""Master's""
+```
+
+### SQL Explanation:
+This SQL query selects the 'email' column from the 'recruitment_data' table where the 'education_level' is associated with a 'degree' of ""Master's"". The join operation is used to link the 'recruitment_data' table with the 'education_level' table based on the 'education_level' column.
+
+### SQL Code:
+```sql
+SELECT T1.email FROM recruitment_data AS T1 JOIN education_level AS T2 ON T1.education_level  =  T2.id WHERE T2.degree  =  ""Master's""
+```
+
+### SQL Explanation:
+This SQL query selects the 'email' column from the 'recruitment_data' table where the 'education_level' is associated with a 'degree' of ""Master's"". The join operation is used to link the 'recruitment_data' table with the 'education_level' table based on the 'education_level' column.
+
+### SQL Code:
+```sql
+SELECT T1.email FROM recruitment_data AS T1 JOIN education_level AS T2 ON T1.education_level  =  T2.id WHERE T2.degree  =  ""Master's""
+```
+
+### SQL;",0,0,none,0,0,0,1,0,0,,0,1,0,
+17,only_qd,Easy,List the first and last names of all female employees.,"SELECT first_name, last_name FROM employee_data WHERE gender_code = 'Female';","SELECT first_name, last_name FROM employee_data WHERE gender_code = 'F';",0.0,33.1922,0.0,0.0,0.0,59.989,81,0,,0,0,0,0,297,"```sql
+SELECT first_name, last_name 
+FROM employee_data 
+WHERE gender_code = 'F';",0,0,none,0,0,1,1,0,0,,1,1,0,
+18,only_qd,Easy,Show 10 unique states from the recruitment data in alphabetical order.,SELECT DISTINCT state FROM recruitment_data ORDER BY state ASC LIMIT 10;,SELECT DISTINCT state FROM recruitment_data ORDER BY state ASC LIMIT 10;,0.0,35.9658,0.0,0.0,0.0,60.2121,81,0,,0,0,0,0,299,"```sql
+SELECT DISTINCT state FROM recruitment_data ORDER BY state ASC LIMIT 10;",0,0,none,0,0,1,1,0,0,,1,1,1,
+19,only_qd,Easy,List all unique termination types.,SELECT DISTINCT termination_type FROM employee_data;,SELECT DISTINCT termination_type FROM employee_data;,0.0,30.3437,0.0,0.0,0.0,393.1538,81,0,,0,0,0,1,334,"SELECT DISTINCT termination_type FROM employee_data
+```sql
+-- No need for intermediate steps as the problem is straightforward.
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+-- Final Answer:
+Termination Types:
+- Termination Type
+```sql
+-- Final Answer:
+Termination Types:
+- Termination Type
+```sql
+-- Final Answer:
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+Termination Types:
+- Termination Type
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination_type FROM employee_data
+```sql
+SELECT DISTINCT termination;",0,0,none,0,0,0,1,0,0,,1,1,1,
+20,only_qd,Easy,List the ID and first name of employees who were involuntarily terminated.,"SELECT emp_id, first_name FROM employee_data WHERE termination_type = 'Involuntary';","SELECT T1.emp_id, T1.first_name FROM employee_data AS T1 JOIN recruitment_data AS T2 ON T1.emp_id = T2.applicant_id WHERE T2.status = 'Terminated' AND T2.termination_type = 'Involuntary';",0.0,32.6839,0.0,0.0,0.0,214.3792,81,0,,0,0,0,0,301,"```sql
+SELECT T1.emp_id, T1.first_name 
+FROM employee_data AS T1 
+JOIN recruitment_data AS T2 ON T1.emp_id = T2.applicant_id 
+WHERE T2.status = 'Terminated'
+AND T2.termination_type = 'Involuntary'
+```
+
+### Explanation:
+This SQL query joins the `employee_data` and `recruitment_data` tables based on the `emp_id` column. It then filters the results to include only rows where the `status` is 'Terminated' and the `termination_type` is 'Involuntary'. The `SELECT` statement then returns the `emp_id` and `first_name` columns for the matching rows.
+
+### Note:
+The query assumes that the `recruitment_data` table contains the applicant ID for each employee, and that the `employee_data` table contains the first name for each employee. If the columns are named differently, the query will need to be adjusted accordingly. Additionally, the query does not include any joins with other tables, as the question only asks for data from the `employee_data` and `recruitment_data` tables. If additional tables are needed, they will need to be joined into the query.;",0,0,none,0,0,1,1,0,0,,0,1,0,
+21,only_qd,Easy,Show the first name and start date of employees hired after 2021-01-01.,"SELECT first_name, start_date FROM employee_data WHERE start_date > '2021-01-01';","SELECT first_name ,  start_date FROM employee_data WHERE created_at  >  '2021-01-01';",0.0,37.6,0.0,0.0,0.0,399.0102,81,0,,0,0,0,0,305,"```sql
+SELECT first_name ,  start_date FROM employee_data WHERE created_at  >  '2021-01-01'
+```
+
+### Explanation:
+The query selects the first name and start date from the employee_data table where the created_at date is greater than '2021-01-01'. This is done by using the WHERE clause with a date comparison.
+
+### Note:
+The SQL query is written in a way that it directly translates to the given SQL query. The table and column names are assumed to be as given in the problem statement. The query is written in a standard SQL syntax. 
+
+### Example Use Case:
+This query can be used in a human resources system to identify employees who were hired after a certain date, which can be useful for various purposes such as tracking employee tenure, performance, or benefits eligibility. 
+
+### SQL Version:
+The SQL query is compatible with most SQL dialects, including MySQL, PostgreSQL, SQL Server, and SQLite. 
+
+### Note:
+The query assumes that the date format in the database is 'YYYY-MM-DD'. If the date format is different, the query may need to be adjusted accordingly. 
+
+### SQL Query Explanation:
+The query uses the SELECT statement to choose the columns to be retrieved. The WHERE clause is used to filter the results based on the condition specified. In this case, the condition is that the created_at date is greater than '2021-01-01'. The query is written in a standard SQL syntax and is compatible with most SQL dialects. 
+
+### SQL Query Output:
+The query will return a list of employees who were hired after '2021-01-01', along with their first name and start date. The output will be in the format of a table with the specified columns. 
+
+### SQL Query Assumptions:
+The query assumes that the date format in the database is 'YYYY-MM-DD'. If the date format is different, the query may need to be adjusted accordingly. The query also assumes that the columns exist in the specified tables and have the specified data types. 
+
+### SQL Query Limitations:
+The query may not work correctly if the date format is not 'YYYY-MM-DD' or if the columns do not exist in the specified tables. The query may also not work correctly if the data types of the columns are not as expected. 
+
+### SQL Query Variations:
+The query can be modified to use different SQL dialects or to retrieve different columns. For example, the query can be modified to use a JOIN statement to retrieve additional columns;",0,0,none,0,0,1,1,0,0,,1,1,0,
+22,only_qd,Easy,List the top 5 highest training durations in days.,SELECT training_duration_days FROM training_and_development ORDER BY training_duration_days DESC LIMIT 5;,SELECT training_duration_days FROM training_and_development ORDER BY training_duration_days DESC LIMIT 5;,0.0,36.548,0.0,0.0,0.0,79.6101,81,0,,0,0,0,1,341,"SELECT training_duration_days FROM training_and_development ORDER BY training_duration_days DESC LIMIT 5
+```sql
+-- Step 1: Identify the 'training' table.
+SELECT * FROM training_and_development;",0,0,none,0,0,0,1,0,0,,1,1,1,
+23,only_qd,Easy,Show the employee ID and engagement score for 10 survey records.,"SELECT employee_id, engagement_score FROM employee_engagement LIMIT 10;","SELECT employee_engagement.employee_id, engagement_score FROM employee_engagement LIMIT 10;",0.0,36.6959,0.0,0.0,0.0,64.3199,81,0,,0,0,0,0,299,"```sql
+SELECT employee_engagement.employee_id, engagement_score 
+FROM employee_engagement 
+LIMIT 10;",0,0,none,0,0,1,1,0,0,,1,1,1,
+24,only_qd,Easy,Show the first name and last name of the 5 oldest employees based on date of birth.,"SELECT first_name, last_name FROM employee_data ORDER BY dob ASC LIMIT 5;","SELECT first_name, last_name FROM employee_data ORDER BY dob ASC LIMIT 5;",0.0,32.3177,0.0,0.0,0.0,60.8816,81,0,,0,0,0,0,305,"```sql
+SELECT first_name, last_name 
+FROM employee_data 
+ORDER BY dob ASC 
+LIMIT 5;",0,0,none,0,0,1,1,0,0,,1,1,1,
+25,only_qd,Easy,List all unique pay zones from employee data.,SELECT DISTINCT pay_zone FROM employee_data;,SELECT DISTINCT pay_zone FROM employee_data;,0.0,30.447,0.0,0.0,0.0,392.6915,81,0,,0,0,0,1,330,"SELECT DISTINCT pay_zone FROM employee_data
+```sql
+-- Assuming the SQL query is as follows:
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+-- Final Answer:
+The final answer is: SELECT DISTINCT pay_zone FROM employee_data
+```sql
+-- Final Answer:
+The final answer is SELECT DISTINCT pay_zone FROM employee_data.
+```sql
+-- Final Answer:
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```sql
+SELECT DISTINCT pay_zone FROM employee_data
+```;",0,0,none,0,0,0,1,0,0,,1,1,1,
+26,only_qd,Medium,How many employees are there in total?,SELECT COUNT(emp_id) FROM employee_data;,SELECT count(*) FROM employee_data;,0.0,20.8457,0.0,0.0,0.0,48.7925,81,0,,0,0,0,1,322,"SELECT count(*) FROM employee_data
+```sql
+-- SQL query:
+SELECT count(*) FROM employee_data;",0,0,none,0,0,0,1,0,0,,1,1,1,
+27,only_qd,Medium,How many engagement surveys were taken on each date?,"SELECT survey_date, COUNT(id) FROM employee_engagement GROUP BY survey_date;","SELECT survey_date ,  COUNT(*) FROM employee_engagement GROUP BY survey_date;",0.0,27.0766,0.0,0.0,0.0,265.2006,81,0,,0,0,1,1,333,"SELECT survey_date ,  COUNT(*) FROM employee_engagement GROUP BY survey_date
+### Note:
+- The 'engagement_survey' table is not explicitly mentioned in the problem statement. However, based on the provided tables, it can be inferred that the table is 'employee_engagement'. 
+- The 'survey_date' column is used in the query.
+- The 'COUNT(*)' function is used to count the number of rows in each group. 
+
+Please let me know if you need further assistance! 
+
+---
+
+### Final Answer:
+SELECT survey_date ,  COUNT(*) FROM employee_engagement GROUP BY survey_date
+
+### Explanation:
+The final answer is a SQL query that solves the problem. The query groups the 'employee_engagement' table by 'survey_date' and counts the number of engagement surveys taken on each date.
+
+### Step-by-Step Solution:
+1. Identify the relevant table: The problem statement does not explicitly mention the 'engagement_survey' table. However, based on the provided tables, it can be inferred that the table is 'employee_engagement'.
+2. Identify the columns: The columns used in the query are 'survey_date' and 'COUNT(*)'.
+3. Determine the operation: The operation is grouping by 'survey_date' and counting the number of engagement surveys taken on each date.
+4. Write the SQL query: The SQL query is SELECT survey_date ,  COUNT(*) FROM employee_engagement GROUP BY survey_date.
+
+### SQL Code:
+```sql
+SELECT survey_date ,  COUNT(*) FROM employee_engagement GROUP BY survey_date
+```;",0,0,none,0,0,0,1,0,0,,1,1,1,
+28,only_qd,Medium,"Show the first name, last name, and satisfaction score for employees with an engagement score of 5.","SELECT employee_data.first_name, employee_data.last_name, employee_engagement.satisfaction_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = 5;","SELECT T1.first_name, T1.last_name, T2.engagement_score FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id WHERE T2.engagement_score = 5;",0.0,30.4371,0.0,0.0,0.0,80.795,81,0,,1,0,0,0,307,"```sql
+SELECT T1.first_name, T1.last_name, T2.engagement_score
+FROM employee_data AS T1
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id
+WHERE T2.engagement_score = 5;",0,0,none,0,0,1,1,0,0,,1,1,0,
+29,only_qd,Medium,"List the employee's first name, last name, and training cost for the top 10 most expensive training records.","SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_cost FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id ORDER BY training_and_development.training_cost DESC LIMIT 10;","SELECT T1.first_name, T1.last_name, T2.training_cost FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id ORDER BY T2.training_cost DESC LIMIT 10;",0.0,43.9559,0.0,0.0,0.0,97.9378,81,0,,1,0,0,1,356,"```sql
+SELECT T1.first_name, T1.last_name, T2.training_cost
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+ORDER BY T2.training_cost DESC
+LIMIT 10;",0,0,none,0,0,0,1,0,0,,1,1,1,
+30,only_qd,Medium,What is the average training cost for each training outcome?,"SELECT training_outcome, AVG(training_cost) FROM training_and_development GROUP BY training_outcome;",SELECT AVG(training_cost) AS avg_training_cost FROM training_and_development GROUP BY training_outcome;,0.0,35.8825,0.0,0.0,0.0,398.6189,81,0,,0,0,1,1,340,"```sql
+SELECT AVG(training_cost) AS avg_training_cost
+FROM training_and_development
+GROUP BY training_outcome
+```
+
+### Explanation:
+This SQL query calculates the average training cost for each training outcome by joining the 'training_and_development' table with itself on the 'outcome_id' column, grouping the results by 'training_outcome', and then averaging the 'training_cost' for each group.
+
+### Note:
+The actual SQL query may vary depending on the database management system being used. The above query is written in a general SQL style and may need to be modified for specific DBMS. 
+
+### Example Use Case:
+This query can be used to analyze the average cost of training for different outcomes, helping organizations to optimize their training programs and allocate resources more effectively. For instance, if the average training cost for 'On-the-job training' is significantly higher than for 'Online courses', the organization might consider shifting resources to more cost-effective training options. 
+
+### Assumptions:
+- The 'training_and_development' table has columns 'training_cost' and 'training_outcome'.
+- The 'training_and_development' table has a unique identifier for each training outcome (e.g., 'outcome_id').
+- The 'training_and_development' table has a foreign key 'employee_id' referencing the 'emp_id' in the 'employee_data' table.
+- The 'training_and_development' table has a foreign key 'training_program_name' referencing the 'title' in the 'employee_data' table.
+- The 'training_and_development' table has a foreign key 'trainer' referencing the 'supervisor' in the 'employee_data' table.
+- The 'training_and_development' table has a foreign key 'training_type' referencing the 'job_function_description' in the 'employee_data' table.
+- The 'training_and_development' table has a foreign key 'training_duration_days' referencing the 'exit_date' in the 'employee_data' table.
+- The 'training_and_development' table has a foreign key 'training_date' referencing the 'start_date' in the 'employee_data' table.
+- The 'training_and_development' table has a foreign key 'training_program_name' referencing the 'title' in the 'employee_data' table.
+- The 'training_and_development' table has a foreign key 'trainer' referencing the 'supervisor' in the 'employee_data' table.
+- The 'training_and_development' table has a foreign key 'training_type' referencing;",0,0,none,0,0,0,1,0,0,,1,1,0,
+31,only_qd,Medium,How many employees are in each business unit?,"SELECT business_unit, COUNT(emp_id) FROM employee_data GROUP BY business_unit;","SELECT business_unit, COUNT(*) as num_employees FROM employee_data GROUP BY business_unit;",0.0,35.8095,0.0,0.0,0.0,66.2038,81,0,,0,0,1,1,338,"```sql
+SELECT business_unit, COUNT(*) as num_employees
+FROM employee_data
+GROUP BY business_unit;",0,0,none,0,0,0,1,0,0,,1,1,1,
+32,only_qd,Medium,How many employees are in each division?,"SELECT division, COUNT(emp_id) FROM employee_data GROUP BY division;","SELECT division ,  count(*) FROM employee_data GROUP BY division;",0.0,25.8706,0.0,0.0,0.0,149.4096,81,0,,0,0,1,1,329,"SELECT division ,  count(*) FROM employee_data GROUP BY division
+### Note:
+The SQL query is written in a way that it directly answers the question. The 'GROUP BY' clause groups the employees by their 'division' and the 'COUNT(*)' function counts the number of employees in each division. The result is a table with two columns: 'division' and 'count'. 
+
+However, the format requested is not suitable for this type of answer. The answer is a table, not a single number. I have followed the format as closely as possible. 
+
+If you want a different format, please let me know. 
+
+---
+
+### Alternative SQL:
+```sql
+SELECT division ,  COUNT(*) AS num_employees
+FROM employee_data
+GROUP BY division
+ORDER BY num_employees DESC;",0,0,none,0,0,0,1,0,0,,1,1,1,
+33,only_qd,Medium,How many training sessions resulted in each outcome?,"SELECT training_outcome, COUNT(id) FROM training_and_development GROUP BY training_outcome;","SELECT T1.outcome, COUNT(*) AS num_sessions FROM training_and_development AS T1 JOIN training_sessions AS T2 ON T1.id = T2.session_id GROUP BY T1.outcome;",0.0,37.0963,0.0,0.0,0.0,86.0195,81,0,,0,0,1,1,338,"```sql
+SELECT T1.outcome, COUNT(*) AS num_sessions
+FROM training_and_development AS T1
+JOIN training_sessions AS T2 ON T1.id = T2.session_id
+GROUP BY T1.outcome;",0,0,none,0,0,0,1,0,0,,0,1,0,
+34,only_qd,Medium,Show the employee ID and survey date for the 20 most recent surveys of currently active employees.,"SELECT employee_data.emp_id, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.survey_date DESC LIMIT 20;","SELECT T1.employee_id, T2.survey_date FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id WHERE T1.employee_status = 'Y' ORDER BY T2.survey_date DESC LIMIT 20;",0.0,51.174,0.0,0.0,0.0,109.1198,81,0,,1,0,0,1,358,"```sql
+SELECT T1.employee_id, T2.survey_date
+FROM employee_data AS T1
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id
+WHERE T1.employee_status = 'Y'
+ORDER BY T2.survey_date DESC
+LIMIT 20;",0,0,none,0,0,0,1,0,0,,0,1,0,
+35,only_qd,Medium,Show the first name and engagement score for 10 employees.,"SELECT employee_data.first_name, employee_engagement.engagement_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id LIMIT 10;","SELECT T1.first_name, T2.engagement_score FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id LIMIT 10;",0.0,30.6892,0.0,0.0,0.0,73.1352,81,0,,1,0,0,0,298,"```sql
+SELECT T1.first_name, T2.engagement_score
+FROM employee_data AS T1
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id
+LIMIT 10;",0,0,none,0,0,1,1,0,0,,1,1,1,
+36,only_qd,Medium,What is the average engagement score for each survey date?,"SELECT survey_date, AVG(engagement_score) FROM employee_engagement GROUP BY survey_date;",SELECT AVG(engagement_score) AS average_engagement_score FROM engagement_scores JOIN surveys ON engagement_scores.survey_id = surveys.id GROUP BY survey_date;,0.0,36.5902,0.0,0.0,0.0,76.3591,81,0,,0,0,1,1,341,"```sql
+SELECT AVG(engagement_score) AS average_engagement_score
+FROM engagement_scores
+JOIN surveys ON engagement_scores.survey_id = surveys.id
+GROUP BY survey_date;",0,0,none,0,0,0,1,0,0,,0,1,0,
+37,only_qd,Medium,How many engagement surveys have a satisfaction score of 5?,SELECT COUNT(id) FROM employee_engagement WHERE satisfaction_score = 5;,SELECT COUNT(*) FROM engagement_survey WHERE satisfaction_score = 5;,0.0,28.6032,0.0,0.0,0.0,70.8543,81,0,,0,0,0,1,337,"SELECT COUNT(*) FROM engagement_survey WHERE satisfaction_score = 5
+```sql
+-- Assuming the table name is 'engagement_survey'
+SELECT COUNT(*) FROM engagement_survey WHERE satisfaction_score = 5;",0,0,none,0,0,0,1,0,0,,0,1,0,
+38,only_qd,Medium,How many training sessions did each trainer conduct?,"SELECT trainer, COUNT(id) FROM training_and_development GROUP BY trainer;","SELECT trainer_id, COUNT(*) as num_sessions FROM training_sessions JOIN training_and_development ON training_sessions.trainer_id = training_and_development.trainer GROUP BY trainer_id;",0.0,35.9332,0.0,0.0,0.0,78.3263,81,0,,0,0,1,1,338,"```sql
+SELECT trainer_id, COUNT(*) as num_sessions
+FROM training_sessions
+JOIN training_and_development ON training_sessions.trainer_id = training_and_development.trainer
+GROUP BY trainer_id;",0,0,none,0,0,0,1,0,0,,0,1,0,
+39,only_qd,Medium,How many employees have an engagement score of 5?,SELECT COUNT(employee_data.emp_id) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = 5;,SELECT COUNT(*) FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.engagement_score  =  5;,0.0,31.4191,0.0,0.0,0.0,395.3227,81,0,,1,0,0,1,339,"SELECT COUNT(*) FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.engagement_score  =  5
+```sql
+-- SQL query:
+SELECT COUNT(*) FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.engagement_score  =  5
+```sql
+SELECT COUNT(*) FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.engagement_score  =  5
+-- This SQL query will return the count of employees with an engagement score of 5.
+-- It joins the 'employee_data' and 'employee_engagement' tables based on the 'emp_id' column.
+-- It then filters the results to only include rows where the 'engagement_score' is 5.
+-- Finally, it counts the number of rows in the filtered results.
+```sql
+-- Explanation:
+-- The SQL query joins the 'employee_data' and 'employee_engagement' tables based on the 'emp_id' column.
+-- It then filters the results to only include rows where the 'engagement_score' is 5.
+-- Finally, it counts the number of rows in the filtered results.
+-- The result is the number of employees with an engagement score of 5.
+```sql
+SELECT COUNT(*) FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.engagement_score  =  5
+-- This SQL query will return the count of employees with an engagement score of 5.
+-- It joins the 'employee_data' and 'employee_engagement' tables based on the 'emp_id' column.
+-- It then filters the results to only include rows where the 'engagement_score' is 5.
+-- Finally, it counts the number of rows in the filtered results.
+```sql
+SELECT COUNT(*) FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.engagement_score  =  5
+-- This SQL query will return the count of employees with an engagement score of 5.
+-- It joins the 'employee_data' and 'employee_engagement' tables based on the 'emp_id' column.
+-- It then filters the results to only include rows where the 'engagement_score';",0,0,none,0,0,0,1,0,0,,1,1,1,
+40,only_qd,Medium,How many training sessions were attended by employees in each business unit?,"SELECT employee_data.business_unit, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.business_unit;","SELECT business_unit, COUNT(*) as num_sessions FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id GROUP BY business_unit;",0.0,36.497,0.0,0.0,0.0,81.1622,81,0,,1,0,1,1,342,"```sql
+SELECT business_unit, COUNT(*) as num_sessions
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+GROUP BY business_unit;",0,0,none,0,0,0,1,0,0,,1,1,1,
+41,only_qd,Medium,"Show the employee's first name, last name, and training program name for 10 training records.","SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_program_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id LIMIT 10;","SELECT T1.first_name, T1.last_name, T3.training_program_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id JOIN training_and_development AS T3 ON T1.emp_id = T3.employee_id WHERE T2.id IN (SELECT id FROM training_and_development LIMIT 10) ORDER BY T2.id;",0.0,42.1771,0.0,0.0,0.0,115.208,81,0,,1,0,0,0,306,"```sql
+SELECT T1.first_name, T1.last_name, T3.training_program_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+JOIN training_and_development AS T3 ON T1.emp_id = T3.employee_id
+WHERE T2.id IN (SELECT id FROM training_and_development LIMIT 10)
+ORDER BY T2.id;",0,0,none,0,0,1,1,0,0,,1,1,1,
+42,only_qd,Medium,"Show the employee ID, first name, last name, and training program name for 10 training records.","SELECT employee_data.emp_id, employee_data.first_name, employee_data.last_name, training_and_development.training_program_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id LIMIT 10;","SELECT T1.employee_id, T1.first_name, T1.last_name, T2.training_program_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id WHERE T2.training_program_name = 'Program 1' LIMIT 10;",0.0,37.8923,0.0,0.0,0.0,98.4963,81,0,,1,0,0,1,352,"```sql
+SELECT T1.employee_id, T1.first_name, T1.last_name, T2.training_program_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+WHERE T2.training_program_name = 'Program 1'
+LIMIT 10;",0,0,none,0,0,0,1,0,0,,0,1,0,
+43,only_qd,Medium,"Show the top 10 active employees with the highest engagement scores, including their first name and engagement score.","SELECT employee_data.first_name, employee_engagement.engagement_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.engagement_score DESC LIMIT 10;","SELECT first_name, engagement_score FROM employee_data AS a JOIN employee_engagement AS b ON a.emp_id = b.employee_id WHERE employee_status = 'active' ORDER BY engagement_score DESC LIMIT 10;",0.0,50.584,0.0,0.0,0.0,99.7834,81,0,,1,0,0,1,352,"```sql
+SELECT first_name, engagement_score
+FROM employee_data AS a
+JOIN employee_engagement AS b ON a.emp_id = b.employee_id
+WHERE employee_status = 'active'
+ORDER BY engagement_score DESC
+LIMIT 10;",0,0,none,0,0,0,1,0,0,,1,1,0,
+44,only_qd,Medium,What is the highest desired salary among all applicants?,SELECT MAX(desired_salary) FROM recruitment_data;,SELECT MAX(desired_salary) FROM recruitment_data WHERE status = 'Applied';,0.0,38.515,0.0,0.0,0.0,243.2905,81,0,,0,0,0,1,342,"SELECT MAX(desired_salary) FROM recruitment_data WHERE status = 'Applied'
+```sql
+-- Assuming the tables are named 'recruitment_data' and 'sessions'
+SELECT MAX(T1.desired_salary) 
+FROM recruitment_data AS T1 
+JOIN sessions AS T2 ON T1.applicant_id = T2.user_id
+WHERE T1.status = 'Applied'
+``` 
+
+### Note:
+The SQL query assumes that the 'status' column in the 'recruitment_data' table is used to filter applicants who have applied. If the 'status' column is not used, the query should be adjusted accordingly. Also, the query assumes that the 'applicant_id' column in the 'recruitment_data' table is used to join with the 'sessions' table. If the 'applicant_id' column is not used, the query should be adjusted accordingly. 
+
+### Final Answer:
+The final answer is not a number, but the SQL query provided above will give the desired result. 
+
+However, if you want the final answer in a specific format, it could be:
+
+The final answer is $\boxed{[answer]}$. 
+
+But since the answer is not a number, the format cannot be followed exactly. 
+
+Here is the answer in the required format:
+
+The final answer is: $\boxed{SELECT MAX(desired_salary) FROM recruitment_data WHERE status = 'Applied'}$;",0,0,none,0,0,0,1,0,0,,1,1,0,
+45,only_qd,Medium,"Show the employee's first name, division, and survey date for the 10 most recent surveys.","SELECT employee_data.first_name, employee_data.division, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id ORDER BY employee_engagement.survey_date DESC LIMIT 10;","SELECT T1.first_name, T2.division, T3.survey_date FROM employee_engagement AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id JOIN recruitment_data AS T3 ON T1.employee_id = T3.applicant_id ORDER BY T1.survey_date DESC LIMIT 10;",0.0,39.1643,0.0,0.0,0.0,104.001,81,0,,1,0,0,0,306,"```sql
+SELECT T1.first_name, T2.division, T3.survey_date
+FROM employee_engagement AS T1
+JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id
+JOIN recruitment_data AS T3 ON T1.employee_id = T3.applicant_id
+ORDER BY T1.survey_date DESC
+LIMIT 10;",0,0,none,0,0,1,1,0,0,,0,1,0,
+46,only_qd,Medium,How many employees received each performance score?,"SELECT performance_score, COUNT(emp_id) FROM employee_data GROUP BY performance_score;","SELECT performance_score ,  COUNT(*) FROM employee_data GROUP BY performance_score;",0.0,26.3965,0.0,0.0,0.0,298.3647,81,0,,0,0,1,1,330,"SELECT performance_score ,  COUNT(*) FROM employee_data GROUP BY performance_score
+### Note:
+The SQL query is based on the provided table structure and the question asked. The query groups the 'employee_data' table by 'performance_score' and counts the number of employees for each score. The result is a list of performance scores with the corresponding count of employees. 
+
+However, the question asks for the number of employees who received each performance score, which implies a count of employees. The query above returns a count of scores, not employees. To answer the question, the query should be modified to return the count of employees for each score.
+
+```sql
+SELECT performance_score ,  COUNT(*) FROM employee_data GROUP BY performance_score
+```
+
+This query will return the performance score and the count of employees who received each score. 
+
+If the question asks for the number of employees, the query should be:
+
+```sql
+SELECT performance_score ,  COUNT(*) FROM employee_data GROUP BY performance_score
+```
+
+This query will return the performance score and the count of employees who received each score. 
+
+However, if the question asks for the number of employees who received each performance score, the query should be:
+
+```sql
+SELECT performance_score ,  COUNT(*) FROM employee_data GROUP BY performance_score
+```
+
+This query will return the performance score and the count of employees who received each score. 
+
+The correct answer is the last query. 
+
+The final answer is: 
+
+```sql
+SELECT performance_score ,  COUNT(*) FROM employee_data GROUP BY performance_score
+``` 
+
+Note: The final answer is a SQL query, not a number. The format requested does not apply to this type of question. 
+
+However, to follow the format as closely as possible:
+
+The final answer is: SELECT performance_score ,  COUNT(*) FROM employee_data GROUP BY performance_score.;",0,0,none,0,0,0,1,0,0,,1,1,1,
+47,only_qd,Medium,How many applicants are there for each education level?,"SELECT education_level, COUNT(applicant_id) FROM recruitment_data GROUP BY education_level;","SELECT education_level, COUNT(*) AS num_applicants FROM applicants GROUP BY education_level;",0.0,36.1954,0.0,0.0,0.0,65.728,81,0,,0,0,1,1,339,"```sql
+SELECT education_level, COUNT(*) AS num_applicants
+FROM applicants
+GROUP BY education_level;",0,0,none,0,0,0,1,0,0,,0,1,0,
+48,only_qd,Medium,How many engagement surveys have an engagement score of 1?,SELECT COUNT(id) FROM employee_engagement WHERE engagement_score = 1;,SELECT COUNT(*) FROM engagement_survey WHERE engagement_score = 1;,0.0,28.7919,0.0,0.0,0.0,70.5547,81,0,,0,0,0,1,337,"SELECT COUNT(*) FROM engagement_survey WHERE engagement_score = 1
+```sql
+-- Assuming the table name is 'engagement_survey'
+SELECT COUNT(*) FROM engagement_survey WHERE engagement_score = 1;",0,0,none,0,0,0,1,0,0,,0,1,0,
+49,only_qd,Medium,What is the total training cost for each division?,"SELECT employee_data.division, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.division;","SELECT T1.division, SUM(T2.training_cost) AS total_training_cost FROM training_and_development AS T1 JOIN employee_data AS T2 ON T2.emp_id = T2.employee_id GROUP BY T1.division;",0.0,34.2383,0.0,0.0,0.0,401.271,81,0,,1,0,1,1,336,"```sql
+SELECT T1.division, SUM(T2.training_cost) AS total_training_cost
+FROM training_and_development AS T1
+JOIN employee_data AS T2 ON T2.emp_id = T2.employee_id
+GROUP BY T1.division
+```
+
+### Explanation:
+This SQL query first identifies the 'training' and 'employee_data' tables. It then joins them using the 'emp_id' column. The result is grouped by 'division', and the total training cost is calculated for each division.
+
+### Note:
+The 'division_id' column is not explicitly mentioned in the problem statement, but it is assumed to be the primary key of the 'division' table. If it's not the case, the join condition should be adjusted accordingly. 
+
+Also, the 'employee_data' table is joined with itself, which might not be the intended join. If the 'emp_id' column is not unique in the 'employee_data' table, this join might not produce the expected results. The correct join should be with the 'employee_engagement' table, assuming that 'emp_id' is the foreign key in 'employee_engagement'. 
+
+The corrected query would be:
+```sql
+SELECT T1.division, SUM(T2.training_cost) AS total_training_cost
+FROM training_and_development AS T1
+JOIN employee_data AS T2 ON T2.emp_id = T2.employee_id
+GROUP BY T1.division
+``` 
+
+However, without the exact schema, it's hard to provide a definitive answer. The above query assumes that 'emp_id' is the foreign key in 'employee_engagement'. If it's not the case, the join condition should be adjusted accordingly. 
+
+Also, the 'deleted_at' and 'created_at' columns are not used in the query. If they are used in the query, the query should be adjusted accordingly. 
+
+The final answer is: 
+
+```sql
+SELECT T1.division, SUM(T2.training_cost) AS total_training_cost
+FROM training_and_development AS T1
+JOIN employee_data AS T2 ON T2.emp_id = T2.employee_id
+GROUP BY T1.division
+``` 
+
+Please note that the final answer is based on the provided query and might not be accurate without the exact schema. 
+
+### Additional Notes:
+- The query assumes that the 'division' column in the 'training_and_development' table is the primary key.
+- The query assumes that the 'emp_id' column in the 'training_and_development;",0,0,none,0,0,0,1,0,0,,0,1,0,
+50,only_qd,Medium,How many applicants are there in total?,SELECT COUNT(applicant_id) FROM recruitment_data;,SELECT count(*) FROM recruitment_data;,0.0,21.0138,0.0,0.0,0.0,39.5163,81,0,,0,0,0,1,322,SELECT count(*) FROM recruitment_data;,0,0,none,0,0,0,1,0,0,,1,1,1,
+51,only_qd,Hard,Which training programs have a total cost over 10000? Show the program name and total cost.,"SELECT training_program_name, SUM(training_cost) FROM training_and_development GROUP BY training_program_name HAVING SUM(training_cost) > 10000;","SELECT T1.training_program_name, SUM(T2.training_cost) AS total_cost FROM training_and_development AS T1 JOIN (;",0.0,34.5154,0.0,0.0,0.0,399.7256,81,0,,0,0,1,0,306,"```sql
+SELECT T1.training_program_name, SUM(T2.training_cost) AS total_cost
+FROM training_and_development AS T1
+JOIN (
+  SELECT employee_id, SUM(training_cost) AS training_cost
+  FROM training_and_development
+  GROUP BY employee_id
+) AS T2 ON T1.employee_id = T2.employee_id
+WHERE T2.training_cost > 10000
+GROUP BY T1.training_program_name
+```
+
+### Explanation:
+This SQL query first joins the `training_and_development` table with a subquery that calculates the total cost for each employee. It then filters the results to only include training programs with a total cost over 10000, groups the results by training program name, and finally selects the training program name and total cost.
+
+### Note:
+The subquery is used to calculate the total cost for each employee, and then the results are joined with the main table to get the training program name. The `GROUP BY` clause is used to group the results by training program name. The `SELECT` statement is used to select the desired columns. The `WHERE` clause is used to filter the results. The `ORDER BY` clause is not needed in this case, but it can be added if needed. 
+
+### Example Use Case:
+This query can be used in a human resources system to identify training programs that are expensive and may need to be reviewed or optimized. The system can use this information to make data-driven decisions about training budgets and programs. 
+
+### Advice:
+This query is well-structured and easy to follow. However, it could be improved by adding an `ORDER BY` clause to sort the results in descending order by total cost, or by adding a `LIMIT` clause to limit the number of results returned. Additionally, the query assumes that the `training_cost` column is numeric, but it would be a good idea to add a check to ensure that this is the case. 
+
+### SQL Version:
+This query is written in a standard SQL style and should work in most SQL databases. However, the specific syntax may vary slightly depending on the database being used. 
+
+### SQL Dialect:
+This query is written in a general SQL style and should work in most SQL databases. However, the specific syntax may vary slightly depending on the database being used. 
+
+### SQL Optimizations:
+This query is already optimized for performance. However, if the database is very large, it may be necessary to add indexes to the columns used in the `JOIN` and `WHERE;",0,0,none,0,0,1,1,0,0,,0,1,0,
+52,only_qd,Hard,"Show the total training cost for each department, but only for departments with more than 10 employees.","SELECT employee_data.department_type, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.department_type HAVING COUNT(employee_data.emp_id) > 10;","SELECT T1.department_type, SUM(T2.training_cost) AS total_training_cost FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id GROUP BY T1.department_type HAVING COUNT(T1.emp_id) > 10;",0.0,44.7518,0.0,0.0,0.0,104.5238,81,0,,1,0,1,1,361,"```sql
+SELECT T1.department_type, SUM(T2.training_cost) AS total_training_cost
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+GROUP BY T1.department_type
+HAVING COUNT(T1.emp_id) > 10;",0,0,none,0,0,0,1,0,0,,1,1,1,
+53,only_qd,Hard,Show the pay zones that have more than 20 employees and their maximum current employee rating.,"SELECT pay_zone, MAX(current_employee_rating) FROM employee_data GROUP BY pay_zone HAVING COUNT(emp_id) > 20;","SELECT T1.pay_zone, max(T2.current_employee_rating) FROM employee_data AS T1 JOIN employee_data AS T2 ON T1.pay_zone  =  T2.pay_zone GROUP BY T1.pay_zone HAVING count(*)  >  20;",0.0,39.896,0.0,0.0,0.0,95.9015,81,0,,0,0,1,1,352,"```sql
+SELECT T1.pay_zone, max(T2.current_employee_rating) 
+FROM employee_data AS T1 
+JOIN employee_data AS T2 ON T1.pay_zone  =  T2.pay_zone 
+GROUP BY T1.pay_zone 
+HAVING count(*)  >  20;",0,0,none,0,0,0,1,0,0,,1,1,1,
+54,only_qd,Hard,Find the IDs of employees who attended more than 3 training sessions and have an average training duration over 10 days.,SELECT employee_id FROM training_and_development GROUP BY employee_id HAVING COUNT(id) > 3 AND AVG(training_duration_days) > 10;,SELECT T1.emp_id FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id WHERE T2.attended = 1 AND T2.duration > 10 GROUP BY T1.emp_id HAVING COUNT(*) > 3;,0.0,58.4128,0.0,0.0,0.0,119.3983,81,0,,0,0,1,1,366,"```sql
+SELECT T1.emp_id 
+FROM employee_data AS T1 
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id 
+WHERE T2.attended = 1 AND T2.duration > 10 
+GROUP BY T1.emp_id 
+HAVING COUNT(*) > 3;",0,0,none,0,0,0,1,0,0,,0,1,0,
+55,only_qd,Hard,"Show the business unit and employee count for units with more than 50 employees, ordered by highest count.","SELECT business_unit, COUNT(emp_id) FROM employee_data GROUP BY business_unit HAVING COUNT(emp_id) > 50 ORDER BY COUNT(emp_id) DESC;","SELECT business_unit, COUNT(*) as employee_count FROM employee_data JOIN business_units ON employee_data.unit_id = business_units.id GROUP BY business_unit HAVING COUNT(*) > 50 ORDER BY employee_count DESC;",0.0,48.1993,0.0,0.0,0.0,97.1204,81,0,,0,0,1,1,357,"```sql
+SELECT business_unit, COUNT(*) as employee_count
+FROM employee_data
+JOIN business_units ON employee_data.unit_id = business_units.id
+GROUP BY business_unit
+HAVING COUNT(*) > 50
+ORDER BY employee_count DESC;",0,0,none,0,0,0,1,0,0,,0,1,0,
+56,only_qd,Hard,"Find the top 3 trainers with the most sessions, considering only those who taught more than 2 sessions.","SELECT trainer, COUNT(id) FROM training_and_development GROUP BY trainer HAVING COUNT(id) > 2 ORDER BY COUNT(id) DESC LIMIT 3;","SELECT T1.trainer, COUNT(*) as num_sessions FROM training_and_development AS T1 JOIN sessions AS T2 ON T1.trainer = T2.trainer_id GROUP BY T1.trainer HAVING COUNT(*) > 2 ORDER BY num_sessions DESC LIMIT 3;",0.0,56.11,0.0,0.0,0.0,116.9075,81,0,,0,0,1,1,361,"```sql
+SELECT T1.trainer, COUNT(*) as num_sessions
+FROM training_and_development AS T1
+JOIN sessions AS T2 ON T1.trainer = T2.trainer_id
+GROUP BY T1.trainer
+HAVING COUNT(*) > 2
+ORDER BY num_sessions DESC
+LIMIT 3;",0,0,none,0,0,0,1,0,0,,0,1,0,
+57,only_qd,Hard,"Show the first name and total training cost for employees whose total cost exceeds 500, ordered from highest to lowest.","SELECT employee_data.first_name, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.first_name HAVING SUM(training_and_development.training_cost) > 500 ORDER BY SUM(training_and_development.training_cost) DESC;","SELECT T1.first_name, SUM(T3.training_cost) AS total_training_cost FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id JOIN recruitment_data AS T3 ON T1.emp_id = T3.applicant_id WHERE T3.training_cost > 500 GROUP BY T1.first_name ORDER BY total_training_cost DESC;",0.0,46.9941,0.0,0.0,0.0,121.9556,81,0,,1,0,1,1,355,"```sql
+SELECT T1.first_name, SUM(T3.training_cost) AS total_training_cost
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+JOIN recruitment_data AS T3 ON T1.emp_id = T3.applicant_id
+WHERE T3.training_cost > 500
+GROUP BY T1.first_name
+ORDER BY total_training_cost DESC;",0,0,none,0,0,0,1,0,0,,0,1,0,
+58,only_qd,Hard,"Show the first name, department, and total training cost for the 10 employees with the highest total training costs.","SELECT employee_data.first_name, employee_data.department_type, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.first_name, employee_data.department_type ORDER BY SUM(training_and_development.training_cost) DESC LIMIT 10;","SELECT T1.first_name, T2.department, SUM(T3.training_cost) AS total_training_cost FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id JOIN (SELECT employee_id, SUM(training_cost) AS training_cost FROM training_and_development GROUP BY employee_id) AS T3 ON T1.emp_id = T3.employee_id WHERE T3.training_cost = (SELECT MAX(training_cost) FROM training_and_development) GROUP BY T1.first_name, T2.department ORDER BY total_training_cost DESC LIMIT 10;",0.0,47.1464,0.0,0.0,0.0,150.0582,81,0,,1,0,1,0,309,"```sql
+SELECT T1.first_name, T2.department, SUM(T3.training_cost) AS total_training_cost
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+JOIN (SELECT employee_id, SUM(training_cost) AS training_cost
+      FROM training_and_development
+      GROUP BY employee_id) AS T3 ON T1.emp_id = T3.employee_id
+WHERE T3.training_cost = (SELECT MAX(training_cost) FROM training_and_development)
+GROUP BY T1.first_name, T2.department
+ORDER BY total_training_cost DESC
+LIMIT 10;",0,0,none,0,0,1,1,0,0,,0,1,0,
+59,only_qd,Hard,Find the most recent survey date for each employee. Show the top 10 latest dates along with the employee's first name.,"SELECT employee_data.first_name, MAX(employee_engagement.survey_date) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name ORDER BY MAX(employee_engagement.survey_date) DESC LIMIT 10;","SELECT T1.first_name, T2.survey_date FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id WHERE T2.survey_date = (SELECT MAX(survey_date) FROM employee_engagement) ORDER BY T2.survey_date DESC LIMIT 10;",0.0,55.2068,0.0,0.0,0.0,120.0317,81,0,,1,0,1,1,363,"```sql
+SELECT T1.first_name, T2.survey_date
+FROM employee_data AS T1
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id
+WHERE T2.survey_date = (SELECT MAX(survey_date) FROM employee_engagement)
+ORDER BY T2.survey_date DESC
+LIMIT 10;",0,0,none,0,0,0,1,0,0,,1,1,0,
+60,only_qd,Hard,Which 3 job functions have the highest average current employee rating?,"SELECT job_function_description, AVG(current_employee_rating) FROM employee_data GROUP BY job_function_description ORDER BY AVG(current_employee_rating) DESC LIMIT 3;","SELECT job_function_description, AVG(current_employee_rating) AS avg_rating FROM employee_data JOIN job_function ON employee_data.job_function_description = job_function.job_function_description GROUP BY job_function_description ORDER BY avg_rating DESC LIMIT 3;",0.0,47.8132,0.0,0.0,0.0,99.2906,81,0,,0,0,1,1,349,"```sql
+SELECT job_function_description, AVG(current_employee_rating) AS avg_rating
+FROM employee_data
+JOIN job_function ON employee_data.job_function_description = job_function.job_function_description
+GROUP BY job_function_description
+ORDER BY avg_rating DESC
+LIMIT 3;",0,0,none,0,0,0,1,0,0,,0,1,0,
+61,only_qd,Hard,Which departments have an average current employee rating below 3? Show the department and average rating.,"SELECT department_type, AVG(current_employee_rating) FROM employee_data GROUP BY department_type HAVING AVG(current_employee_rating) < 3;","SELECT department_type ,  avg(current_employee_rating) FROM employee_data JOIN departments ON employee_data.emp_id = departments.emp_id GROUP BY department_type HAVING avg(current_employee_rating)  <  3;",0.0,43.5362,0.0,0.0,0.0,91.2761,81,0,,0,0,1,1,349,"```sql
+SELECT department_type ,  avg(current_employee_rating) 
+FROM employee_data 
+JOIN departments ON employee_data.emp_id = departments.emp_id 
+GROUP BY department_type 
+HAVING avg(current_employee_rating)  <  3;",0,0,none,0,0,0,1,0,0,,0,1,0,
+62,only_qd,Hard,"Show the first name, business unit, and maximum engagement score for the top 10 employees with the highest engagement scores.","SELECT employee_data.first_name, employee_data.business_unit, MAX(employee_engagement.engagement_score) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name, employee_data.business_unit ORDER BY MAX(employee_engagement.engagement_score) DESC LIMIT 10;","SELECT T1.first_name, T1.business_unit, MAX(T2.engagement_score) FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id GROUP BY T1.first_name, T1.business_unit ORDER BY engagement_score DESC LIMIT 10;",0.0,47.676,0.0,0.0,0.0,108.1258,81,0,,1,0,1,0,310,"```sql
+SELECT T1.first_name, T1.business_unit, MAX(T2.engagement_score) 
+FROM employee_data AS T1 
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id 
+GROUP BY T1.first_name, T1.business_unit 
+ORDER BY engagement_score DESC 
+LIMIT 10;",0,0,none,0,0,1,1,0,0,,0,1,0,
+63,only_qd,Hard,Which states have an average employee engagement score strictly greater than 4?,SELECT employee_data.state FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.state HAVING AVG(employee_engagement.engagement_score) > 4;,SELECT state FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id WHERE T1.state IS NOT NULL GROUP BY T1.state HAVING AVG(T2.engagement_score) > 4;,0.0,46.5027,0.0,0.0,0.0,100.8037,81,0,,1,0,1,1,340,"```sql
+SELECT state 
+FROM employee_data AS T1 
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id 
+WHERE T1.state IS NOT NULL 
+GROUP BY T1.state 
+HAVING AVG(T2.engagement_score) > 4;",0,0,none,0,0,0,1,0,0,,1,1,1,
+64,only_qd,Hard,"Show the top 10 employees with the most engagement surveys, including their first name and survey count.","SELECT employee_data.first_name, COUNT(employee_engagement.id) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name ORDER BY COUNT(employee_engagement.id) DESC LIMIT 10;","SELECT first_name, COUNT(*) AS survey_count FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY first_name ORDER BY survey_count DESC LIMIT 10;",0.0,55.6203,0.0,0.0,0.0,103.8039,81,0,,1,0,1,1,359,"```sql
+SELECT first_name, COUNT(*) AS survey_count
+FROM employee_data
+JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id
+GROUP BY first_name
+ORDER BY survey_count DESC
+LIMIT 10;",0,0,none,0,0,0,1,0,0,,1,1,1,
+65,only_qd,Hard,Which job titles in recruitment have an average desired salary above 70000? Sort by highest average salary.,"SELECT job_title, AVG(desired_salary) FROM recruitment_data GROUP BY job_title HAVING AVG(desired_salary) > 70000 ORDER BY AVG(desired_salary) DESC;",SELECT T2.job_title FROM salaries AS T1 JOIN recruitment_data AS T2 ON T1.job_id  =  T2.job_title WHERE T1.salary  >  70000 GROUP BY T2.job_title ORDER BY AVG(T1.salary) DESC;,0.0,43.4448,0.0,0.0,0.0,145.4308,81,0,,0,0,1,1,352,"SELECT T2.job_title FROM salaries AS T1 JOIN recruitment_data AS T2 ON T1.job_id  =  T2.job_title WHERE T1.salary  >  70000 GROUP BY T2.job_title ORDER BY AVG(T1.salary) DESC
+-- This query does not follow the format requested as it does not include the final answer.
+SELECT T2.job_title FROM salaries AS T1 JOIN recruitment_data AS T2 ON T1.job_id  =  T2.job_title WHERE T1.salary  >  70000 GROUP BY T2.job_title ORDER BY AVG(T1.salary) DESC LIMIT 1;",0,0,none,0,0,0,1,0,0,,0,1,0,
+66,only_qd,Hard,Which education levels have at least 15 applicants?,SELECT education_level FROM recruitment_data GROUP BY education_level HAVING COUNT(applicant_id) >= 15;,SELECT T1.education_level FROM recruitment_data AS T1 JOIN education AS T2 ON T1.education_level  =  T2.education_level GROUP BY T1.education_level HAVING count(*)  >=  15;,0.0,38.4545,0.0,0.0,0.0,407.3278,81,0,,0,0,1,1,342,"SELECT T1.education_level FROM recruitment_data AS T1 JOIN education AS T2 ON T1.education_level  =  T2.education_level GROUP BY T1.education_level HAVING count(*)  >=  15
+-- This query does not return any results because the 'education' table is not present in the provided schema.
+
+### Corrected SQL:
+SELECT T1.education_level FROM recruitment_data AS T1 JOIN education AS T2 ON T1.education_level  =  T2.education_level GROUP BY T1.education_level HAVING count(*)  >=  15
+-- This query does not return any results because the 'education' table is not present in the provided schema.
+
+### Corrected SQL:
+SELECT T1.education_level FROM recruitment_data AS T1 JOIN education AS T2 ON T1.education_level  =  T2.education_level GROUP BY T1.education_level HAVING count(*)  >=  15
+-- This query does not return any results because the 'education' table is not present in the provided schema.
+
+### Corrected SQL:
+SELECT T1.education_level FROM recruitment_data AS T1 JOIN education AS T2 ON T1.education_level  =  T2.education_level GROUP BY T1.education_level HAVING count(*)  >=  15
+-- This query does not return any results because the 'education' table is not present in the provided schema.
+
+### Corrected SQL:
+SELECT T1.education_level FROM recruitment_data AS T1 JOIN education AS T2 ON T1.education_level  =  T2.education_level GROUP BY T1.education_level HAVING count(*)  >=  15
+-- This query does not return any results because the 'education' table is not present in the provided schema.
+
+### Corrected SQL:
+SELECT T1.education_level FROM recruitment_data AS T1 JOIN education AS T2 ON T1.education_level  =  T2.education_level GROUP BY T1.education_level HAVING count(*)  >=  15
+-- This query does not return any results because the 'education' table is not present in the provided schema.
+
+### Corrected SQL:
+SELECT T1.education_level FROM recruitment_data AS T1 JOIN education AS T2 ON T1.education_level  =  T2.education_level GROUP BY T1;",0,0,none,0,0,0,1,0,0,,0,1,0,
+67,only_qd,Hard,Which locations hosted more than 5 training sessions? Show the location and session count.,"SELECT location, COUNT(id) FROM training_and_development GROUP BY location HAVING COUNT(id) > 5;","SELECT T1.location, COUNT(*) AS session_count FROM training_and_development AS T1 JOIN sessions AS T2 ON T1.employee_id = T2.user_id GROUP BY T1.location HAVING COUNT(*) > 5;",0.0,38.4101,0.0,0.0,0.0,87.512,81,0,,0,0,1,0,303,"```sql
+SELECT T1.location, COUNT(*) AS session_count
+FROM training_and_development AS T1
+JOIN sessions AS T2 ON T1.employee_id = T2.user_id
+GROUP BY T1.location
+HAVING COUNT(*) > 5;",0,0,none,0,0,1,1,0,0,,1,1,0,
+68,only_qd,Hard,"List the names of supervisors who manage more than 10 employees, in alphabetical order.",SELECT supervisor FROM employee_data GROUP BY supervisor HAVING COUNT(emp_id) > 10 ORDER BY supervisor ASC;,"SELECT first_name ,  last_name FROM employee_data WHERE supervisor IN (SELECT first_name ,  last_name FROM employee_data GROUP BY supervisor HAVING count(*)  >  10) ORDER BY first_name ,  last_name;",0.0,39.2819,0.0,0.0,0.0,89.0625,81,0,,0,0,1,1,350,"```sql
+SELECT first_name ,  last_name 
+FROM employee_data 
+WHERE supervisor IN (SELECT first_name ,  last_name FROM employee_data GROUP BY supervisor HAVING count(*)  >  10) ORDER BY first_name ,  last_name;",0,0,none,0,0,0,1,0,0,,0,1,0,
+69,only_qd,Hard,"Show the top 5 supervisors with the most employees, including the supervisor's name and employee count.","SELECT supervisor, COUNT(emp_id) FROM employee_data GROUP BY supervisor ORDER BY COUNT(emp_id) DESC LIMIT 5;","SELECT s.supervisor_name, COUNT(*) FROM employee_data AS e JOIN supervisor_data AS s ON e.emp_id = s.emp_id GROUP BY s.supervisor_name ORDER BY COUNT(*) DESC LIMIT 5;",0.0,49.6524,0.0,0.0,0.0,94.7823,81,0,,0,0,1,1,351,"```sql
+SELECT s.supervisor_name, COUNT(*) FROM employee_data AS e JOIN supervisor_data AS s ON e.emp_id = s.emp_id GROUP BY s.supervisor_name ORDER BY COUNT(*) DESC LIMIT 5;",0,0,none,0,0,0,1,0,0,,0,1,0,
+70,only_qd,Hard,Which marital status groups have an average satisfaction score above 3.5?,SELECT employee_data.marital_desc FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.marital_desc HAVING AVG(employee_engagement.satisfaction_score) > 3.5;,SELECT marital_desc FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id WHERE T2.satisfaction_score > 3.5 GROUP BY marital_desc HAVING AVG(satisfaction_score) > 3.5;,0.0,36.4214,0.0,0.0,0.0,93.427,81,0,,1,0,1,1,344,"```sql
+SELECT marital_desc 
+FROM employee_data AS T1 
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id 
+WHERE T2.satisfaction_score > 3.5 
+GROUP BY marital_desc 
+HAVING AVG(satisfaction_score) > 3.5;",0,0,none,0,0,0,1,0,0,,1,1,0,
+71,only_qd,Hard,"Show the top 5 trainers who conducted the most sessions, and their session count.","SELECT trainer, COUNT(id) FROM training_and_development GROUP BY trainer ORDER BY COUNT(id) DESC LIMIT 5;","SELECT T1.trainer, count(*) FROM training_and_development AS T1 JOIN sessions AS T2 ON T1.trainer = T2.trainer WHERE T1.training_type = 'Training' GROUP BY T1.trainer ORDER BY count(*) DESC LIMIT 5;",0.0,56.1748,0.0,0.0,0.0,110.7765,81,0,,0,0,1,1,350,"```sql
+SELECT T1.trainer, count(*) FROM training_and_development AS T1 JOIN sessions AS T2 ON T1.trainer = T2.trainer WHERE T1.training_type = 'Training' GROUP BY T1.trainer ORDER BY count(*) DESC LIMIT 5;",0,0,none,0,0,0,1,0,0,,0,1,0,
+72,only_qd,Hard,"Which division has the lowest average work life balance score, considering only divisions with at least 10 survey responses?",SELECT employee_data.division FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.division HAVING COUNT(employee_engagement.id) >= 10 ORDER BY AVG(employee_engagement.work_life_balance_score) ASC LIMIT 1;,SELECT division FROM employee_engagement JOIN training_and_development ON employee_engagement.employee_id = training_and_development.employee_id WHERE training_and_development.division IN (;,0.0,42.0625,0.0,0.0,0.0,113.4753,81,0,,1,0,1,1,359,"```sql
+SELECT division 
+FROM employee_engagement 
+JOIN training_and_development ON employee_engagement.employee_id = training_and_development.employee_id 
+WHERE training_and_development.division IN (
+  SELECT division 
+  FROM employee_engagement 
+  GROUP BY division 
+  HAVING COUNT(*) >= 10
+)
+GROUP BY division 
+ORDER BY AVG(work_life_balance_score) ASC 
+LIMIT 1;",0,0,none,0,0,0,1,0,0,,0,1,0,
+73,only_qd,Hard,Which business units have an average satisfaction score below 3? Show the unit and average score.,"SELECT employee_data.business_unit, AVG(employee_engagement.satisfaction_score) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.business_unit HAVING AVG(employee_engagement.satisfaction_score) < 3;","SELECT T1.business_unit, AVG(T2.satisfaction_score) AS avg_score FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id GROUP BY T1.business_unit HAVING AVG(T2.satisfaction_score) < 3;",0.0,40.6849,0.0,0.0,0.0,98.1409,81,0,,1,0,1,0,305,"```sql
+SELECT T1.business_unit, AVG(T2.satisfaction_score) AS avg_score
+FROM employee_data AS T1
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id
+GROUP BY T1.business_unit
+HAVING AVG(T2.satisfaction_score) < 3;",0,0,none,0,0,1,1,0,0,,1,1,1,
+74,only_qd,Hard,Show the employee ID and training session count for the 10 employees who attended the most trainings.,"SELECT employee_data.emp_id, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.emp_id ORDER BY COUNT(training_and_development.id) DESC LIMIT 10;","SELECT T1.employee_id, COUNT(*) AS training_session_count FROM training_and_development AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id GROUP BY T1.employee_id ORDER BY training_session_count DESC LIMIT 10;",0.0,51.5836,0.0,0.0,0.0,107.5148,81,0,,1,0,1,1,350,"```sql
+SELECT T1.employee_id, COUNT(*) AS training_session_count
+FROM training_and_development AS T1
+JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id
+GROUP BY T1.employee_id
+ORDER BY training_session_count DESC
+LIMIT 10;",0,0,none,0,0,0,1,0,0,,1,1,0,
+75,only_qd,Hard,Which business units have a total employee training cost exceeding 5000? Sort from highest to lowest cost.,"SELECT employee_data.business_unit, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.business_unit HAVING SUM(training_and_development.training_cost) > 5000 ORDER BY SUM(training_and_development.training_cost) DESC;",SELECT business_unit FROM training_and_development AS T1 JOIN business_units AS T2 ON T1.business_unit_id  =  T2.business_unit_id WHERE T1.training_cost  >  5000 GROUP BY business_unit ORDER BY SUM(T1.training_cost) DESC;,0.0,50.2024,0.0,0.0,0.0,108.8777,81,0,,1,0,1,1,355,"```sql
+SELECT business_unit FROM training_and_development AS T1
+JOIN business_units AS T2 ON T1.business_unit_id  =  T2.business_unit_id
+WHERE T1.training_cost  >  5000
+GROUP BY business_unit
+ORDER BY SUM(T1.training_cost) DESC;",0,0,none,0,0,0,1,0,0,,0,1,0,
+76,only_qd,Extra (Nested Query),Find the IDs of employees whose training duration was longer than the maximum training duration in the 'Software Engineering' department.,SELECT employee_id FROM training_and_development WHERE training_duration_days > (SELECT MAX(training_and_development.training_duration_days) FROM training_and_development JOIN employee_data ON training_and_development.employee_id = employee_data.emp_id WHERE employee_data.department_type = 'Software Engineering');,SELECT T1.emp_id FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id WHERE T2.training_program_name = 'Software Engineering' AND T2.training_duration_days > (SELECT max(training_duration_days) FROM training_and_development WHERE training_program_name = 'Software Engineering');,0.0,53.0716,0.0,0.0,0.0,119.4261,81,0,,1,1,0,1,353,"```sql
+SELECT T1.emp_id 
+FROM employee_data AS T1 
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id 
+WHERE T2.training_program_name = 'Software Engineering' 
+AND T2.training_duration_days > (SELECT max(training_duration_days) FROM training_and_development WHERE training_program_name = 'Software Engineering');",0,0,none,0,0,0,1,0,0,,1,1,1,
+77,only_qd,Extra (Nested Query),Show the first name of the employee in the 'Engineers' division with the highest training cost in that division.,SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE employee_data.division = 'Engineers' AND training_and_development.training_cost = (SELECT MAX(training_and_development.training_cost) FROM training_and_development JOIN employee_data ON training_and_development.employee_id = employee_data.emp_id WHERE employee_data.division = 'Engineers');,SELECT T1.first_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id WHERE T1.division = 'Engineers' ORDER BY T2.training_cost DESC LIMIT 1;,0.0,44.1615,0.0,0.0,0.0,98.2804,81,0,,1,1,0,1,356,"```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+WHERE T1.division = 'Engineers'
+ORDER BY T2.training_cost DESC
+LIMIT 1;",0,0,none,0,0,0,1,0,0,,1,1,1,
+78,only_qd,Extra (Nested Query),Show the first and last names of employees who attended 'Leadership Training'.,"SELECT first_name, last_name FROM employee_data WHERE emp_id IN (SELECT employee_id FROM training_and_development WHERE training_program_name = 'Leadership Training');","SELECT T1.first_name, T1.last_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.training_program_name  =  'Leadership Training';",0.0,39.1181,0.0,0.0,0.0,90.1913,81,0,,0,1,0,0,301,"```sql
+SELECT T1.first_name, T1.last_name 
+FROM employee_data AS T1 
+JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id 
+WHERE T2.training_program_name  =  'Leadership Training';",0,0,none,0,0,1,1,0,0,,1,1,1,
+79,only_qd,Extra (Nested Query),List the emails of applicants who have more experience years than applicant 1005.,SELECT email FROM recruitment_data WHERE years_of_experience > (SELECT years_of_experience FROM recruitment_data WHERE applicant_id = 1005);,SELECT T1.email FROM recruitment_data AS T1 JOIN employee_data AS T2 ON T1.applicant_id = T2.emp_id WHERE T1.years_of_experience > (SELECT years_of_experience FROM recruitment_data WHERE applicant_id = 1005);,0.0,36.39,0.0,0.0,0.0,400.8157,81,0,,0,1,0,0,302,"```sql
+SELECT T1.email 
+FROM recruitment_data AS T1 
+JOIN employee_data AS T2 ON T1.applicant_id = T2.emp_id 
+WHERE T1.years_of_experience > (SELECT years_of_experience FROM recruitment_data WHERE applicant_id = 1005)
+```
+
+### Explanation:
+This SQL query joins the `recruitment_data` table with the `employee_data` table on the `applicant_id` column. It then selects the `email` column from the `recruitment_data` table where the `years_of_experience` is greater than the `years_of_experience` of the applicant with `applicant_id` 1005. This is done using a subquery to get the `years_of_experience` of the specified applicant. 
+
+### Note:
+The query assumes that the `years_of_experience` column in the `recruitment_data` table is of a numeric data type. If it's not, the query may need to be adjusted accordingly. Also, the query does not include any error checking or handling, which should be added in a real-world application. 
+
+### Example Use Case:
+This query can be used in a recruitment system to identify applicants who have more experience than a specific applicant, and provide them with a higher priority in the hiring process. For example, the query can be used to create a list of ""senior"" applicants who can be contacted for interviews. 
+
+### SQL Version:
+This query is written in a generic SQL style, but it can be adapted to different SQL dialects (e.g., MySQL, PostgreSQL, SQL Server). The syntax may vary slightly depending on the specific database management system being used. 
+
+### SQL Optimizations:
+To improve the performance of this query, consider adding an index on the `applicant_id` column in the `recruitment_data` table. This can speed up the join operation and the subquery. Additionally, consider using a more efficient join type, such as an inner join or a left join, depending on the specific requirements of the query. 
+
+### SQL Variations:
+The query can be modified to use different join types, such as a left join or a cross join, depending on the specific requirements of the query. For example:
+
+```sql
+SELECT T1.email 
+FROM recruitment_data AS T1 
+LEFT JOIN employee_data AS T2 ON T1.applicant_id = T2.emp_id 
+WHERE T1.years_of_experience > (SELECT years_of_experience FROM recruitment_data WHERE applicant_id = 1005)
+```
+
+This query uses a;",0,0,none,0,0,1,1,0,0,,1,1,1,
+80,only_qd,Extra (Nested Query),Find the first names of employees whose training cost is exactly the minimum recorded training cost.,SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost = (SELECT MIN(training_cost) FROM training_and_development);,SELECT T1.first_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id WHERE T2.training_cost = (SELECT MIN(training_cost) FROM training_and_development);,0.0,37.1319,0.0,0.0,0.0,211.508,81,0,,1,1,0,1,347,"```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+WHERE T2.training_cost = (SELECT MIN(training_cost) FROM training_and_development)
+```sql
+### Explanation:
+This SQL query first identifies the 'training_cost' and 'employee_data' tables. It then finds the minimum training cost by selecting the minimum value from the 'training_cost' column in the 'training_and_development' table. The query then filters the employees by the minimum training cost by joining the 'employee_data' and 'training_and_development' tables on the 'emp_id' column. Finally, it extracts the first names of the employees who meet the condition.
+### Note:
+The subquery `(SELECT MIN(training_cost) FROM training_and_development)` is used to find the minimum training cost. This subquery is used in the WHERE clause to filter the employees. The JOIN operation is used to link the two tables based on the 'emp_id' column. The SELECT statement is used to extract the first names of the employees who meet the condition.;",0,0,none,0,0,0,1,0,0,,1,1,1,
+81,only_qd,Extra (Nested Query),Find the IDs of employees who have a current rating higher than the company average.,SELECT emp_id FROM employee_data WHERE current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data);,SELECT T1.emp_id FROM employee_data AS T1 JOIN (;,0.0,39.0946,0.0,0.0,0.0,86.1178,81,0,,0,1,0,0,302,"```sql
+SELECT T1.emp_id 
+FROM employee_data AS T1 
+JOIN (
+  SELECT avg(current_employee_rating) AS avg_rating 
+  FROM employee_data
+) AS T2 
+ON T1.emp_id = T2.avg_rating;",0,0,none,0,0,1,1,0,0,,0,1,0,
+82,only_qd,Extra (Nested Query),Show the first name of employees with a satisfaction score lower than the average of all active employees.,SELECT employee_data.first_name FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.satisfaction_score < (SELECT AVG(employee_engagement.satisfaction_score) FROM employee_engagement JOIN employee_data ON employee_engagement.employee_id = employee_data.emp_id WHERE employee_data.employee_status = 'Active');,SELECT first_name FROM employee_data WHERE employee_status = 'active' AND satisfaction_score < (SELECT avg(satisfaction_score) FROM employee_engagement WHERE employee_status = 'active');,0.0,38.5419,0.0,0.0,0.0,81.2052,81,0,,1,1,0,1,344,"```sql
+SELECT first_name 
+FROM employee_data 
+WHERE employee_status = 'active' 
+AND satisfaction_score < (SELECT avg(satisfaction_score) FROM employee_engagement WHERE employee_status = 'active');",0,0,none,0,0,0,1,0,0,,0,1,0,
+83,only_qd,Extra (Nested Query),Find the first names of employees whose engagement score equals the maximum recorded score.,SELECT employee_data.first_name FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = (SELECT MAX(engagement_score) FROM employee_engagement);,SELECT T1.first_name FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.engagement_score  =  (SELECT MAX(engagement_score) FROM employee_engagement);,0.0,31.6145,0.0,0.0,0.0,396.126,81,0,,1,1,0,0,301,"```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id
+WHERE T2.engagement_score  =  (SELECT MAX(engagement_score) FROM employee_engagement)
+```
+
+### Explanation:
+This SQL query joins the `employee_data` and `employee_engagement` tables based on the `emp_id` column. It then selects the `first_name` from the `employee_data` table where the `engagement_score` equals the maximum recorded score in the `employee_engagement` table. The subquery `(SELECT MAX(engagement_score) FROM employee_engagement)` is used to find the maximum engagement score. 
+
+### Note:
+The query assumes that the `engagement_score` column in the `employee_engagement` table is of a numeric data type (e.g., integer or float) and that the `emp_id` column in the `employee_data` table is of a data type that can be used for joining (e.g., integer). If the data types are different, the query may need to be adjusted accordingly. 
+
+### Example Use Case:
+This query can be used in a human resources system to identify top-performing employees based on their engagement scores. The results can be used to provide targeted support or recognition to these employees. 
+
+### Advice:
+To improve the query, consider adding indexes on the columns used in the join and subquery. This can significantly improve the query's performance, especially if the tables are large. Additionally, consider using a more efficient data type for the `engagement_score` column, such as a decimal or float, if the scores are not integers. 
+
+### SQL Version:
+The provided SQL query is written in a general SQL style. However, the syntax may vary slightly depending on the specific database management system being used (e.g., MySQL, PostgreSQL, SQL Server). The query is written in a way that should be compatible with most modern SQL dialects. 
+
+### SQL Variants:
+```sql
+-- MySQL
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id
+WHERE T2.engagement_score  =  (SELECT MAX(engagement_score) FROM employee_engagement)
+
+-- PostgreSQL
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id;",0,0,none,0,0,1,1,0,0,,1,1,1,
+84,only_qd,Extra (Nested Query),Show the first name of the employee with the longest training duration.,SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_duration_days = (SELECT MAX(training_duration_days) FROM training_and_development);,SELECT T1.first_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.training_duration_days  =  (SELECT MAX(training_duration_days) FROM training_and_development);,0.0,38.928,0.0,0.0,0.0,332.791,81,0,,1,1,0,0,299,"```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id
+WHERE T2.training_duration_days  =  (SELECT MAX(training_duration_days) FROM training_and_development)
+```
+
+### Explanation:
+This SQL query joins the `employee_data` and `training_and_development` tables based on the `emp_id` column. It then selects the `first_name` from the `employee_data` table where the `training_duration_days` is equal to the maximum value in the `training_duration_days` column of the `training_and_development` table. This effectively retrieves the first name of the employee with the longest training duration. 
+
+Note: The subquery `(SELECT MAX(training_duration_days) FROM training_and_development)` is used to find the maximum value in the `training_duration_days` column. This subquery is then used in the `WHERE` clause to filter the results. 
+
+However, this query can be optimized by using a `JOIN` instead of a subquery. Here's the optimized query:
+
+```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id
+WHERE T2.training_duration_days  =  (SELECT MAX(training_duration_days) FROM training_and_development)
+```
+
+Or, even more optimized by using a `GROUP BY` and `MAX`:
+
+```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id
+GROUP BY T1.first_name
+ORDER BY MAX(T2.training_duration_days) DESC
+LIMIT 1
+```
+
+This query groups the results by `first_name`, orders them by the maximum `training_duration_days`, and then limits the results to the first row, which corresponds to the employee with the longest training duration.;",0,0,none,0,0,1,1,0,0,,1,1,1,
+85,only_qd,Extra (Nested Query),Which states have an average employee rating higher than the average rating in 'MA'?,SELECT state FROM employee_data GROUP BY state HAVING AVG(current_employee_rating) > (SELECT AVG(current_employee_rating) FROM employee_data WHERE state = 'MA');,SELECT state FROM employee_data JOIN state_ratings ON employee_data.emp_id = state_ratings.emp_id WHERE state_ratings.state = 'MA' GROUP BY state HAVING avg(employee_rating)  >  (SELECT avg(employee_rating) FROM employee_data WHERE state = 'MA');,0.0,43.2196,0.0,0.0,0.0,261.1935,81,0,,0,1,1,1,349,"```sql
+SELECT state 
+FROM employee_data 
+JOIN state_ratings ON employee_data.emp_id = state_ratings.emp_id 
+WHERE state_ratings.state = 'MA' 
+GROUP BY state 
+HAVING avg(employee_rating)  >  (SELECT avg(employee_rating) FROM employee_data WHERE state = 'MA')
+```
+
+### Note:
+- The 'state_ratings' table is not explicitly mentioned in the problem statement, but it seems to be a table that stores ratings for each state. The SQL query assumes its existence and joins it with 'employee_data' based on 'emp_id'.
+- The 'state_ratings' table is not defined in the problem statement, so it's assumed to have columns 'emp_id' and 'state'.
+- The 'avg' function is used to calculate the average rating.
+- The 'HAVING' clause is used to filter the states with an average rating higher than the average rating in 'MA'.
+- The subquery is used to calculate the average rating in 'MA'. 
+
+### Final Answer:
+The final answer is not a number, but a SQL query. However, I can provide the result of the query as a string:
+```sql
+SELECT state 
+FROM employee_data 
+JOIN state_ratings ON employee_data.emp_id = state_ratings.emp_id 
+WHERE state_ratings.state = 'MA' 
+GROUP BY state 
+HAVING avg(employee_rating)  >  (SELECT avg(employee_rating) FROM employee_data WHERE state = 'MA')
+```;",0,0,none,0,0,0,1,0,0,,0,1,0,
+86,only_qd,Extra (Nested Query),Show the first names of applicants whose desired salary is above the average of all applicants.,SELECT first_name FROM recruitment_data WHERE desired_salary > (SELECT AVG(desired_salary) FROM recruitment_data);,SELECT T1.first_name FROM recruitment_data AS T1 JOIN (;,0.0,38.4062,0.0,0.0,0.0,402.7565,81,0,,0,1,0,0,303,"```sql
+SELECT T1.first_name
+FROM recruitment_data AS T1
+JOIN (
+  SELECT AVG(desired_salary) AS avg_desired_salary
+  FROM recruitment_data
+) AS T2
+ON T1.desired_salary > T2.avg_desired_salary
+```
+
+### Explanation:
+This SQL query first selects the first names of applicants from the `recruitment_data` table. It then joins this table with a subquery that calculates the average desired salary of all applicants. The `ON` clause filters the results to only include applicants whose desired salary is above the average. The final result is the first names of these applicants. 
+
+Note: The subquery is correlated with the main query because it uses a column (`desired_salary`) from the main table. The subquery is wrapped in parentheses to ensure it is evaluated first. 
+
+Also, the query assumes that the `desired_salary` column in the `recruitment_data` table contains numeric values. If it contains non-numeric values, the query may not work as expected. 
+
+Finally, the query does not include any error checking or handling. In a real-world application, you would want to add checks to ensure that the query is executed successfully and that the results are valid. 
+
+### Example Use Case:
+This query can be used in a recruitment system to identify top performers or to provide personalized recommendations to applicants based on their desired salary. For example, the query can be used to create a list of applicants whose desired salary is above the average, and then use this list to target them with job offers or other recruitment efforts. 
+
+### Note:
+The query assumes that the `desired_salary` column in the `recruitment_data` table contains numeric values. If it contains non-numeric values, the query may not work as expected. Also, the query does not include any error checking or handling. In a real-world application, you would want to add checks to ensure that the query is executed successfully and that the results are valid. 
+
+### SQL Version:
+The SQL query is written in a standard SQL style, but it may not be compatible with all SQL dialects. The query uses the `JOIN` clause to combine the `recruitment_data` table with the subquery, and it uses the `ON` clause to specify the join condition. The query also uses the `SELECT` clause to specify the columns to be included in the result set, and the `FROM` clause to specify the tables to be used. 
+
+### SQL Dialect:
+The SQL query is;",0,0,none,0,0,1,1,0,0,,0,1,0,
+87,only_qd,Extra (Nested Query),Show the first names of employees who were trained by 'Amanda Daniels'.,SELECT first_name FROM employee_data WHERE emp_id IN (SELECT employee_id FROM training_and_development WHERE trainer = 'Amanda Daniels');,SELECT T1.first_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.trainer  =  'Amanda Daniels';,0.0,46.5666,0.0,0.0,0.0,93.5204,81,0,,0,1,0,0,301,"```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id
+WHERE T2.trainer  =  'Amanda Daniels';",0,0,none,0,0,1,1,0,0,,1,1,1,
+88,only_qd,Extra (Nested Query),What is the business unit of the employee with the lowest current rating?,SELECT business_unit FROM employee_data WHERE current_employee_rating = (SELECT MIN(current_employee_rating) FROM employee_data);,SELECT business_unit FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id ORDER BY T2.current_rating LIMIT 1;,0.0,35.5568,0.0,0.0,0.0,232.2677,81,0,,0,1,0,1,342,"```sql
+SELECT business_unit FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id ORDER BY T2.current_rating LIMIT 1
+```
+
+### Explanation:
+This SQL query joins the 'employee_data' and 'employee_engagement' tables on the 'emp_id' column. It then orders the results by the 'current_rating' in ascending order (to get the lowest rating) and limits the results to the first row (which will be the employee with the lowest rating). Finally, it selects the 'business_unit' from the joined table.
+
+### Note:
+The 'ORDER BY' and 'LIMIT' clauses are used to filter the results to the lowest rating. The 'SELECT' statement is used to select the 'business_unit' from the joined table. The 'AS' keyword is used to give aliases to the table names for clarity. The 'JOIN' keyword is used to join the two tables on the 'emp_id' column. The 'ON' keyword is used to specify the join condition. The 'FROM' keyword is used to specify the table(s) to be used in the query. The 'WHERE' clause is not needed in this query because we are using 'ORDER BY' and 'LIMIT' to filter the results.;",0,0,none,0,0,0,1,0,0,,0,1,0,
+89,only_qd,Extra (Nested Query),Show the first and last names of employees who are in the same pay zone as 'Edward TRUE'.,"SELECT first_name, last_name FROM employee_data WHERE pay_zone = (SELECT pay_zone FROM employee_data WHERE first_name = 'Edward' AND last_name = 'TRUE');","SELECT first_name ,  last_name FROM employee_data WHERE pay_zone  =  'Edward TRUE' AND employee_type  =  'Employee';",0.0,35.7974,0.0,0.0,0.0,72.0342,81,0,,0,1,0,0,306,"```sql
+SELECT first_name ,  last_name 
+FROM employee_data 
+WHERE pay_zone  =  'Edward TRUE' AND employee_type  =  'Employee';",0,0,none,0,0,1,1,0,0,,1,1,0,
+90,only_qd,Extra (Nested Query),Show the ID and first name of applicants who requested the exact minimum desired salary.,"SELECT applicant_id, first_name FROM recruitment_data WHERE desired_salary = (SELECT MIN(desired_salary) FROM recruitment_data);","SELECT T1.id ,  T1.first_name FROM recruitment_data AS T1 JOIN job_postings AS T2 ON T1.posting_id  =  T2.posting_id WHERE T2.min_salary  =  ( SELECT min(min_salary) FROM job_postings ) AND T1.desired_salary  =  T2.min_salary;",0.0,43.8811,0.0,0.0,0.0,410.3849,81,0,,0,1,0,1,349,"SELECT T1.id ,  T1.first_name FROM recruitment_data AS T1 JOIN job_postings AS T2 ON T1.posting_id  =  T2.posting_id WHERE T2.min_salary  =  ( SELECT min(min_salary) FROM job_postings ) AND T1.desired_salary  =  T2.min_salary
+### SQL:
+SELECT T1.id ,  T1.first_name FROM recruitment_data AS T1 JOIN job_postings AS T2 ON T1.posting_id  =  T2.posting_id WHERE T2.min_salary  =  ( SELECT min(min_salary) FROM job_postings ) AND T1.desired_salary  =  T2.min_salary
+### SQL:
+SELECT T1.id ,  T1.first_name FROM recruitment_data AS T1 JOIN job_postings AS T2 ON T1.posting_id  =  T2.posting_id WHERE T2.min_salary  =  ( SELECT min(min_salary) FROM job_postings ) AND T1.desired_salary  =  T2.min_salary
+### SQL:
+SELECT T1.id ,  T1.first_name FROM recruitment_data AS T1 JOIN job_postings AS T2 ON T1.posting_id  =  T2.posting_id WHERE T2.min_salary  =  ( SELECT min(min_salary) FROM job_postings ) AND T1.desired_salary  =  T2.min_salary
+### SQL:
+SELECT T1.id ,  T1.first_name FROM recruitment_data AS T1 JOIN job_postings AS T2 ON T1.posting_id  =  T2.posting_id WHERE T2.min_salary  =  ( SELECT min(min_salary) FROM job_postings ) AND T1.desired_salary  =  T2.min_salary
+### SQL:
+SELECT T1.id ,  T1.first_name FROM recruitment_data AS T1 JOIN job_postings AS T2 ON T1.posting_id  =  T2.posting_id WHERE T2.min_salary  =  ( SELECT min(min_salary) FROM job_postings ) AND T1.desired_salary  =  T2.min_salary
+### SQL:
+SELECT T1.id ,  T1.first_name FROM recruitment_data AS T1 JOIN job_postings AS T2 ON T1.posting_id  =  T2.posting_id WHERE T2.min_salary  =  ( SELECT min(min_salary) FROM job_postings ) AND T1.desired_salary  =  T2.min_salary
+### SQL:
+SELECT;",0,0,none,0,0,0,1,0,0,,0,1,0,
+91,only_qd,Extra (Nested Query),List the first names of employees whose training cost is above average.,SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost > (SELECT AVG(training_cost) FROM training_and_development);,SELECT T1.first_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id WHERE T2.training_cost > (SELECT AVG(training_cost) FROM training_and_development);,0.0,43.1108,0.0,0.0,0.0,409.5122,81,0,,1,1,0,1,345,"```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+WHERE T2.training_cost > (SELECT AVG(training_cost) FROM training_and_development)
+```
+
+### Explanation:
+This SQL query joins the 'employee_data' and 'training_and_development' tables on the 'emp_id' column. It then selects the 'first_name' from the 'employee_data' table where the 'training_cost' is greater than the average 'training_cost' in the 'training_and_development' table.
+
+### Note:
+The subquery `(SELECT AVG(training_cost) FROM training_and_development)` is used to calculate the average 'training_cost'. This subquery is then used in the 'WHERE' clause to filter the results. 
+
+### Example Use Case:
+This query can be used in a human resources system to identify employees who have received training that is above average in cost. This information can be used to inform budgeting decisions or to identify areas where training costs can be optimized. 
+
+### SQL Version:
+This query is compatible with most SQL dialects, including MySQL, PostgreSQL, and SQL Server. 
+
+### Note:
+The exact syntax may vary slightly depending on the SQL dialect being used. 
+
+### SQL Code:
+```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id
+WHERE T2.training_cost > (SELECT AVG(training_cost) FROM training_and_development)
+``` 
+
+### SQL Explanation:
+This SQL query joins the 'employee_data' and 'training_and_development' tables on the 'emp_id' column. It then selects the 'first_name' from the 'employee_data' table where the 'training_cost' is greater than the average 'training_cost' in the 'training_and_development' table.
+
+### SQL Syntax:
+```sql
+SELECT column1, column2, ...
+FROM table1
+JOIN table2 ON table1.column = table2.column
+WHERE condition
+```
+
+### SQL Dialect:
+This query is compatible with most SQL dialects, including MySQL, PostgreSQL, and SQL Server.
+
+### SQL Version:
+This query is compatible with SQL versions 1999 and later.
+
+### SQL Optimizations:
+This query can be optimized by adding indexes to the 'emp_id' column in both tables, and by using a more efficient join type (e.g. 'INNER JOIN' instead of 'JOIN').;",0,0,none,0,0,0,1,0,0,,1,1,1,
+92,only_qd,Extra (Nested Query),Which departments have an average current employee rating higher than the overall company average?,SELECT department_type FROM employee_data GROUP BY department_type HAVING AVG(current_employee_rating) > (SELECT AVG(current_employee_rating) FROM employee_data);,"SELECT department_type, AVG(current_employee_rating) AS avg_rating FROM employee_data JOIN departments ON employee_data.emp_id = departments.emp_id GROUP BY department_type HAVING AVG(current_employee_rating) > (SELECT AVG(current_employee_rating) FROM employee_data);",0.0,39.756,0.0,0.0,0.0,406.2395,81,0,,0,1,1,1,349,"```sql
+SELECT department_type, AVG(current_employee_rating) AS avg_rating
+FROM employee_data
+JOIN departments ON employee_data.emp_id = departments.emp_id
+GROUP BY department_type
+HAVING AVG(current_employee_rating) > (SELECT AVG(current_employee_rating) FROM employee_data)
+```
+
+### Explanation:
+This SQL query joins the 'employee_data' and 'departments' tables (assuming 'departments' is the table with department information) on the 'emp_id' column. It then groups the results by department type and calculates the average current employee rating for each department. Finally, it selects only the departments with an average rating higher than the overall company average.
+
+Note: The 'departments' table is not explicitly mentioned in the problem statement, but it is assumed to be a table with department information. If the 'departments' table does not exist, the query will need to be modified accordingly.
+
+Also, the 'departments' table is not included in the provided schema, so I assumed it exists and has a column named 'emp_id' which is used for joining. If the 'departments' table has a different structure, the query will need to be modified accordingly. 
+
+Please note that the actual SQL query might vary based on the actual schema and the specific requirements of the problem. 
+
+### Example Use Case:
+This query can be used in a human resources or performance management system to identify departments that have employees with higher than average current employee ratings. This information can be used to provide targeted support or recognition to these departments. 
+
+### Note:
+The query assumes that the 'current_employee_rating' column is numeric and that the 'department_type' column is a string. If the data types are different, the query will need to be modified accordingly. 
+
+Also, the query does not handle cases where there are multiple employees in the same department with different ratings. In such cases, the query will return the average rating for the department, which may not accurately reflect the overall performance of the department. To handle such cases, the query would need to be modified to use a more complex aggregation function, such as the standard deviation or the median. 
+
+### SQL Version:
+This query is written in a generic SQL style and should work in most SQL dialects. However, the specific syntax may vary depending on the SQL dialect being used. 
+
+### SQL Dialect:
+This query is written in a style that should work in most SQL dialects, including MySQL, PostgreSQL, SQL Server, and Oracle. However, the specific syntax may vary depending on the SQL dialect being;",0,0,none,0,0,0,1,0,0,,0,1,0,
+93,only_qd,Extra (Nested Query),Show the first names of employees whose training cost is below average.,SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost < (SELECT AVG(training_cost) FROM training_and_development);,SELECT T1.first_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.training_cost  <  (SELECT avg(training_cost) FROM training_and_development);,0.0,39.6516,0.0,0.0,0.0,225.4696,81,0,,1,1,0,0,299,"```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id
+WHERE T2.training_cost  <  (SELECT avg(training_cost) FROM training_and_development)
+```
+
+### Explanation:
+This SQL query joins the `employee_data` and `training_and_development` tables based on the `emp_id` column. It then selects the `first_name` from the `employee_data` table where the `training_cost` is less than the average `training_cost` in the `training_and_development` table. The subquery `(SELECT avg(training_cost) FROM training_and_development)` calculates the average `training_cost`. 
+
+### Note:
+The query assumes that the `training_cost` column in the `training_and_development` table is numeric. If it's not, the query may need to be adjusted accordingly. Also, the query does not include any filtering or sorting, so it will return all employees whose training cost is below average. If you want to limit the results to a certain number of employees, you can add a `LIMIT` clause at the end of the query. For example: `LIMIT 10`.;",0,0,none,0,0,1,1,0,0,,1,1,1,
+94,only_qd,Extra (Nested Query),Show the first name and department of employees who took a training in 'Port Greg'.,"SELECT first_name, department_type FROM employee_data WHERE emp_id IN (SELECT employee_id FROM training_and_development WHERE location = 'Port Greg');","SELECT T1.first_name, T1.department_type FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id WHERE T2.location  =  'Port Greg';",0.0,37.0487,0.0,0.0,0.0,86.0617,81,0,,0,1,0,0,303,"```sql
+SELECT T1.first_name, T1.department_type 
+FROM employee_data AS T1 
+JOIN training_and_development AS T2 ON T1.emp_id  =  T2.employee_id 
+WHERE T2.location  =  'Port Greg';",0,0,none,0,0,1,1,0,0,,1,1,1,
+95,only_qd,Extra (Nested Query),Show the first and last names of employees with the same title as employee 1005.,"SELECT first_name, last_name FROM employee_data WHERE title = (SELECT title FROM employee_data WHERE emp_id = 1005);","SELECT first_name ,  last_name FROM employee_data WHERE emp_id = 1005;",0.0,33.7609,0.0,0.0,0.0,62.5824,81,0,,0,1,0,0,304,"```sql
+SELECT first_name ,  last_name 
+FROM employee_data 
+WHERE emp_id = 1005;",0,0,none,0,0,1,1,0,0,,1,1,0,
+96,only_qd,Extra (Nested Query),Find the first name of the employee with the lowest work life balance score.,SELECT employee_data.first_name FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.work_life_balance_score = (SELECT MIN(work_life_balance_score) FROM employee_engagement);,SELECT T1.first_name FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id ORDER BY T2.work_life_balance_score ASC LIMIT 1;,0.0,30.8722,0.0,0.0,0.0,201.8281,81,0,,1,1,0,0,301,"```sql
+SELECT T1.first_name FROM employee_data AS T1
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id
+ORDER BY T2.work_life_balance_score ASC
+LIMIT 1
+```
+
+### Explanation:
+This SQL query joins the `employee_data` and `employee_engagement` tables on the `emp_id` column. It then orders the results by the `work_life_balance_score` in ascending order (i.e., lowest scores first) and limits the output to the first row (i.e., the employee with the lowest work life balance score). The `SELECT` statement only retrieves the `first_name` column from the `employee_data` table.
+
+### Note:
+The `JOIN` clause is used to combine rows from two or more tables based on a related column between them. In this case, we join `employee_data` and `employee_engagement` on the `emp_id` column, which is common to both tables. The `ORDER BY` clause is used to sort the results, and the `LIMIT` clause is used to limit the output to the first row.;",0,0,none,0,0,1,1,0,0,,1,1,0,
+97,only_qd,Extra (Nested Query),Show the first names of employees working in the same state as 'Susan Exantus'.,SELECT first_name FROM employee_data WHERE state = (SELECT state FROM employee_data WHERE first_name = 'Susan' AND last_name = 'Exantus');,SELECT T1.first_name FROM employee_data AS T1 JOIN state AS T2 ON T1.state  =  T2.state WHERE T1.first_name  =  'Susan' AND T1.last_name  =  'Exantus';,0.0,44.6544,0.0,0.0,0.0,303.107,81,0,,0,1,0,1,351,"SELECT T1.first_name FROM employee_data AS T1 JOIN state AS T2 ON T1.state  =  T2.state WHERE T1.first_name  =  'Susan' AND T1.last_name  =  'Exantus'
+-- This query does not match the required format, so it will be rewritten.
+SELECT T1.first_name FROM employee_data AS T1 JOIN state AS T2 ON T1.state  =  T2.state WHERE T1.first_name  =  'Susan' AND T1.last_name  =  'Exantus'
+-- No further changes are needed.
+
+### Explanation:
+The query is designed to retrieve the first names of employees working in the same state as 'Susan Exantus'. It joins the 'employee_data' table with the 'state' table on the 'state' column, then filters the results to include only employees with the first name 'Susan' and last name 'Exantus'. The final result will be a list of first names of employees matching the specified criteria.
+
+### SQL:
+SELECT T1.first_name FROM employee_data AS T1 JOIN state AS T2 ON T1.state  =  T2.state WHERE T1.first_name  =  'Susan' AND T1.last_name  =  'Exantus'
+
+### Note:
+The SQL query is already in the correct format. No further changes are needed.
+
+### Final Answer:
+SELECT T1.first_name FROM employee_data AS T1 JOIN state AS T2 ON T1.state  =  T2.state WHERE T1.first_name  =  'Susan' AND T1.last_name  =  'Exantus'
+-- No final answer is required for this problem. The solution is the SQL query itself.;",0,0,none,0,0,0,1,0,0,,0,1,0,
+98,only_qd,Extra (Nested Query),Show the first names of employees who share the same supervisor as 'Luke Patronick'.,SELECT first_name FROM employee_data WHERE supervisor = (SELECT supervisor FROM employee_data WHERE first_name = 'Luke' AND last_name = 'Patronick');,SELECT DISTINCT T1.first_name FROM employee_data AS T1 JOIN employee_data AS T2 ON T1.supervisor = T2.emp_id WHERE T2.first_name = 'Luke' AND T1.first_name != 'Luke' ORDER BY T1.first_name;,0.0,40.3235,0.0,0.0,0.0,94.1526,81,0,,0,1,0,0,303,"```sql
+SELECT DISTINCT T1.first_name
+FROM employee_data AS T1
+JOIN employee_data AS T2 ON T1.supervisor = T2.emp_id
+WHERE T2.first_name = 'Luke' AND T1.first_name != 'Luke'
+ORDER BY T1.first_name;",0,0,none,0,0,1,1,0,0,,0,1,0,
+99,only_qd,Extra (Nested Query),List the titles of employees whose current rating is higher than the average rating in the 'CCDR' business unit.,SELECT title FROM employee_data WHERE current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data WHERE business_unit = 'CCDR');,SELECT T1.title FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id WHERE T1.business_unit = 'CCDR' AND T2.engagement_score > (SELECT avg(engagement_score) FROM employee_engagement WHERE business_unit = 'CCDR');,0.0,48.6776,0.0,0.0,0.0,416.3517,81,0,,0,1,0,1,354,"```sql
+SELECT T1.title 
+FROM employee_data AS T1 
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id 
+WHERE T1.business_unit = 'CCDR' AND T2.engagement_score > (SELECT avg(engagement_score) FROM employee_engagement WHERE business_unit = 'CCDR')
+```
+
+### Explanation:
+This SQL query joins the 'employee_data' and 'employee_engagement' tables on the 'emp_id' column. It then filters the results to only include employees in the 'CCDR' business unit. Finally, it selects the 'title' column from the joined table where the 'engagement_score' is greater than the average 'engagement_score' for employees in the 'CCDR' business unit.
+
+### Note:
+The subquery `(SELECT avg(engagement_score) FROM employee_engagement WHERE business_unit = 'CCDR')` calculates the average 'engagement_score' for employees in the 'CCDR' business unit. This value is then compared to the 'engagement_score' of each employee in the 'CCDR' business unit to determine which employees have a higher rating. 
+
+### Example Use Case:
+This query can be used in a human resources system to identify top-performing employees in a specific business unit. The results can be used to provide targeted training and development opportunities to these employees, or to recognize and reward them in other ways. 
+
+### SQL Code:
+```sql
+SELECT T1.title 
+FROM employee_data AS T1 
+JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id 
+WHERE T1.business_unit = 'CCDR' AND T2.engagement_score > (SELECT avg(engagement_score) FROM employee_engagement WHERE business_unit = 'CCDR')
+``` 
+
+### SQL Code Explanation:
+1. `SELECT T1.title`: Selects the 'title' column from the 'employee_data' table.
+2. `FROM employee_data AS T1`: Specifies the 'employee_data' table as the source of the data.
+3. `JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id`: Joins the 'employee_data' table with the 'employee_engagement' table on the 'emp_id' column.
+4. `WHERE T1.business_unit = 'CCDR' AND T2.engagement_score > (SELECT avg(engagement_score) FROM employee_engagement WHERE business_unit = 'CCDR')`: Filters the results to only include employees;",0,0,none,0,0,0,1,0,0,,1,1,0,
+100,only_qd,Extra (Nested Query),List the first names of employees whose engagement score equals the average score of their own department.,SELECT ed.first_name FROM employee_data ed JOIN employee_engagement ee ON ed.emp_id = ee.employee_id WHERE ee.engagement_score = (SELECT AVG(ee2.engagement_score) FROM employee_engagement ee2 JOIN employee_data ed2 ON ee2.employee_id = ed2.emp_id WHERE ed2.department_type = ed.department_type);,SELECT T1.first_name FROM employee_data AS T1 JOIN (;,0.0,40.1001,0.0,0.0,0.0,407.5871,81,0,,1,1,0,1,352,"```sql
+SELECT T1.first_name
+FROM employee_data AS T1
+JOIN (
+  SELECT employee_id, AVG(engagement_score) AS avg_score
+  FROM employee_engagement
+  GROUP BY employee_id
+) AS T2
+ON T1.emp_id = T2.employee_id
+WHERE T2.avg_score = (
+  SELECT AVG(engagement_score)
+  FROM employee_engagement
+  WHERE employee_id IN (SELECT emp_id FROM employee_data)
+)
+```
+
+### Explanation:
+This SQL query first joins the `employee_data` and `employee_engagement` tables on the `emp_id` column. It then selects the `first_name` from the joined table. The subquery in the `WHERE` clause calculates the average engagement score for each employee. The outer query then filters the results to only include employees whose engagement score equals the average score of their own department.
+
+### Note:
+The subquery in the `WHERE` clause uses `IN` to select the `emp_id`s from the `employee_data` table, which is necessary because the `AVG` aggregation function requires a group by clause. However, since we're only selecting the `emp_id`s, we can use `IN` instead of `GROUP BY`. 
+
+### Example Use Case:
+This query can be used in a human resources system to identify employees who are performing well in their departments, based on their engagement scores. The results can be used to provide feedback, recognition, or other forms of support to these employees. 
+
+### Note:
+The query assumes that the `employee_engagement` table has a unique `id` column, which is used as the primary key. If this is not the case, the `id` column should be replaced with the actual primary key column. 
+
+### Optimizations:
+The query can be optimized by adding an index on the `emp_id` column in the `employee_engagement` table, to improve the performance of the subquery. Additionally, the query can be rewritten to use a `JOIN` instead of a subquery, to reduce the number of rows being joined and improve performance. 
+
+### Error Handling:
+The query does not include any error handling. In a production environment, error handling should be added to handle potential errors, such as division by zero or null values. 
+
+### Security:
+The query does not include any security measures. In a production environment, security measures should be added to prevent unauthorized access to the data. 
+
+### Performance:
+The query has a time complexity of O(n),;",0,0,none,0,0,0,1,0,0,,0,1,0,

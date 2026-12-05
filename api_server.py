@@ -43,13 +43,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Path ke file 01-query_under_standing - cot resoning.py
+# Path ke file modul reasoning
 BASE_DIR = Path(__file__).resolve().parent
 REASONING_MODULE_PATH = (
     BASE_DIR
     / "resoning_and_inference"
-    / "01-query_under_standing - cot resoning.py"
+    / "01-query_under_standing - query decomp.py"
 )
+if not REASONING_MODULE_PATH.exists():
+    REASONING_MODULE_PATH = (
+        BASE_DIR
+        / "resoning_and_inference"
+        / "01-query_under_standing - cot resoning.py"
+    )
 
 # Global reference untuk caching modul setelah dimuat
 _reasoning_module = None
@@ -302,6 +308,28 @@ def execute_sql_on_postgres(
     if not sql or not sql.strip():
         return None, None, "Query SQL kosong"
 
+    import re
+    no_comments = re.sub(r"/\*[\s\S]*?\*/", " ", sql)
+    no_comments = re.sub(r"--.*$", " ", no_comments, flags=re.MULTILINE).strip()
+    cleaned_check = re.sub(r";+\s*$", "", no_comments).strip()
+    if not cleaned_check:
+        return None, None, "Query SQL kosong"
+    if ";" in cleaned_check:
+        return None, None, "Hanya satu pernyataan SELECT yang diizinkan."
+    if not re.match(r"^select\b", cleaned_check, flags=re.IGNORECASE):
+        return None, None, "Hanya pernyataan SELECT yang diizinkan."
+    without_literals = re.sub(r"'(?:[^']|'')*'", "''", cleaned_check)
+    forbidden_re = re.compile(
+        r"\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy|call|execute|merge|vacuum|comment|pg_sleep|set|reset|lock|with|into|prepare|deallocate|discard|listen|notify|load|reindex|cluster|security|owner)\b",
+        re.IGNORECASE,
+    )
+    if forbidden_re.search(without_literals):
+        return (
+            None,
+            None,
+            "SQL mengandung perintah yang diblokir (hanya SELECT read-only yang diizinkan).",
+        )
+
     try:
         import psycopg2
         import psycopg2.extras
@@ -327,7 +355,7 @@ def execute_sql_on_postgres(
             password=password,
             dbname=database,
         )
-        conn.autocommit = True
+        conn.set_session(readonly=True, autocommit=True)
         with conn.cursor(
             cursor_factory=psycopg2.extras.RealDictCursor
         ) as cursor_ctx:

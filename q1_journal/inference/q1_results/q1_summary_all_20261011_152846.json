@@ -1,0 +1,318 @@
+{
+  "generated_at": "2026-10-11 15:28:47",
+  "total_records": 400,
+  "by_mode": {
+    "qd_splade": {
+      "n_tests": 100,
+      "ex_rate_overall": 0.43,
+      "ex_hits": 43,
+      "ex_n_evaluated": 100,
+      "decomp_parse_rate": 0.7,
+      "avg_total_latency_s": 127.9356,
+      "avg_splade_latency_s": 10.5155,
+      "avg_reasoning_latency_s": 19.9718,
+      "avg_sql_gen_latency_s": 97.4478,
+      "avg_splade_recall": 0.8088,
+      "by_difficulty": {
+        "Easy": {
+          "n": 25,
+          "ex_hits": 13,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.52,
+          "latency": {
+            "splade": 10.8242,
+            "reasoning": 17.3574,
+            "sql_gen": 70.393,
+            "total_pipeline": 98.5762
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Medium": {
+          "n": 25,
+          "ex_hits": 13,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.52,
+          "latency": {
+            "splade": 10.2968,
+            "reasoning": 16.5698,
+            "sql_gen": 75.8908,
+            "total_pipeline": 102.7574
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Hard": {
+          "n": 25,
+          "ex_hits": 6,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.24,
+          "latency": {
+            "splade": 10.4672,
+            "reasoning": 24.3427,
+            "sql_gen": 61.2548,
+            "total_pipeline": 96.0648
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Extra (Nested Query)": {
+          "n": 25,
+          "ex_hits": 11,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.44,
+          "latency": {
+            "splade": 10.4738,
+            "reasoning": 21.6175,
+            "sql_gen": 182.2525,
+            "total_pipeline": 214.3439
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        }
+      }
+    },
+    "only_qd": {
+      "n_tests": 100,
+      "ex_rate_overall": 0.41,
+      "ex_hits": 41,
+      "ex_n_evaluated": 100,
+      "decomp_parse_rate": 0.7,
+      "avg_total_latency_s": 122.1322,
+      "avg_splade_latency_s": 0.0001,
+      "avg_reasoning_latency_s": 19.8646,
+      "avg_sql_gen_latency_s": 102.2674,
+      "avg_splade_recall": null,
+      "by_difficulty": {
+        "Easy": {
+          "n": 25,
+          "ex_hits": 11,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.44,
+          "latency": {
+            "splade": 0.0001,
+            "reasoning": 16.6671,
+            "sql_gen": 68.4576,
+            "total_pipeline": 85.125
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Medium": {
+          "n": 25,
+          "ex_hits": 14,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.56,
+          "latency": {
+            "splade": 0.0001,
+            "reasoning": 16.7811,
+            "sql_gen": 89.1132,
+            "total_pipeline": 105.8946
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Hard": {
+          "n": 25,
+          "ex_hits": 3,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.12,
+          "latency": {
+            "splade": 0.0001,
+            "reasoning": 24.4226,
+            "sql_gen": 69.9497,
+            "total_pipeline": 94.3725
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Extra (Nested Query)": {
+          "n": 25,
+          "ex_hits": 13,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.52,
+          "latency": {
+            "splade": 0.0001,
+            "reasoning": 21.5876,
+            "sql_gen": 181.5491,
+            "total_pipeline": 203.1369
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        }
+      }
+    },
+    "only_splade": {
+      "n_tests": 100,
+      "ex_rate_overall": 0.47,
+      "ex_hits": 47,
+      "ex_n_evaluated": 100,
+      "decomp_parse_rate": null,
+      "avg_total_latency_s": 70.0077,
+      "avg_splade_latency_s": 10.022,
+      "avg_reasoning_latency_s": 0.0,
+      "avg_sql_gen_latency_s": 59.9856,
+      "avg_splade_recall": 0.8088,
+      "by_difficulty": {
+        "Easy": {
+          "n": 25,
+          "ex_hits": 14,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.56,
+          "latency": {
+            "splade": 9.8966,
+            "reasoning": 0.0,
+            "sql_gen": 31.5158,
+            "total_pipeline": 41.4125
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Medium": {
+          "n": 25,
+          "ex_hits": 16,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.64,
+          "latency": {
+            "splade": 9.7304,
+            "reasoning": 0.0,
+            "sql_gen": 41.6416,
+            "total_pipeline": 51.372
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Hard": {
+          "n": 25,
+          "ex_hits": 8,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.32,
+          "latency": {
+            "splade": 10.3509,
+            "reasoning": 0.0,
+            "sql_gen": 65.1263,
+            "total_pipeline": 75.4774
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Extra (Nested Query)": {
+          "n": 25,
+          "ex_hits": 9,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.36,
+          "latency": {
+            "splade": 10.1101,
+            "reasoning": 0.0,
+            "sql_gen": 101.6588,
+            "total_pipeline": 111.7689
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        }
+      }
+    },
+    "baseline": {
+      "n_tests": 100,
+      "ex_rate_overall": 0.45,
+      "ex_hits": 45,
+      "ex_n_evaluated": 100,
+      "decomp_parse_rate": null,
+      "avg_total_latency_s": 89.5353,
+      "avg_splade_latency_s": 0.0001,
+      "avg_reasoning_latency_s": 0.0,
+      "avg_sql_gen_latency_s": 89.535,
+      "avg_splade_recall": null,
+      "by_difficulty": {
+        "Easy": {
+          "n": 25,
+          "ex_hits": 12,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.48,
+          "latency": {
+            "splade": 0.0001,
+            "reasoning": 0.0,
+            "sql_gen": 56.5462,
+            "total_pipeline": 56.5464
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Medium": {
+          "n": 25,
+          "ex_hits": 14,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.56,
+          "latency": {
+            "splade": 0.0001,
+            "reasoning": 0.0,
+            "sql_gen": 58.197,
+            "total_pipeline": 58.1972
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Hard": {
+          "n": 25,
+          "ex_hits": 6,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.24,
+          "latency": {
+            "splade": 0.0001,
+            "reasoning": 0.0,
+            "sql_gen": 65.2948,
+            "total_pipeline": 65.2951
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Extra (Nested Query)": {
+          "n": 25,
+          "ex_hits": 13,
+          "ex_n": 25,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.52,
+          "latency": {
+            "splade": 0.0001,
+            "reasoning": 0.0,
+            "sql_gen": 178.1021,
+            "total_pipeline": 178.1023
+          },
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        }
+      }
+    }
+  }
+}

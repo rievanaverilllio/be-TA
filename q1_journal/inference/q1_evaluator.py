@@ -7,7 +7,7 @@ Evaluator untuk kebutuhan data publikasi Jurnal Q1.
 Mengumpulkan data lengkap per-pipeline per-query:
   1. Per-stage latency  (SPLADE / Reasoning / SQL Gen / Total)
   2. SPLADE Retrieval Quality  (Table Recall, Column Recall@K)
-  3. CoT Reasoning Quality  (heuristic override, retry count, flags)
+  3. Query Decomp Reasoning Quality  (heuristic override, retry count, flags)
   4. SQL Self-Correction  (violation types, correction triggered)
   5. Execution Accuracy (EX)  via PostgreSQL
   6. Ablation Study: semua 4 mode dalam satu run
@@ -20,7 +20,7 @@ Output:
 Usage:
   python q1_evaluator.py                          # semua 4 mode, 60 tests (auto-resume)
   python q1_evaluator.py --test 1                 # satu test, semua mode
-  python q1_evaluator.py --mode cot_splade        # satu mode saja
+  python q1_evaluator.py --mode qd_splade        # satu mode saja
   python q1_evaluator.py --no-resume              # force re-run (tidak skip yang sudah ada)
   python q1_evaluator.py --fresh                  # hapus output lalu mulai dari awal
   python q1_evaluator.py --no-exec                # skip koneksi DB (EX = null)
@@ -46,9 +46,9 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 # Paths
 # =============================================================================
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-GROUNDTRUTH_PATH = PROJECT_ROOT / "test-growntruth" / "growntruth" / "growntruth_type.txt"
-INFERENCE_SCRIPT = PROJECT_ROOT / "resoning_and_inference" / "01-query_under_standing - cot resoning.py"
-RESULTS_DIR = PROJECT_ROOT / "q1_results"
+GROUNDTRUTH_PATH = PROJECT_ROOT / "test-growntruth" / "growntruth" / "growntruth_type_backup_100.txt"
+INFERENCE_SCRIPT = PROJECT_ROOT / "resoning_and_inference" / "01-query_under_standing - query decomp.py"
+RESULTS_DIR = Path(__file__).resolve().parent / "q1_results"
 
 # =============================================================================
 # PostgreSQL credentials (sama seperti api_server.py)
@@ -64,13 +64,13 @@ PG_SCHEMA   = os.environ.get("PG_SCHEMA",   "public")
 # =============================================================================
 # Mode definitions (4 ablation conditions)
 # =============================================================================
-ALL_MODES = ["cot_splade", "only_cot", "only_splade", "baseline"]
+ALL_MODES = ["qd_splade", "only_qd", "only_splade", "baseline"]
 
-MODE_FLAGS: Dict[str, Dict[str, bool]] = {
-    "cot_splade":  {"disable_splade": False, "disable_decomp": False},  # Full pipeline
-    "only_cot":    {"disable_splade": True,  "disable_decomp": False},  # CoT only (no SPLADE)
-    "only_splade": {"disable_splade": False, "disable_decomp": True},   # SPLADE only (no CoT)
-    "baseline":    {"disable_splade": True,  "disable_decomp": True},   # Neither
+MODE_FLAGS: Dict[str, Dict[str, Any]] = {
+    "qd_splade":      {"disable_splade": False, "decomp_mode": "llm"},
+    "only_qd":        {"disable_splade": True,  "decomp_mode": "llm"},
+    "only_splade":    {"disable_splade": False, "decomp_mode": "none"},
+    "baseline":       {"disable_splade": True,  "decomp_mode": "none"},
 }
 
 # =============================================================================
@@ -106,25 +106,31 @@ class EvalRecord:
 
     # SPLADE retrieval quality
     splade_candidate_count: int   = 0
-    table_recall_hit:       bool  = False   # semua gold tables ⊆ allowed_tables
-    col_recall_at_k:        float = 0.0     # fraksi gold columns di splade_candidates_raw
+    splade_recall:        Optional[float] = None     # fraksi gold columns di splade_candidates_raw
 
     # Gold SQL characteristics
-    join_needed_gold:      bool = False
-    nested_needed_gold:    bool = False
-    has_aggregation_gold:  bool = False
 
-    # CoT reasoning predictions
-    join_needed_pred:          bool  = False
-    nested_needed_pred:        bool  = False
-    nested_pattern_pred:       str   = "none"
-    advanced_aggregation_pred: bool  = False
-    heuristic_override_triggered: bool = False
-    reasoning_retry_count:     int   = 0
+
+
+
+    # Query Decomp reasoning predictions
+    decomp_parse_ok: Optional[bool] = None
+    prompt_tokens: int = 0
+    raw_sql: str = ""
+    n_steps: int = 0
+    steps: str = ""
+    sql_prompt: str = ""
+
+
+
+
+
+
+
 
     # SQL generation & self-correction
-    sql_initial_schema_valid:  bool  = False
-    self_correction_triggered: bool  = False
+
+
     schema_violation_count:    int   = 0
     schema_violation_types:    str   = ""    # pipe-separated strings
 
@@ -260,6 +266,14 @@ def _extract_columns_from_sql(sql: str) -> Set[str]:
     return cols
 
 
+def compute_column_recall(gold_sql: str, candidates: Sequence[str]) -> float:
+    gold_cols = _extract_columns_from_sql(gold_sql)
+    if not gold_cols:
+        return 1.0
+    cand_lower = {c.lower() for c in candidates}
+    matched = sum(1 for gc in gold_cols if gc in cand_lower)
+    return matched / len(gold_cols)
+
 # =============================================================================
 # PostgreSQL Execution
 # =============================================================================
@@ -370,13 +384,20 @@ def compute_execution_accuracy(
             match = None  # Both failed: undefined
         return gold_ok, pred_ok, match
 
-    gold_set = _rows_to_frozen_set(gold_rows)
-    pred_set = _rows_to_frozen_set(pred_rows)
-
-    if gold_set is None or pred_set is None:
-        return gold_ok, pred_ok, None
-
-    return gold_ok, pred_ok, (gold_set == pred_set)
+    has_order_by = "order by" in gold_sql.lower()
+    
+    if has_order_by:
+        def stringify_rows(rows):
+            return [tuple(str(v).strip().lower() if v is not None else "null" for v in row) for row in rows]
+        gold_list = stringify_rows(gold_rows)
+        pred_list = stringify_rows(pred_rows)
+        return gold_ok, pred_ok, (gold_list == pred_list)
+    else:
+        gold_set = _rows_to_frozen_set(gold_rows)
+        pred_set = _rows_to_frozen_set(pred_rows)
+        if gold_set is None or pred_set is None:
+            return gold_ok, pred_ok, None
+        return gold_ok, pred_ok, (gold_set == pred_set)
 
 
 # =============================================================================
@@ -403,198 +424,42 @@ def _load_inference_module(script_path: Path):
 # =============================================================================
 
 class _StageTimer:
-    """Thread-local (single-threaded here) container for per-stage timings."""
+    """Container for per-stage timings."""
     def __init__(self):
         self.reset()
 
     def reset(self):
         self.splade_latency_s:    float = 0.0
         self.reasoning_latency_s: float = 0.0
-        self.sql_gen_initial_latency_s: float = 0.0
-        self.sql_gen_correction_latency_s: float = 0.0
         self.sql_gen_latency_s:   float = 0.0
-        # Extra info captured during monkey-patched calls
-        self.reasoning_retry_count:      int  = 0
-        self.heuristic_override_triggered: bool = False
-        self.sql_initial_schema_valid:   bool = False
-        self.self_correction_triggered:  bool = False
-        self.schema_violations_captured: List[str] = []
 
 
 _timer = _StageTimer()
 
 
 def _patch_module(mod) -> None:
-    """
-    Monkey-patch the inference module to capture per-stage timing and
-    additional quality signals without modifying the source file.
-    """
-    # ── SPLADE ──────────────────────────────────────────────────────────────
-    _orig_splade = mod.get_splade_candidates
-
-    def _timed_splade(*args, **kwargs):
-        t0 = time.perf_counter()
-        result = _orig_splade(*args, **kwargs)
-        _timer.splade_latency_s = time.perf_counter() - t0
-        return result
-
-    mod.get_splade_candidates = _timed_splade
-
-    # ── Reasoning Trace ──────────────────────────────────────────────────────
-    _orig_reasoning = mod._build_reasoning_trace
-
-    def _timed_reasoning(*args, **kwargs):
-        t0 = time.perf_counter()
-        result = _orig_reasoning(*args, **kwargs)
-        _timer.reasoning_latency_s = time.perf_counter() - t0
-        return result
-
-    mod._build_reasoning_trace = _timed_reasoning
-
-    # (SQL Gen latency calculation is now derived from stream accumulation below)
-
-    # ── LLM Stream (Initial vs Correction SQL Gen) ───────────────────────────
-    _orig_stream = getattr(mod, "_stream_llm_text", None)
-    if _orig_stream:
-        def _timed_stream(*args, **kwargs):
-            t0 = time.perf_counter()
-            result = _orig_stream(*args, **kwargs)
-            duration = time.perf_counter() - t0
-
-            prompt = args[0] if len(args) > 0 else kwargs.get("prompt", "")
-            # Heuristic to detect if this is SQL generation prompt
-            if "Return one complete SQL statement ending with ';'" in prompt:
-                if _timer.sql_gen_initial_latency_s == 0.0:
-                    _timer.sql_gen_initial_latency_s = duration
-                else:
-                    _timer.sql_gen_correction_latency_s += duration
-            return result
-        mod._stream_llm_text = _timed_stream
-
-    # ── Heuristic Override Detection ─────────────────────────────────────────
-    # We wrap _normalize_reasoning_trace to detect if heuristic override fired.
-    _orig_normalize = mod._normalize_reasoning_trace
-
-    def _patched_normalize(trace, *, candidates, candidate_tables, limit, query=""):
-        result = _orig_normalize(
-            trace,
-            candidates=candidates,
-            candidate_tables=candidate_tables,
-            limit=limit,
-            query=query,
-        )
-        # Heuristic override: LLM returned nested_pattern=none or nested_needed=False,
-        # but after normalization nested_needed=True with a non-none pattern.
-        llm_nested = bool(trace.get("nested_needed"))
-        llm_pattern = str(trace.get("nested_pattern") or "none").strip()
-        final_nested = bool(result.get("nested_needed"))
-        final_pattern = str(result.get("nested_pattern") or "none").strip()
-
-        if final_nested and not llm_nested and llm_pattern in ("none", ""):
-            _timer.heuristic_override_triggered = True
-        elif final_nested and final_pattern != "none" and llm_pattern in ("none", ""):
-            _timer.heuristic_override_triggered = True
-        return result
-
-    mod._normalize_reasoning_trace = _patched_normalize
-
-    # ── Schema Validation Self-Correction ────────────────────────────────────
-    # Wrap validate_sql_schema_against_db_sql to capture first-pass validity.
-    _orig_validate = mod.validate_sql_schema_against_db_sql
-    _first_validate_done = [False]
-
-    def _patched_validate(sql):
-        is_valid, violations = _orig_validate(sql)
-        if not _first_validate_done[0]:
-            _first_validate_done[0] = True
-            _timer.sql_initial_schema_valid = is_valid
-            _timer.schema_violations_captured = list(violations or [])
-            if not is_valid:
-                _timer.self_correction_triggered = True
-        return is_valid, violations
-
-    mod.validate_sql_schema_against_db_sql = _patched_validate
-
-    # Keep reference to reset the first_validate flag between queries
-    mod.__q1_first_validate_done__ = _first_validate_done
+    pass
 
 
-def _reset_for_query(mod) -> None:
-    """Reset all timer state before each query run."""
-    _timer.reset()
-    if hasattr(mod, "__q1_first_validate_done__"):
-        mod.__q1_first_validate_done__[0] = False
-
-
-# =============================================================================
-# Reasoning Retry Count Capture
-# =============================================================================
-
-def _count_reasoning_retries(reasoning_trace_raw: str) -> int:
-    """
-    Estimate reasoning retry count from the raw trace.
-    The `_build_reasoning_trace` retries up to 3 times.
-    Since we can't easily instrument the loop without source changes,
-    we detect this heuristically: if reasoning_trace is None (returned None),
-    it implies all 3 attempts failed → count=3. Otherwise 0 (success on first try).
-    For intermediate retries, we can't distinguish without deeper patching.
-    Returns 0 (success first try) or 3 (all failed/fallback).
-    """
-    # If the raw trace is non-empty JSON → at least one attempt succeeded
-    if reasoning_trace_raw and reasoning_trace_raw.strip().startswith("{"):
-        return 0
-    # Fallback triggered = all attempts failed
-    return 3
-
-
-# =============================================================================
-# Retrieval Quality Metrics
-# =============================================================================
-
-def compute_table_recall(gold_sql: str, allowed_tables: List[str]) -> bool:
-    """True if ALL tables used in gold_sql are present in allowed_tables."""
-    gold_tables = _extract_tables_from_sql(gold_sql)
-    if not gold_tables:
-        return True  # vacuously true
-    allowed_set = {t.lower() for t in (allowed_tables or [])}
-    return gold_tables.issubset(allowed_set)
-
-
-def compute_column_recall(gold_sql: str, splade_candidates_raw: List[str]) -> float:
-    """
-    Fraction of qualified columns (table.col) in gold_sql that appear in
-    SPLADE candidates (before key-column augmentation).
-    """
-    gold_cols = _extract_columns_from_sql(gold_sql)
-    if not gold_cols:
-        return 1.0  # vacuously 1.0
-    splade_set = {c.lower() for c in (splade_candidates_raw or [])}
-    hits = sum(1 for c in gold_cols if c in splade_set)
-    return round(hits / len(gold_cols), 4)
-
-
-# =============================================================================
-# Core: run one (item, mode) pair
-# =============================================================================
 
 def run_single(
     mod,
     item: GroundTruthItem,
     mode: str,
     *,
-    top_k: int = 20,
+    top_k: int = 10,
     top_k_tables: int = 5,
     limit: int = 10,
-    reasoning_max_tokens: int = 512,
-    sql_max_tokens: int = 512,
-    ctx: int = 8192,
+    reasoning_max_tokens: int = 2048,
+    sql_max_tokens: int = 2048,
+    ctx: int = 16384,
     enable_exec: bool = True,
 ) -> EvalRecord:
     """Run inference for one test item in one mode and collect all Q1 metrics."""
 
     flags = MODE_FLAGS[mode]
     disable_splade = flags["disable_splade"]
-    disable_decomp = flags["disable_decomp"]
+    decomp_mode = flags["decomp_mode"]
 
     rec = EvalRecord(
         test_id=item.test_id,
@@ -605,12 +470,9 @@ def run_single(
     )
 
     # ── Gold SQL analysis ────────────────────────────────────────────────────
-    rec.join_needed_gold     = _sql_has_join(item.gold_sql)
-    rec.nested_needed_gold   = _sql_has_subquery(item.gold_sql)
-    rec.has_aggregation_gold = _sql_has_aggregation(item.gold_sql)
 
     # ── Reset monkey-patch state ─────────────────────────────────────────────
-    _reset_for_query(mod)
+
 
     # ── Run inference ────────────────────────────────────────────────────────
     mod.__dict__["_llm_ctx"] = ctx
@@ -621,13 +483,11 @@ def run_single(
             item.question,
             top_k=top_k,
             top_k_tables=top_k_tables,
-            limit=limit,
             reasoning_max_tokens=reasoning_max_tokens,
             sql_max_tokens=sql_max_tokens,
-            include_desc=True,
             use_vector_store=True,
             disable_splade=disable_splade,
-            disable_decomp=disable_decomp,
+            decomp_mode=decomp_mode,
             emit_step_trace=False,
             step_printer=None,
         )
@@ -641,39 +501,27 @@ def run_single(
     rec.total_latency_s = time.perf_counter() - t_total_start
 
     # ── Stage latencies ──────────────────────────────────────────────────────
-    rec.splade_latency_s    = round(_timer.splade_latency_s,    4)
-    rec.reasoning_latency_s = round(_timer.reasoning_latency_s, 4)
-    rec.sql_gen_initial_latency_s = round(_timer.sql_gen_initial_latency_s, 4)
-    rec.sql_gen_correction_latency_s = round(_timer.sql_gen_correction_latency_s, 4)
-    rec.sql_gen_latency_s   = round(rec.sql_gen_initial_latency_s + rec.sql_gen_correction_latency_s, 4)
+    lat = result.get("latensi", {})
+    rec.splade_latency_s    = round(lat.get("splade", 0.0), 4)
+    rec.reasoning_latency_s = round(lat.get("reasoning", 0.0), 4)
+    rec.sql_gen_latency_s   = round(lat.get("sql", 0.0), 4)
     rec.total_latency_s     = round(rec.total_latency_s,        4)
 
     # ── SPLADE retrieval quality ─────────────────────────────────────────────
     splade_raw     = result.get("splade_candidates_raw", [])
     allowed_tables = result.get("allowed_tables", [])
     rec.splade_candidate_count = len(splade_raw)
-    rec.table_recall_hit       = compute_table_recall(item.gold_sql, allowed_tables)
-    rec.col_recall_at_k        = compute_column_recall(item.gold_sql, splade_raw)
+    rec.splade_recall = compute_column_recall(item.gold_sql, result.get("columns_for_sql", [])) if not flags["disable_splade"] else None
 
-    # ── CoT reasoning flags ──────────────────────────────────────────────────
+    # ── Query Decomp reasoning flags ──────────────────────────────────────────────────
     trace = result.get("reasoning_trace") or {}
-    rec.join_needed_pred          = bool(trace.get("join_needed", False))
-    rec.nested_needed_pred        = bool(trace.get("nested_needed", False))
-    rec.nested_pattern_pred       = str(trace.get("nested_pattern") or "none")
-    rec.advanced_aggregation_pred = bool(trace.get("advanced_aggregation_needed", False))
-    rec.heuristic_override_triggered = _timer.heuristic_override_triggered
-
-    # Reasoning retry count heuristic
-    reasoning_raw = result.get("reasoning_trace_raw", "")
-    rec.reasoning_retry_count = _count_reasoning_retries(reasoning_raw)
-    # If fallback was used (reasoning_trace is default dict with query as intent)
-    if not result.get("reasoning_trace") or not trace.get("intent", "").strip():
-        rec.reasoning_retry_count = 3  # all attempts exhausted
-
-    # ── SQL self-correction ──────────────────────────────────────────────────
-    rec.sql_initial_schema_valid  = _timer.sql_initial_schema_valid
-    rec.self_correction_triggered = _timer.self_correction_triggered
-    violations = _timer.schema_violations_captured or result.get("schema_violations") or []
+    rec.decomp_parse_ok = result.get("decomp_parse_ok")
+    rec.raw_sql = result.get("raw_sql", "")
+    rec.prompt_tokens = result.get('prompt_tokens', 0)
+    rec.n_steps = result.get('n_steps', 0)
+    rec.steps = str(result.get('steps', []))
+    rec.sql_prompt = result.get('sql_prompt', '')
+    violations = result.get("schema_violations") or []
     rec.schema_violation_count    = len(violations)
     # Extract unique violation types (first keyword of each violation message)
     viol_types = set()
@@ -692,6 +540,8 @@ def run_single(
             viol_types.add("unbalanced_parentheses")
         elif v.lower().startswith("empty"):
             viol_types.add("empty_sql")
+        elif v.lower().startswith("postgresql error"):
+            viol_types.add("postgresql_execution_error")
         else:
             viol_types.add("other")
     rec.schema_violation_types = "|".join(sorted(viol_types)) if viol_types else ""
@@ -717,12 +567,15 @@ CSV_COLUMNS = [
     "test_id", "mode", "difficulty_type", "nl_query", "gold_sql", "pred_sql",
     "splade_latency_s", "reasoning_latency_s", "sql_gen_initial_latency_s", 
     "sql_gen_correction_latency_s", "sql_gen_latency_s", "total_latency_s",
-    "splade_candidate_count", "table_recall_hit", "col_recall_at_k",
-    "join_needed_gold", "nested_needed_gold", "has_aggregation_gold",
-    "join_needed_pred", "nested_needed_pred", "nested_pattern_pred",
-    "advanced_aggregation_pred", "heuristic_override_triggered",
-    "reasoning_retry_count",
-    "sql_initial_schema_valid", "self_correction_triggered",
+    "splade_candidate_count", "splade_recall",
+
+    
+    "decomp_parse_ok", "n_steps", "steps", "prompt_tokens", "raw_sql", "sql_prompt", 
+    
+
+
+
+
     "schema_violation_count", "schema_violation_types",
     "pred_sql_exec_ok", "gold_sql_exec_ok", "execution_match",
     "error",
@@ -776,18 +629,54 @@ def compute_summary(records: List[EvalRecord]) -> Dict[str, Any]:
 
         by_diff: Dict[str, Dict[str, Any]] = {}
         for r in recs:
-            d = by_diff.setdefault(r.difficulty_type, {"n": 0, "ex_hits": 0, "ex_n": 0})
+            d = by_diff.setdefault(r.difficulty_type, {
+                "n": 0, "ex_hits": 0, "ex_n": 0,
+                "lat_splade": [], "lat_reasoning": [], "lat_sql_gen": [], "lat_total": [],
+                "pg_errors": 0, "schema_errors": 0,
+            })
             d["n"] += 1
             if r.execution_match is not None:
                 d["ex_n"] += 1
                 if r.execution_match is True:
                     d["ex_hits"] += 1
+            
+            d["lat_splade"].append(r.splade_latency_s)
+            d["lat_reasoning"].append(r.reasoning_latency_s)
+            d["lat_sql_gen"].append(r.sql_gen_latency_s)
+            if r.total_latency_s > 0:
+                d["lat_total"].append(r.total_latency_s)
+            
+            if "postgresql_execution_error" in r.schema_violation_types:
+                d["pg_errors"] += 1
+            if r.schema_violation_count > 0 and "postgresql_execution_error" not in r.schema_violation_types:
+                d["schema_errors"] += 1
 
         for d_stats in by_diff.values():
+            n_d = d_stats["n"]
             d_stats["ex_rate"] = round(d_stats["ex_hits"] / d_stats["ex_n"], 4) if d_stats["ex_n"] else None
+            
+            def _avg(lst):
+                return round(sum(lst)/len(lst), 4) if lst else None
+            
+            d_stats["latency"] = {
+                "splade": _avg(d_stats["lat_splade"]),
+                "reasoning": _avg(d_stats["lat_reasoning"]),
+                "sql_gen": _avg(d_stats["lat_sql_gen"]),
+                "total_pipeline": _avg(d_stats["lat_total"]),
+            }
+            # Clean up raw lists
+            for k in ["lat_splade", "lat_reasoning", "lat_sql_gen", "lat_total"]:
+                del d_stats[k]
+                
+            d_stats["pg_error_rate"] = round(d_stats["pg_errors"] / n_d, 4) if n_d else 0.0
+            d_stats["schema_error_rate"] = round(d_stats["schema_errors"] / n_d, 4) if n_d else 0.0
 
         latencies = [r.total_latency_s for r in recs if r.total_latency_s > 0]
-        schema_ok = [r for r in recs if r.sql_initial_schema_valid]
+        parse_recs = [r for r in recs if r.decomp_parse_ok is not None]
+        parse_rate = round(sum(1 for r in parse_recs if r.decomp_parse_ok) / len(parse_recs), 4) if parse_recs else None
+
+        splade_recalls = [r.splade_recall for r in recs if r.splade_recall is not None]
+        avg_splade_recall = round(sum(splade_recalls) / len(splade_recalls), 4) if splade_recalls else None
 
         summary["by_mode"][mode] = {
             "n_tests": n,
@@ -795,21 +684,15 @@ def compute_summary(records: List[EvalRecord]) -> Dict[str, Any]:
             "ex_rate_overall": round(ex_hits / n_ex, 4) if n_ex else None,
             "ex_hits": ex_hits,
             "ex_n_evaluated": n_ex,
+            # Query Decomp Parse Rate
+            "decomp_parse_rate": parse_rate,
             # Latency
             "avg_total_latency_s": round(sum(latencies) / len(latencies), 4) if latencies else None,
             "avg_splade_latency_s": round(sum(r.splade_latency_s for r in recs) / n, 4),
             "avg_reasoning_latency_s": round(sum(r.reasoning_latency_s for r in recs) / n, 4),
-            "avg_sql_gen_initial_latency_s": round(sum(r.sql_gen_initial_latency_s for r in recs) / n, 4),
-            "avg_sql_gen_correction_latency_s": round(sum(r.sql_gen_correction_latency_s for r in recs) / n, 4),
             "avg_sql_gen_latency_s": round(sum(r.sql_gen_latency_s for r in recs) / n, 4),
-            # Schema validity
-            "schema_initial_valid_rate": round(len(schema_ok) / n, 4) if n else None,
-            "self_correction_rate": round(sum(1 for r in recs if r.self_correction_triggered) / n, 4),
             # Retrieval quality
-            "avg_table_recall_hit": round(sum(1 for r in recs if r.table_recall_hit) / n, 4),
-            "avg_col_recall_at_k": round(sum(r.col_recall_at_k for r in recs) / n, 4),
-            # Heuristic override
-            "heuristic_override_rate": round(sum(1 for r in recs if r.heuristic_override_triggered) / n, 4),
+            "avg_splade_recall": avg_splade_recall,
             # Per difficulty
             "by_difficulty": by_diff,
         }
@@ -840,6 +723,79 @@ def read_done_keys(jsonl_path: Path) -> Set[Tuple[int, str]]:
 
 
 # =============================================================================
+# Combined TXT report (difficulty + ground truth + answers of all modes)
+# =============================================================================
+
+def _load_mode_records(out_dir: Path, mode: str) -> Dict[int, Dict[str, Any]]:
+    """Load latest record per test_id from {out_dir}/{mode}/test_growntruth_type_{mode}.jsonl."""
+    path = out_dir / mode / f"test_growntruth_type_{mode}.jsonl"
+    recs: Dict[int, Dict[str, Any]] = {}
+    if not path.exists():
+        return recs
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+            recs[int(obj["test_id"])] = obj
+        except Exception:
+            continue
+    return recs
+
+
+def all_modes_complete(items: List[GroundTruthItem], modes: List[str], out_dir: Path) -> bool:
+    """True jika semua test pada semua mode sudah punya record di JSONL."""
+    for mode in modes:
+        recs = _load_mode_records(out_dir, mode)
+        if any(it.test_id not in recs for it in items):
+            return False
+    return True
+
+
+def write_combined_txt(
+    items: List[GroundTruthItem],
+    modes: List[str],
+    out_dir: Path,
+    out_path: Optional[Path] = None,
+) -> Path:
+    """Gabungkan label kesulitan, ground truth, dan jawaban semua mode ke satu file txt."""
+    out_path = out_path or (out_dir / "q1_combined_all_modes.txt")
+    mode_recs = {m: _load_mode_records(out_dir, m) for m in modes}
+
+    def _ex(r: Optional[Dict[str, Any]]) -> str:
+        if r is None:
+            return "N/A"
+        m = r.get("execution_match")
+        return "N/A" if m is None else ("MATCH" if m else "MISMATCH")
+
+    lines: List[str] = []
+    lines.append(f"# Combined Q1 Results - generated {datetime.now():%Y-%m-%d %H:%M:%S}")
+    lines.append(f"# Modes: {', '.join(modes)}")
+    lines.append("")
+    current_type = None
+    for it in sorted(items, key=lambda x: x.test_id):
+        if it.difficulty_type != current_type:
+            current_type = it.difficulty_type
+            lines.append(f"=== {current_type} ===")
+            lines.append("")
+        lines.append(f"TEST {it.test_id:03d}")
+        lines.append(f"difficulty: {it.difficulty_type}")
+        lines.append(f"question: {it.question}")
+        lines.append(f"ground_truth: {it.gold_sql}")
+        for m in modes:
+            r = mode_recs[m].get(it.test_id)
+            pred = (r.get("pred_sql") if r else "") or "(no answer)"
+            lines.append(f"[{m}] ({_ex(r)}): {pred}")
+            if r and r.get("error"):
+                lines.append(f"[{m}] error: {r['error']}")
+        lines.append("")
+
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+    return out_path
+
+
+# =============================================================================
 # Main
 # =============================================================================
 
@@ -852,7 +808,7 @@ def main() -> int:
         "--mode",
         type=str,
         default=None,
-        help="Run only this mode (cot_splade / only_cot / only_splade / baseline). "
+        help="Run only this mode (qd_splade / only_qd / only_splade / baseline). "
              "Default: semua 4 mode.",
     )
     parser.add_argument(
@@ -861,12 +817,12 @@ def main() -> int:
         default=0,
         help="Jalankan satu test_id saja (0 = semua).",
     )
-    parser.add_argument("--top_k",              type=int, default=20)
+    parser.add_argument("--top_k",              type=int, default=10)
     parser.add_argument("--top_k_tables",       type=int, default=5)
     parser.add_argument("--limit",              type=int, default=10)
-    parser.add_argument("--reasoning_max_tokens", type=int, default=512)
+    parser.add_argument("--reasoning_max_tokens", type=int, default=1024)
     parser.add_argument("--sql_max_tokens",     type=int, default=512)
-    parser.add_argument("--ctx",               type=int, default=8192)
+    parser.add_argument("--ctx",               type=int, default=16384)
     parser.add_argument(
         "--no-exec",
         action="store_true",
@@ -883,6 +839,17 @@ def main() -> int:
         "--fresh",
         action="store_true",
         help="Hapus semua output files lalu mulai dari awal (implies --no-resume).",
+    )
+    parser.add_argument(
+        "--query",
+        type=str,
+        default=None,
+        help="Jalankan evaluasi berdasarkan text pertanyaan",
+    )
+    parser.add_argument(
+        "--print-json",
+        action="store_true",
+        help="Print final JSON ke stdout (tanpa progress bar/logging berlebih)",
     )
     parser.add_argument(
         "--out-dir",
@@ -902,12 +869,26 @@ def main() -> int:
     parser.add_argument(
         "--extra",  action="store_true", help="Only Extra (Nested Query) tests"
     )
+    parser.add_argument(
+        "--merge-only", dest="merge_only", action="store_true",
+        help="Tidak menjalankan inferensi; hanya buat q1_combined_all_modes.txt dari JSONL yang ada.",
+    )
     args = parser.parse_args()
 
     modes_to_run = ALL_MODES if args.mode is None else [args.mode]
     if args.mode is not None and args.mode not in MODE_FLAGS:
+        if args.print_json:
+            print(json.dumps({"error": f"Unknown mode: {args.mode}"}))
+            return 1
         print(f"[ERROR] Unknown mode: {args.mode}. Choose from: {ALL_MODES}")
         return 1
+
+    if args.print_json:
+        # Redirect all standard prints to stderr, so stdout only has our final JSON
+        original_stdout = sys.stdout
+        sys.stdout = sys.stderr
+    else:
+        original_stdout = sys.stdout
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -930,8 +911,39 @@ def main() -> int:
     if args.test:
         items = [i for i in items if i.test_id == args.test]
         if not items:
+            # Maybe it's in the backup 100 file?
+            backup_path = Path(args.growntruth).parent / "growntruth_type_backup_100.txt"
+            if backup_path.exists():
+                backup_items = parse_groundtruth(backup_path)
+                items = [i for i in backup_items if i.test_id == args.test]
+
+    # Filter by query (dynamic eval)
+    if args.query:
+        q_lower = args.query.strip().lower()
+        matched = [i for i in items if i.question.strip().lower() == q_lower]
+        if not matched:
+            backup_path = Path(args.growntruth).parent / "growntruth_type_backup_100.txt"
+            if backup_path.exists():
+                backup_items = parse_groundtruth(backup_path)
+                matched = [i for i in backup_items if i.question.strip().lower() == q_lower]
+        if not matched:
+            print(json.dumps({"error": f"Query '{args.query}' tidak ditemukan di groundtruth."}))
+            return 1
+        items = [matched[0]]
+        args.test = items[0].test_id
+        # Force no resume to run it fresh
+        args.no_resume = True
+        if not items:
             print(f"[ERROR] TEST {args.test:02d} not found in ground truth.")
             return 1
+
+    if args.merge_only:
+        if all_modes_complete(items, modes_to_run, out_dir):
+            print(f"[MERGE] Combined TXT: {write_combined_txt(items, modes_to_run, out_dir)}")
+        else:
+            print("[MERGE] Belum semua test/mode selesai; membuat file dengan data yang tersedia.")
+            print(f"[MERGE] Combined TXT: {write_combined_txt(items, modes_to_run, out_dir)}")
+        return 0
 
     print(f"[Q1 Evaluator] Ground truth: {len(items)} tests")
     print(f"[Q1 Evaluator] Modes: {modes_to_run}")
@@ -1033,7 +1045,7 @@ def main() -> int:
             print(f"\n{'='*60}")
             print(f"  MODE: {mode.upper()}")
             print(f"  disable_splade={MODE_FLAGS[mode]['disable_splade']}, "
-                  f"disable_decomp={MODE_FLAGS[mode]['disable_decomp']}")
+                  f"decomp_mode={MODE_FLAGS[mode]['decomp_mode']}")
             print(f"{'='*60}")
 
             for item in items:
@@ -1065,10 +1077,8 @@ def main() -> int:
                 ex_str = "?" if rec.execution_match is None else ("✓" if rec.execution_match else "✗")
                 print(f"         SQL: {rec.pred_sql[:80]}")
                 print(f"         EX={ex_str}  "
-                      f"schema_ok={rec.sql_initial_schema_valid}  "
-                      f"correction={rec.self_correction_triggered}  "
-                      f"t_total={rec.total_latency_s:.2f}s  "
-                      f"heuristic_override={rec.heuristic_override_triggered}")
+                      f"decomp_ok={rec.decomp_parse_ok}  "
+                      f"t_total={rec.total_latency_s:.2f}s")
                 if rec.error:
                     print(f"         ERROR: {rec.error}")
 
@@ -1101,23 +1111,36 @@ def main() -> int:
         for mode, stats in summary["by_mode"].items():
             ex_rate = stats.get("ex_rate_overall")
             ex_str  = f"{ex_rate*100:.1f}%" if ex_rate is not None else "N/A"
-            schema_rate = stats.get("schema_initial_valid_rate")
-            schema_str  = f"{schema_rate*100:.1f}%" if schema_rate is not None else "N/A"
-            correction_rate = stats.get("self_correction_rate", 0)
+            parse_rate = stats.get("decomp_parse_rate")
+            parse_str  = f"{parse_rate*100:.1f}%" if parse_rate is not None else "N/A"
+            rec_val = stats.get("avg_splade_recall")
+            rec_str = f"{rec_val*100:.1f}%" if rec_val is not None else "N/A"
+
             print(f"\n  [{mode.upper()}]")
             print(f"    EX Rate              : {ex_str}  ({stats['ex_hits']}/{stats['ex_n_evaluated']} evaluated)")
-            print(f"    Schema Valid (1st)   : {schema_str}")
-            print(f"    Self-Correction Rate : {correction_rate*100:.1f}%")
-            print(f"    Heuristic Override   : {stats.get('heuristic_override_rate',0)*100:.1f}%")
-            print(f"    Table Recall Hit     : {stats.get('avg_table_recall_hit',0)*100:.1f}%")
-            print(f"    Col Recall@K         : {stats.get('avg_col_recall_at_k',0)*100:.1f}%")
+            print(f"    Decomp Parse Rate    : {parse_str}")
+            print(f"    SPLADE Column Recall : {rec_str}")
             print(f"    Avg Latency (total)  : {stats.get('avg_total_latency_s') or 'N/A'}s")
     else:
         print("\n[Q1 Evaluator] No records collected.")
 
+    # Combined TXT: hanya dibuat jika semua test di semua mode sudah selesai
+    if not args.query and all_modes_complete(items, modes_to_run, out_dir):
+        combined = write_combined_txt(items, modes_to_run, out_dir)
+        print(f"\n[Q1 Evaluator] Semua selesai → combined TXT: {combined}")
+    else:
+        print("\n[Q1 Evaluator] Belum semua test/mode selesai — combined TXT dilewati.")
+
     print(f"\n[Q1 Evaluator] DONE")
     if all_records:
         print(f"  Results saved in : {out_dir}/")
+
+    if args.print_json and all_records:
+        # Tulis JSON raw dari record ke original_stdout (untuk dipakai FE)
+        # Gunakan list comprehension dengan asdict agar serialize-able
+        out_list = [asdict(r) for r in all_records]
+        original_stdout.write(json.dumps(out_list, ensure_ascii=False) + "\n")
+        original_stdout.flush()
 
     return 0
 

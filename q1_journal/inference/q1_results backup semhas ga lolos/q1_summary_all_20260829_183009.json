@@ -1,0 +1,342 @@
+{
+  "generated_at": "2026-08-30 15:35:33",
+  "total_records": 185,
+  "by_mode": {
+    "qd_splade": {
+      "n_tests": 60,
+      "ex_rate_overall": 0.55,
+      "ex_hits": 33,
+      "ex_n_evaluated": 60,
+      "avg_total_latency_s": 1351.6276,
+      "avg_splade_latency_s": 16.9102,
+      "avg_reasoning_latency_s": 373.3569,
+      "avg_sql_gen_initial_latency_s": 500.3394,
+      "avg_sql_gen_correction_latency_s": 460.7007,
+      "avg_sql_gen_latency_s": 961.0401,
+      "schema_initial_valid_rate": 0.8167,
+      "self_correction_rate": 0.1833,
+      "avg_table_recall_hit": 1.0,
+      "avg_col_recall_at_k": 0.9467,
+      "heuristic_override_rate": 0.2,
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "ex_hits": 8,
+          "ex_n": 15,
+          "corrections": 2,
+          "pg_errors": 0,
+          "schema_errors": 2,
+          "ex_rate": 0.5333,
+          "latency": {
+            "splade": 10.3216,
+            "reasoning": 286.7357,
+            "sql_init": 452.0781,
+            "sql_corr": 262.7626,
+            "sql_gen_total": 714.8407,
+            "total_pipeline": 1012.0407
+          },
+          "self_correction_rate": 0.1333,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.1333
+        },
+        "Medium": {
+          "n": 15,
+          "ex_hits": 8,
+          "ex_n": 15,
+          "corrections": 1,
+          "pg_errors": 0,
+          "schema_errors": 1,
+          "ex_rate": 0.5333,
+          "latency": {
+            "splade": 22.8516,
+            "reasoning": 431.5197,
+            "sql_init": 510.6883,
+            "sql_corr": 323.1493,
+            "sql_gen_total": 833.8376,
+            "total_pipeline": 1288.7885
+          },
+          "self_correction_rate": 0.0667,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0667
+        },
+        "Hard": {
+          "n": 15,
+          "ex_hits": 9,
+          "ex_n": 15,
+          "corrections": 4,
+          "pg_errors": 0,
+          "schema_errors": 4,
+          "ex_rate": 0.6,
+          "latency": {
+            "splade": 17.492,
+            "reasoning": 371.5843,
+            "sql_init": 531.8989,
+            "sql_corr": 652.2099,
+            "sql_gen_total": 1184.1088,
+            "total_pipeline": 1573.3969
+          },
+          "self_correction_rate": 0.2667,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.2667
+        },
+        "Extra (Nested Query)": {
+          "n": 15,
+          "ex_hits": 8,
+          "ex_n": 15,
+          "corrections": 4,
+          "pg_errors": 0,
+          "schema_errors": 4,
+          "ex_rate": 0.5333,
+          "latency": {
+            "splade": 16.9755,
+            "reasoning": 403.588,
+            "sql_init": 506.6921,
+            "sql_corr": 604.6812,
+            "sql_gen_total": 1111.3732,
+            "total_pipeline": 1532.2843
+          },
+          "self_correction_rate": 0.2667,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.2667
+        }
+      }
+    },
+    "only_qd": {
+      "n_tests": 5,
+      "ex_rate_overall": 0.2,
+      "ex_hits": 1,
+      "ex_n_evaluated": 5,
+      "avg_total_latency_s": 2277.1022,
+      "avg_splade_latency_s": 0.0,
+      "avg_reasoning_latency_s": 491.1578,
+      "avg_sql_gen_initial_latency_s": 759.9704,
+      "avg_sql_gen_correction_latency_s": 1025.6926,
+      "avg_sql_gen_latency_s": 1785.663,
+      "schema_initial_valid_rate": 1.0,
+      "self_correction_rate": 0.0,
+      "avg_table_recall_hit": 1.0,
+      "avg_col_recall_at_k": 0.8,
+      "heuristic_override_rate": 1.0,
+      "by_difficulty": {
+        "Extra (Nested Query)": {
+          "n": 5,
+          "ex_hits": 1,
+          "ex_n": 5,
+          "corrections": 0,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.2,
+          "latency": {
+            "splade": 0.0,
+            "reasoning": 491.1578,
+            "sql_init": 759.9704,
+            "sql_corr": 1025.6926,
+            "sql_gen_total": 1785.663,
+            "total_pipeline": 2277.1022
+          },
+          "self_correction_rate": 0.0,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        }
+      }
+    },
+    "only_splade": {
+      "n_tests": 60,
+      "ex_rate_overall": 0.6333,
+      "ex_hits": 38,
+      "ex_n_evaluated": 60,
+      "avg_total_latency_s": 675.0939,
+      "avg_splade_latency_s": 11.2359,
+      "avg_reasoning_latency_s": 0.0,
+      "avg_sql_gen_initial_latency_s": 458.7232,
+      "avg_sql_gen_correction_latency_s": 205.0158,
+      "avg_sql_gen_latency_s": 663.739,
+      "schema_initial_valid_rate": 0.9833,
+      "self_correction_rate": 0.0167,
+      "avg_table_recall_hit": 1.0,
+      "avg_col_recall_at_k": 0.9467,
+      "heuristic_override_rate": 0.0,
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "ex_hits": 12,
+          "ex_n": 15,
+          "corrections": 0,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.8,
+          "latency": {
+            "splade": 14.7172,
+            "reasoning": 0.0,
+            "sql_init": 462.0001,
+            "sql_corr": 87.0507,
+            "sql_gen_total": 549.0508,
+            "total_pipeline": 563.8826
+          },
+          "self_correction_rate": 0.0,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Medium": {
+          "n": 15,
+          "ex_hits": 10,
+          "ex_n": 15,
+          "corrections": 1,
+          "pg_errors": 0,
+          "schema_errors": 1,
+          "ex_rate": 0.6667,
+          "latency": {
+            "splade": 10.0466,
+            "reasoning": 0.0,
+            "sql_init": 440.6446,
+            "sql_corr": 162.5941,
+            "sql_gen_total": 603.2388,
+            "total_pipeline": 613.4357
+          },
+          "self_correction_rate": 0.0667,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0667
+        },
+        "Hard": {
+          "n": 15,
+          "ex_hits": 8,
+          "ex_n": 15,
+          "corrections": 0,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.5333,
+          "latency": {
+            "splade": 10.232,
+            "reasoning": 0.0,
+            "sql_init": 444.9519,
+            "sql_corr": 240.5149,
+            "sql_gen_total": 685.4668,
+            "total_pipeline": 695.837
+          },
+          "self_correction_rate": 0.0,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Extra (Nested Query)": {
+          "n": 15,
+          "ex_hits": 8,
+          "ex_n": 15,
+          "corrections": 0,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.5333,
+          "latency": {
+            "splade": 9.9478,
+            "reasoning": 0.0,
+            "sql_init": 487.2961,
+            "sql_corr": 329.9036,
+            "sql_gen_total": 817.1997,
+            "total_pipeline": 827.2204
+          },
+          "self_correction_rate": 0.0,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        }
+      }
+    },
+    "baseline": {
+      "n_tests": 60,
+      "ex_rate_overall": 0.6167,
+      "ex_hits": 37,
+      "ex_n_evaluated": 60,
+      "avg_total_latency_s": 400.0256,
+      "avg_splade_latency_s": 0.0,
+      "avg_reasoning_latency_s": 0.0,
+      "avg_sql_gen_initial_latency_s": 277.6891,
+      "avg_sql_gen_correction_latency_s": 122.1983,
+      "avg_sql_gen_latency_s": 399.8873,
+      "schema_initial_valid_rate": 0.9833,
+      "self_correction_rate": 0.0167,
+      "avg_table_recall_hit": 1.0,
+      "avg_col_recall_at_k": 0.9833,
+      "heuristic_override_rate": 0.0,
+      "by_difficulty": {
+        "Easy": {
+          "n": 15,
+          "ex_hits": 12,
+          "ex_n": 15,
+          "corrections": 0,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.8,
+          "latency": {
+            "splade": 0.0,
+            "reasoning": 0.0,
+            "sql_init": 206.8435,
+            "sql_corr": 0.0,
+            "sql_gen_total": 206.8435,
+            "total_pipeline": 206.9515
+          },
+          "self_correction_rate": 0.0,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Medium": {
+          "n": 15,
+          "ex_hits": 11,
+          "ex_n": 15,
+          "corrections": 0,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.7333,
+          "latency": {
+            "splade": 0.0,
+            "reasoning": 0.0,
+            "sql_init": 196.5685,
+            "sql_corr": 151.2081,
+            "sql_gen_total": 347.7766,
+            "total_pipeline": 347.927
+          },
+          "self_correction_rate": 0.0,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Hard": {
+          "n": 15,
+          "ex_hits": 9,
+          "ex_n": 15,
+          "corrections": 0,
+          "pg_errors": 0,
+          "schema_errors": 0,
+          "ex_rate": 0.6,
+          "latency": {
+            "splade": 0.0,
+            "reasoning": 0.0,
+            "sql_init": 326.1546,
+            "sql_corr": 40.4135,
+            "sql_gen_total": 366.5681,
+            "total_pipeline": 366.6793
+          },
+          "self_correction_rate": 0.0,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0
+        },
+        "Extra (Nested Query)": {
+          "n": 15,
+          "ex_hits": 5,
+          "ex_n": 15,
+          "corrections": 1,
+          "pg_errors": 0,
+          "schema_errors": 1,
+          "ex_rate": 0.3333,
+          "latency": {
+            "splade": 0.0,
+            "reasoning": 0.0,
+            "sql_init": 381.1896,
+            "sql_corr": 297.1714,
+            "sql_gen_total": 678.3611,
+            "total_pipeline": 678.5447
+          },
+          "self_correction_rate": 0.0667,
+          "pg_error_rate": 0.0,
+          "schema_error_rate": 0.0667
+        }
+      }
+    }
+  }
+}

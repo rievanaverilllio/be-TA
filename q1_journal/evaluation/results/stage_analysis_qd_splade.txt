@@ -1,0 +1,406 @@
+======================================================================
+  Stage Analysis — SPLADE & Query Decomposition
+======================================================================
+
+======================================================================
+  PART A — SPLADE Retrieval Performance
+======================================================================
+
+  Mengevaluasi SPLADE sebagai tahap schema retrieval (top-k kolom kandidat).
+  Gold kolom/tabel di-resolve terhadap db.sql (termasuk kolom unqualified), sehingga
+  berbeda dari `splade_recall` bawaan yang bernilai 1.0 untuk Gold tanpa prefix tabel.
+  Kolom kandidat diturunkan dari blok skema pada sql_prompt yang benar-benar dilihat LLM.
+  Query dengan Gold tanpa kolom/tabel terresolve (mis. COUNT(*)) dikeluarkan dari recall.
+
+  ----------------------------------------------------------------------
+  Mode: QD_SPLADE
+  ----------------------------------------------------------------------
+  Difficulty              n    ColRecall  TblRecall  ColPrec   ColFullHit  TblFullHit  AvgCand  LegacyRec 
+  --------------------------------------------------------------------------------------------------------
+  Easy                    25   0.8640     1.0000     0.2040    72.00%      100.00%     10.00    1.0000    
+  Medium                  25   0.6593     0.9600     0.1800    28.00%      92.00%      10.00    0.7993    
+  Hard                    25   0.5313     0.9800     0.1560    16.00%      96.00%      10.00    0.7120    
+  Extra (Nested Query)    25   0.5287     0.9800     0.1760    16.00%      96.00%      10.00    0.7240    
+  ALL                     100  0.6458     0.9800     0.1790    33.00%      96.00%      10.00    0.8088    
+
+  CARA MEMBACA TABEL (per kolom):
+    n          : jumlah pertanyaan pada kategori tersebut.
+    ColRecall  : rata-rata (kolom Gold yang ada di skema prompt / seluruh kolom Gold). 1.0 = semua
+                 kolom yang dibutuhkan terambil SPLADE. Makin tinggi makin baik.
+    TblRecall  : sama seperti ColRecall tetapi untuk tabel.
+    ColPrec    : rata-rata (kolom kandidat yang dipakai Gold / seluruh kolom kandidat). Rendah wajar
+                 karena SPLADE sengaja mengambil top-10 kolom (banyak yang tidak dipakai).
+    ColFullHit : % pertanyaan di mana SEMUA kolom Gold terambil (ukuran paling ketat).
+    TblFullHit : % pertanyaan di mana SEMUA tabel Gold terambil.
+    AvgCand    : rata-rata jumlah kolom kandidat di prompt (k=10).
+    LegacyRec  : metrik `splade_recall` lama dari q1_evaluator (hanya kolom ber-prefix tabel;
+                 Gold tanpa prefix dianggap 1.0, jadi cenderung terlalu optimis).
+    Contoh: ColRecall 0.65 & ColFullHit 33% = rata-rata 65% kolom Gold terambil, tetapi hanya 1 dari 3
+    pertanyaan yang kolomnya lengkap.
+
+  Dampak kelengkapan retrieval terhadap Execution Accuracy (EX):
+  (EX Rate = % query yang hasil eksekusi SQL prediksi sama dengan SQL Gold. Membandingkan EX saat
+   retrieval lengkap vs tidak lengkap; jika selisihnya besar, retrieval adalah bottleneck.)
+  Kondisi                                     n     EX Rate   
+  ------------------------------------------------------------
+  Seluruh kolom Gold terambil                 33    60.61%    
+  Ada kolom Gold yang terlewat                67    34.33%    
+  (Dibaca: jika EX saat retrieval lengkap jauh lebih tinggi, retrieval SPLADE adalah bottleneck.)
+
+  Kolom Gold yang paling sering terlewat (SPLADE miss):
+    - employee_data.emp_id                             42x
+    - employee_data.first_name                         23x
+    - training_and_development.employee_id             10x
+    - employee_data.business_unit                      9x
+    - training_and_development.id                      8x
+    - employee_data.department_type                    7x
+    - employee_engagement.id                           5x
+    - employee_data.state                              4x
+
+  ----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+  ----------------------------------------------------------------------
+  Difficulty              n    ColRecall  TblRecall  ColPrec   ColFullHit  TblFullHit  AvgCand  LegacyRec 
+  --------------------------------------------------------------------------------------------------------
+  Easy                    25   0.8640     1.0000     0.2040    72.00%      100.00%     10.00    1.0000    
+  Medium                  25   0.6593     0.9600     0.1800    28.00%      92.00%      10.00    0.7993    
+  Hard                    25   0.5313     0.9800     0.1560    16.00%      96.00%      10.00    0.7120    
+  Extra (Nested Query)    25   0.5287     0.9800     0.1760    16.00%      96.00%      10.00    0.7240    
+  ALL                     100  0.6458     0.9800     0.1790    33.00%      96.00%      10.00    0.8088    
+
+  CARA MEMBACA TABEL (per kolom):
+    n          : jumlah pertanyaan pada kategori tersebut.
+    ColRecall  : rata-rata (kolom Gold yang ada di skema prompt / seluruh kolom Gold). 1.0 = semua
+                 kolom yang dibutuhkan terambil SPLADE. Makin tinggi makin baik.
+    TblRecall  : sama seperti ColRecall tetapi untuk tabel.
+    ColPrec    : rata-rata (kolom kandidat yang dipakai Gold / seluruh kolom kandidat). Rendah wajar
+                 karena SPLADE sengaja mengambil top-10 kolom (banyak yang tidak dipakai).
+    ColFullHit : % pertanyaan di mana SEMUA kolom Gold terambil (ukuran paling ketat).
+    TblFullHit : % pertanyaan di mana SEMUA tabel Gold terambil.
+    AvgCand    : rata-rata jumlah kolom kandidat di prompt (k=10).
+    LegacyRec  : metrik `splade_recall` lama dari q1_evaluator (hanya kolom ber-prefix tabel;
+                 Gold tanpa prefix dianggap 1.0, jadi cenderung terlalu optimis).
+    Contoh: ColRecall 0.65 & ColFullHit 33% = rata-rata 65% kolom Gold terambil, tetapi hanya 1 dari 3
+    pertanyaan yang kolomnya lengkap.
+
+  Dampak kelengkapan retrieval terhadap Execution Accuracy (EX):
+  (EX Rate = % query yang hasil eksekusi SQL prediksi sama dengan SQL Gold. Membandingkan EX saat
+   retrieval lengkap vs tidak lengkap; jika selisihnya besar, retrieval adalah bottleneck.)
+  Kondisi                                     n     EX Rate   
+  ------------------------------------------------------------
+  Seluruh kolom Gold terambil                 33    66.67%    
+  Ada kolom Gold yang terlewat                67    37.31%    
+  (Dibaca: jika EX saat retrieval lengkap jauh lebih tinggi, retrieval SPLADE adalah bottleneck.)
+
+  Kolom Gold yang paling sering terlewat (SPLADE miss):
+    - employee_data.emp_id                             42x
+    - employee_data.first_name                         23x
+    - training_and_development.employee_id             10x
+    - employee_data.business_unit                      9x
+    - training_and_development.id                      8x
+    - employee_data.department_type                    7x
+    - employee_engagement.id                           5x
+    - employee_data.state                              4x
+
+  ----------------------------------------------------------------------
+  Efisiensi Konteks Skema (SPLADE vs Full Schema / Baseline)
+  ----------------------------------------------------------------------
+  Mode            AvgCols   AvgTables  AvgPromptTok  AvgPromptChars  Reduksi Kolom 
+  ---------------------------------------------------------------------------------
+  qd_splade       10.00     1.99       91.02         429.59          87.65%        
+  only_qd         81.00     6.00       322.74        1470.40         0.00%         
+  only_splade     10.00     1.99       70.08         338.15          87.65%        
+  baseline        81.00     6.00       301.80        1378.96         0.00%         
+
+  CARA MEMBACA: AvgCols/AvgTables = rata-rata jumlah kolom/tabel yang ditampilkan ke LLM pada prompt SQL;
+  AvgPromptTok = rata-rata token prompt SQL generation (tidak termasuk token tahap reasoning QD);
+  AvgPromptChars = panjang karakter prompt; Reduksi Kolom = 1 - (AvgCols mode / AvgCols baseline).
+  Baseline memakai seluruh skema, sehingga reduksi positif berarti SPLADE mempersempit konteks.
+
+  ----------------------------------------------------------------------
+  Latensi Tahap SPLADE (detik)
+  ----------------------------------------------------------------------
+  Mode            Difficulty              Mean      Median    P95       
+  ----------------------------------------------------------------------
+  qd_splade       Easy                    10.82     10.75     12.05     
+  qd_splade       Medium                  10.30     10.29     10.75     
+  qd_splade       Hard                    10.47     10.53     10.62     
+  qd_splade       Extra (Nested Query)    10.47     10.53     10.95     
+  qd_splade       ALL                     10.52     10.48     10.95     
+  only_splade     Easy                    9.90      9.84      10.14     
+  only_splade     Medium                  9.73      9.74      10.00     
+  only_splade     Hard                    10.35     10.43     11.23     
+  only_splade     Extra (Nested Query)    10.11     10.13     10.44     
+  only_splade     ALL                     10.02     9.85      10.72     
+
+  CARA MEMBACA: waktu (detik) tahap retrieval SPLADE saja (field splade_latency_s). Median = nilai tengah,
+  P95 = 95% query selesai dalam waktu ini atau lebih cepat. Mean jauh di atas Median berarti ada outlier lambat.
+
+  ----------------------------------------------------------------------
+  Kontribusi SPLADE terhadap EX (paired, McNemar exact)
+  ----------------------------------------------------------------------
+
+  [QD + SPLADE vs QD Only (efek SPLADE, dengan QD)]
+  Difficulty              EX kontrol  EX metode   Delta     Perbaikan  Regresi  p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    44.00%      52.00%      +8.00pp   6          4        0.7539   
+  Medium                  56.00%      52.00%      -4.00pp   2          3        1.0000   
+  Hard                    12.00%      24.00%      +12.00pp  4          1        0.3750   
+  Extra (Nested Query)    52.00%      44.00%      -8.00pp   4          6        0.7539   
+  ALL                     41.00%      43.00%      +2.00pp   16         14       0.8555   
+
+  [SPLADE Only vs Baseline (efek SPLADE, tanpa QD)]
+  Difficulty              EX kontrol  EX metode   Delta     Perbaikan  Regresi  p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    48.00%      56.00%      +8.00pp   6          4        0.7539   
+  Medium                  56.00%      64.00%      +8.00pp   3          1        0.6250   
+  Hard                    24.00%      32.00%      +8.00pp   4          2        0.6875   
+  Extra (Nested Query)    52.00%      36.00%      -16.00pp  4          8        0.3877   
+  ALL                     45.00%      47.00%      +2.00pp   17         15       0.8601   
+
+  CARA MEMBACA TABEL:
+    EX kontrol : EX Rate konfigurasi TANPA metode yang diuji (pembanding).
+    EX metode  : EX Rate konfigurasi DENGAN metode yang diuji.
+    Delta      : EX metode - EX kontrol dalam poin persentase (pp). Positif = metode membantu.
+    Perbaikan  : jumlah query yang salah di kontrol tetapi benar di metode.
+    Regresi    : jumlah query yang benar di kontrol tetapi salah di metode.
+    p-value    : uji McNemar exact pada Perbaikan vs Regresi. p < 0.05 = perbedaan signifikan secara statistik;
+                 p >= 0.05 = selisih bisa terjadi karena kebetulan (n per kategori hanya 25, uji lemah).
+    Perbaikan = kontrol salah, metode SPLADE benar; Regresi = kontrol benar, metode SPLADE salah.
+
+======================================================================
+  PART B — Query Decomposition Performance
+======================================================================
+
+  Mengevaluasi Query Decomposition (QD) sebagai tahap reasoning yang menghasilkan langkah-langkah
+  (Steps) bagi SQL generator. Mode berbasis QD: qd_splade & only_qd.
+  Grounding Tabel/Kolom = fraksi tabel/kolom Gold yang disebut pada teks langkah (heuristik leksikal,
+  snake_case dinormalisasi ke spasi); ini proksi keselarasan langkah dengan skema, bukan ground truth.
+
+  ----------------------------------------------------------------------
+  Mode: QD_SPLADE
+  ----------------------------------------------------------------------
+  Difficulty              n    ParseRate  AvgSteps  AvgWords  TblGround  ColGround  ReasonLat(s) EX|parse ok 
+  -----------------------------------------------------------------------------------------------------------
+  Easy                    25   48.00%     1.00      7.12      0.8333     0.6000     17.36        58.33%      
+  Medium                  25   72.00%     1.56      10.20     0.7778     0.4306     16.57        66.67%      
+  Hard                    25   64.00%     1.84      14.88     0.7812     0.4417     24.34        31.25%      
+  Extra (Nested Query)    25   96.00%     2.56      19.72     0.8542     0.4528     21.62        45.83%      
+  ALL                     100  70.00%     1.74      12.98     0.8143     0.4698     19.97        50.00%      
+
+  CARA MEMBACA TABEL (per kolom):
+    n            : jumlah pertanyaan pada kategori tersebut.
+    ParseRate    : % keluaran LLM tahap QD yang berhasil di-parse menjadi daftar langkah (decomp_parse_ok).
+                   Jika gagal, SQL generator berjalan tanpa blok Steps.
+    AvgSteps     : rata-rata jumlah langkah hasil dekomposisi (hanya dari parse yang berhasil terisi).
+    AvgWords     : rata-rata jumlah kata pada seluruh langkah (proksi panjang/detail reasoning).
+    TblGround    : rata-rata fraksi tabel Gold yang disebut di teks langkah (heuristik kata kunci).
+    ColGround    : rata-rata fraksi kolom Gold yang disebut di teks langkah (heuristik kata kunci).
+    ReasonLat(s) : rata-rata waktu tahap QD dalam detik.
+    EX|parse ok  : EX Rate hanya pada query yang parse-nya berhasil.
+    Catatan: Grounding hanya proksi; langkah bisa benar secara makna walau tidak menyebut nama kolom persis.
+
+  EX jika parse OK     : 50.00% (n=70)
+  EX jika parse GAGAL  : 26.67% (n=30)
+  EX jika ColGround >= 0.5 : 58.14% (n=43)
+  EX jika ColGround <  0.5 : 37.04% (n=27)
+  Korelasi Spearman (jumlah langkah vs #tabel+#kolom Gold): 0.0451
+
+  ----------------------------------------------------------------------
+  Mode: ONLY_QD
+  ----------------------------------------------------------------------
+  Difficulty              n    ParseRate  AvgSteps  AvgWords  TblGround  ColGround  ReasonLat(s) EX|parse ok 
+  -----------------------------------------------------------------------------------------------------------
+  Easy                    25   48.00%     1.00      7.12      0.8333     0.6000     16.67        33.33%      
+  Medium                  25   72.00%     1.56      10.20     0.7778     0.4306     16.78        66.67%      
+  Hard                    25   64.00%     1.84      14.88     0.7812     0.4417     24.42        18.75%      
+  Extra (Nested Query)    25   96.00%     2.56      19.72     0.8542     0.4528     21.59        54.17%      
+  ALL                     100  70.00%     1.74      12.98     0.8143     0.4698     19.86        45.71%      
+
+  CARA MEMBACA TABEL (per kolom):
+    n            : jumlah pertanyaan pada kategori tersebut.
+    ParseRate    : % keluaran LLM tahap QD yang berhasil di-parse menjadi daftar langkah (decomp_parse_ok).
+                   Jika gagal, SQL generator berjalan tanpa blok Steps.
+    AvgSteps     : rata-rata jumlah langkah hasil dekomposisi (hanya dari parse yang berhasil terisi).
+    AvgWords     : rata-rata jumlah kata pada seluruh langkah (proksi panjang/detail reasoning).
+    TblGround    : rata-rata fraksi tabel Gold yang disebut di teks langkah (heuristik kata kunci).
+    ColGround    : rata-rata fraksi kolom Gold yang disebut di teks langkah (heuristik kata kunci).
+    ReasonLat(s) : rata-rata waktu tahap QD dalam detik.
+    EX|parse ok  : EX Rate hanya pada query yang parse-nya berhasil.
+    Catatan: Grounding hanya proksi; langkah bisa benar secara makna walau tidak menyebut nama kolom persis.
+
+  EX jika parse OK     : 45.71% (n=70)
+  EX jika parse GAGAL  : 30.00% (n=30)
+  EX jika ColGround >= 0.5 : 44.19% (n=43)
+  EX jika ColGround <  0.5 : 48.15% (n=27)
+  Korelasi Spearman (jumlah langkah vs #tabel+#kolom Gold): 0.0451
+
+  ----------------------------------------------------------------------
+  Overhead QD (latensi & token prompt) vs kontrol tanpa QD
+  ----------------------------------------------------------------------
+  Pasangan                        ReasonLat(s) TotalLat QD  TotalLat ctrl PromptTok QD  PromptTok ctrl 
+  -----------------------------------------------------------------------------------------------------
+  qd_splade vs only_splade        19.97        127.94       70.01         91.02         70.08          
+  only_qd vs baseline             19.86        122.13       89.54         322.74        301.80         
+
+  CARA MEMBACA: ReasonLat = rata-rata waktu tahap QD; TotalLat QD/ctrl = rata-rata total latensi pipeline
+  dengan/tanpa QD (detik); PromptTok QD/ctrl = rata-rata token prompt SQL generation dengan/tanpa blok Steps.
+  Selisih TotalLat menunjukkan biaya waktu QD; selisih PromptTok menunjukkan tambahan konteks dari Steps.
+
+  ----------------------------------------------------------------------
+  Kontribusi QD terhadap EX (paired, McNemar exact)
+  ----------------------------------------------------------------------
+
+  [QD + SPLADE vs SPLADE Only (efek QD, dengan SPLADE)]
+  Difficulty              EX kontrol  EX metode   Delta     Perbaikan  Regresi  p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    56.00%      52.00%      -4.00pp   0          1        1.0000   
+  Medium                  64.00%      52.00%      -12.00pp  0          3        0.2500   
+  Hard                    32.00%      24.00%      -8.00pp   0          2        0.5000   
+  Extra (Nested Query)    36.00%      44.00%      +8.00pp   4          2        0.6875   
+  ALL                     47.00%      43.00%      -4.00pp   4          8        0.3877   
+
+  [QD Only vs Baseline (efek QD, tanpa SPLADE)]
+  Difficulty              EX kontrol  EX metode   Delta     Perbaikan  Regresi  p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    48.00%      44.00%      -4.00pp   0          1        1.0000   
+  Medium                  56.00%      56.00%      +0.00pp   2          2        1.0000   
+  Hard                    24.00%      12.00%      -12.00pp  0          3        0.2500   
+  Extra (Nested Query)    52.00%      52.00%      +0.00pp   5          5        1.0000   
+  ALL                     45.00%      41.00%      -4.00pp   7          11       0.4807   
+
+  CARA MEMBACA TABEL:
+    EX kontrol : EX Rate konfigurasi TANPA metode yang diuji (pembanding).
+    EX metode  : EX Rate konfigurasi DENGAN metode yang diuji.
+    Delta      : EX metode - EX kontrol dalam poin persentase (pp). Positif = metode membantu.
+    Perbaikan  : jumlah query yang salah di kontrol tetapi benar di metode.
+    Regresi    : jumlah query yang benar di kontrol tetapi salah di metode.
+    p-value    : uji McNemar exact pada Perbaikan vs Regresi. p < 0.05 = perbedaan signifikan secara statistik;
+                 p >= 0.05 = selisih bisa terjadi karena kebetulan (n per kategori hanya 25, uji lemah).
+    Perbaikan = kontrol salah, metode QD benar; Regresi = kontrol benar, metode QD salah.
+
+======================================================================
+  PART C — Perbandingan SPLADE vs QD
+======================================================================
+
+  Membandingkan kontribusi SPLADE dan QD secara langsung. Empat konfigurasi:
+    baseline    = tanpa SPLADE, tanpa QD (pembanding)
+    only_splade = hanya SPLADE
+    only_qd     = hanya QD
+    qd_splade   = SPLADE + QD (pipeline penuh)
+  Sumber EX dari JSONL inferensi; EM/F1/Schema dari evaluasi_q1_all_modes_detail.csv.
+
+  [Easy]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           48.00%        56.00%        44.00%        52.00%        
+  EM Rate                           52.00%        60.00%        48.00%        56.00%        
+  Component F1 (rata-rata/query)    0.8394        0.8933        0.8336        0.8853        
+  Schema Valid                      72.00%        92.00%        72.00%        92.00%        
+  Total Latensi (s)                 56.55         41.41         85.12         98.58         
+  Prompt Token (SQL gen)            299.84        61.52         311.72        73.40         
+
+  [Medium]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           56.00%        64.00%        56.00%        52.00%        
+  EM Rate                           12.00%        20.00%        16.00%        12.00%        
+  Component F1 (rata-rata/query)    0.6772        0.7263        0.6976        0.6748        
+  Schema Valid                      72.00%        68.00%        80.00%        64.00%        
+  Total Latensi (s)                 58.20         51.37         105.89        102.76        
+  Prompt Token (SQL gen)            299.04        69.00         316.40        86.36         
+
+  [Hard]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           24.00%        32.00%        12.00%        24.00%        
+  EM Rate                           8.00%         4.00%         4.00%         0.00%         
+  Component F1 (rata-rata/query)    0.5813        0.5744        0.5143        0.5366        
+  Schema Valid                      72.00%        44.00%        72.00%        44.00%        
+  Total Latensi (s)                 65.30         75.48         94.37         96.06         
+  Prompt Token (SQL gen)            305.40        76.96         328.72        100.28        
+
+  [Extra (Nested Query)]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           52.00%        36.00%        52.00%        44.00%        
+  EM Rate                           28.00%        16.00%        28.00%        32.00%        
+  Component F1 (rata-rata/query)    0.7518        0.6724        0.7904        0.6947        
+  Schema Valid                      96.00%        72.00%        88.00%        68.00%        
+  Total Latensi (s)                 178.10        111.77        203.14        214.34        
+  Prompt Token (SQL gen)            302.92        72.84         334.12        104.04        
+
+  [ALL]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           45.00%        47.00%        41.00%        43.00%        
+  EM Rate                           25.00%        25.00%        24.00%        25.00%        
+  Component F1 (rata-rata/query)    0.7124        0.7166        0.7090        0.6979        
+  Schema Valid                      78.00%        69.00%        78.00%        67.00%        
+  Total Latensi (s)                 89.54         70.01         122.13        127.94        
+  Prompt Token (SQL gen)            301.80        70.08         322.74        91.02         
+
+  CARA MEMBACA: setiap blok = satu kategori kesulitan; kolom = konfigurasi. Bandingkan baris yang sama
+  antar kolom. EX = hasil eksekusi sama dengan Gold; EM = seluruh komponen SQL identik dengan Gold;
+  F1 = rata-rata F1 komponen SQL per query; Schema Valid = SQL hanya memakai tabel/kolom yang ada.
+
+  ----------------------------------------------------------------------
+  Kontribusi Masing-masing Metode terhadap Baseline (delta EX, poin persentase)
+  ----------------------------------------------------------------------
+  Difficulty              SPLADE     QD         SPLADE+QD   Aditif (S+Q)  Sinergi   
+  ----------------------------------------------------------------------------------
+  Easy                    +8.00      -4.00      +4.00       +4.00         -0.00     
+  Medium                  +8.00      +0.00      -4.00       +8.00         -12.00    
+  Hard                    +8.00      -12.00     +0.00       -4.00         +4.00     
+  Extra (Nested Query)    -16.00     +0.00      -8.00       -16.00        +8.00     
+  ALL                     +2.00      -4.00      -2.00       -2.00         +0.00     
+
+  CARA MEMBACA: SPLADE = EX only_splade - EX baseline; QD = EX only_qd - EX baseline; SPLADE+QD =
+  EX qd_splade - EX baseline. Aditif = SPLADE + QD (hasil jika efeknya saling menjumlah). Sinergi =
+  SPLADE+QD - Aditif: positif = kombinasi lebih baik dari jumlah efek tunggal (saling melengkapi);
+  negatif = tumpang tindih/saling mengganggu.
+
+  ----------------------------------------------------------------------
+  Head-to-Head: SPLADE Only vs QD Only (paired McNemar, EX)
+  ----------------------------------------------------------------------
+  Difficulty              EX SPLADE  EX QD     Delta     SPLADE saja  QD saja   p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    56.00%     44.00%    +12.00pp  7            4         0.5488   
+  Medium                  64.00%     56.00%    +8.00pp   4            2         0.6875   
+  Hard                    32.00%     12.00%    +20.00pp  6            1         0.1250   
+  Extra (Nested Query)    36.00%     52.00%    -16.00pp  4            8         0.3877   
+  ALL                     47.00%     41.00%    +6.00pp   21           15        0.4050   
+
+  CARA MEMBACA: Delta = EX SPLADE - EX QD (positif = SPLADE lebih baik). 'SPLADE saja' = jumlah query
+  yang benar hanya di SPLADE Only; 'QD saja' = benar hanya di QD Only. p < 0.05 = beda signifikan.
+
+  ----------------------------------------------------------------------
+  Komplementaritas: query yang benar (EX) pada tiap kombinasi metode
+  ----------------------------------------------------------------------
+    Benar di SPLADE & QD (keduanya)                               : 26
+    Benar hanya di SPLADE                                         : 21
+    Benar hanya di QD                                             : 15
+    Salah di SPLADE & QD                                          : 38
+    Salah di baseline, benar di SPLADE ATAU QD                    : 22
+      ...dan juga benar di pipeline penuh                         : 14
+    Oracle (benar di salah satu dari SPLADE/QD/penuh/baseline)    : 68
+
+  CARA MEMBACA: jika 'hanya di SPLADE' dan 'hanya di QD' sama-sama > 0, kedua metode memperbaiki query
+  yang berbeda (saling melengkapi). Oracle = batas atas EX bila selalu memilih konfigurasi terbaik per query.
+
+  ----------------------------------------------------------------------
+  Ringkasan Metrik Tahap: SPLADE (retrieval) vs QD (reasoning)
+  ----------------------------------------------------------------------
+  Aspek                                   SPLADE (only_splade)                    QD (only_qd)                    
+  ----------------------------------------------------------------------------------------------------------------
+  Kualitas tahap (utama)                  ColRecall 0.6458                        ParseRate 70.00%                
+  Kualitas tahap (pendukung)              TblRecall 0.9800                        ColGround 0.4698                
+  Latensi tahap (s)                       10.02                                   19.86                           
+  Total latensi pipeline (s)              70.01                                   122.13                          
+  EX Rate                                 47.00%                                  41.00%                          
+  EX saat tahap sukses                    66.67% (retrieval lengkap)              45.71% (parse OK)               
+  EX saat tahap gagal                     37.31% (ada kolom terlewat)             30.00% (parse gagal)            
+
+  CARA MEMBACA: baris 'EX saat tahap sukses/gagal' menunjukkan seberapa besar keberhasilan tiap tahap
+  memengaruhi hasil akhir; selisih sukses vs gagal yang besar = tahap tersebut penentu kualitas.
+

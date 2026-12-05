@@ -1,4 +1,0 @@
-﻿mode,difficulty,n,micro_f1,micro_precision,micro_recall,ex_rate,ex_hits,ex_total,ex_errors,schema_rate,avg_runtime_s,table_f1,sel_f1,joinon_f1,where_f1,group_f1,order_f1,limit_f1
-baseline,Easy,15,0.4026,0.3483,0.4769,0.7333,11,15,0,0.9333,982.703,0.7556,0.2667,0.0,0.0667,0.0,0.0667,0.5333
-baseline,Medium,9,0.6667,0.5714,0.8,0.5556,5,9,0,1.0,600.77,0.8519,0.6667,0.4444,0.2222,0.0,0.1111,0.3333
-baseline,ALL,24,0.5115,0.4408,0.6091,0.6667,16,24,0,0.9583,839.478,0.7917,0.4167,0.1667,0.125,0.0,0.0833,0.4583

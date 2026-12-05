@@ -22,8 +22,12 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 REASONING_MODULE_PATH = (
-    BASE_DIR / "resoning_and_inference" / "01-query_under_standing - cot resoning.py"
+    BASE_DIR / "resoning_and_inference" / "01-query_under_standing - query decomp.py"
 )
+if not REASONING_MODULE_PATH.exists():
+    REASONING_MODULE_PATH = (
+        BASE_DIR / "resoning_and_inference" / "01-query_under_standing - cot resoning.py"
+    )
 
 
 def load_reasoning_module():
@@ -91,9 +95,18 @@ def main():
         sys.exit(1)
 
     query: str = params.get("query", "")
+    mode: str = params.get("mode", "qd_splade")
     top_k: int = params.get("top_k", 10)
     limit: int = params.get("limit", 5)
     use_vector_store: bool = params.get("use_vector_store", True)
+
+    mode_flags = {
+        "qd_splade":   {"disable_splade": False, "decomp_mode": "llm"},
+        "only_qd":     {"disable_splade": True,  "decomp_mode": "llm"},
+        "only_splade": {"disable_splade": False, "decomp_mode": "none"},
+        "baseline":    {"disable_splade": True,  "decomp_mode": "none"},
+    }
+    flags = mode_flags.get(mode, mode_flags["qd_splade"])
 
     if not query.strip():
         print(json.dumps({"status": "error", "error": "Query kosong"}))
@@ -121,14 +134,23 @@ def main():
     sys.stderr.flush()
 
     try:
-        result = module.ask(
-            query=query,
-            top_k=top_k,
-            limit=limit,
-            use_vector_store=use_vector_store,
-        )
+        import inspect
+        ask_sig = inspect.signature(module.ask)
+        ask_kwargs = {
+            "query": query,
+            "top_k": top_k,
+            "use_vector_store": use_vector_store,
+        }
+        if "limit" in ask_sig.parameters:
+            ask_kwargs["limit"] = limit
+        if "disable_splade" in ask_sig.parameters:
+            ask_kwargs["disable_splade"] = flags["disable_splade"]
+        if "decomp_mode" in ask_sig.parameters:
+            ask_kwargs["decomp_mode"] = flags["decomp_mode"]
+
+        result = module.ask(**ask_kwargs)
         # Tulis hasil ke stdout sebagai JSON
-        print(json.dumps({"status": "ok", "result": result}, ensure_ascii=False))
+        print(json.dumps({"status": "ok", "mode": mode, "result": result}, ensure_ascii=False))
         sys.stdout.flush()
     except Exception as e:
         print(json.dumps({

@@ -466,7 +466,7 @@ def main() -> int:
     parser.add_argument("--splade-no-table-desc-in-col", action="store_true")
     parser.add_argument("--static-rules", action="store_true")
     parser.add_argument("--no-store", action="store_true")
-    parser.add_argument("--ctx", type=int, default=8192)
+    parser.add_argument("--ctx", type=int, default=16384)
     parser.add_argument("--disable-splade", action="store_true", help="Bypass splade dan gunakan seluruh schema")
     parser.add_argument("--disable-decomp", action="store_true", help="Bypass reasoning trace dan gunakan dummy neutral trace")
     parser.add_argument(
@@ -480,7 +480,7 @@ def main() -> int:
         default=None,
         help=(
             "Label eksperimen untuk dicatat di output record. "
-            "Contoh: --mode cot_splade | --mode only_cot | --mode only_splade | --mode baseline. "
+            "Contoh: --mode qd_splade | --mode only_qd | --mode only_splade | --mode baseline. "
             "Jika tidak diisi, akan diturunkan otomatis dari flag disable-splade/disable-decomp."
         ),
     )
@@ -512,9 +512,9 @@ def main() -> int:
     # Turunkan mode label otomatis jika tidak diisi
     if args.mode is None:
         if not args.disable_splade and not args.disable_decomp:
-            args.mode = "cot_splade"       # Kondisi 4: Full pipeline (SPLADE + CoT)
+            args.mode = "qd_splade"       # Kondisi 4: Full pipeline (SPLADE + CoT)
         elif args.disable_splade and not args.disable_decomp:
-            args.mode = "only_cot"         # Kondisi 1: Hanya CoT, tanpa SPLADE
+            args.mode = "only_qd"         # Kondisi 1: Hanya CoT, tanpa SPLADE
         elif not args.disable_splade and args.disable_decomp:
             args.mode = "only_splade"      # Kondisi 2: Hanya SPLADE, tanpa CoT
         else:

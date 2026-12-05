@@ -29,7 +29,7 @@ python q1_journal/inference/q1_evaluator.py
 ### Flag Berguna (Opsional)
 - `--fresh` : Menghapus riwayat output evaluasi sebelumnya sebelum memulai yang baru.
 - `--resume` : Jika sebelumnya proses terhenti (misal mati lampu atau `Ctrl+C`), gunakan flag ini agar script melanjutkan evaluasi dari test yang belum dikerjakan.
-- `--mode <nama_mode>` : Menjalankan satu mode spesifik saja (Pilihan: `cot_splade`, `only_cot`, `only_splade`, `baseline`).
+- `--mode <nama_mode>` : Menjalankan satu mode spesifik saja (Pilihan: `qd_splade`, `only_qd`, `only_splade`, `baseline`).
 - `--test <id_soal>` : Menjalankan evaluasi khusus untuk satu soal saja (misal: `--test 56`).
 - `--no-exec` : Mengabaikan uji PostgreSQL. Gunakan ini jika database sedang offline (nilai EX akan menjadi `N/A`).
 - `--easy`, `--medium`, `--hard`, `--extra` : Menjalankan evaluasi spesifik untuk tingkat kesulitan tertentu.
@@ -70,16 +70,16 @@ results/
 ├── ablation_comparison.txt          <-- Tabel Perbandingan Utama (Taruh di Bab Hasil Evaluasi Skripsi/Jurnal)
 ├── deep_error_analysis_all.txt      <-- Gabungan seluruh error analisis
 │
-├── cot_splade/                      <-- (Folder per-mode eksperimen)
-│   ├── deep_error_analysis_cot_splade.txt   <-- Analisis kesalahan khusus mode ini
-│   ├── evaluasi_q1_cot_splade.txt           <-- Laporan naratif lengkap (F1 per clause, EX, dll)
-│   ├── evaluasi_q1_detail_cot_splade.csv    <-- Buka di Excel! Raw data untuk 60 baris test
-│   ├── evaluasi_q1_summary_cot_splade.csv   <-- Rekap pivot table (Micro F1, Schema rate, Latency)
-│   └── test_growntruth_type_cot_splade.jsonl<-- File raw sumber (di-generate oleh q1_evaluator)
+├── qd_splade/                      <-- (Folder per-mode eksperimen)
+│   ├── deep_error_analysis_qd_splade.txt   <-- Analisis kesalahan khusus mode ini
+│   ├── evaluasi_q1_qd_splade.txt           <-- Laporan naratif lengkap (F1 per clause, EX, dll)
+│   ├── evaluasi_q1_detail_qd_splade.csv    <-- Buka di Excel! Raw data untuk 60 baris test
+│   ├── evaluasi_q1_summary_qd_splade.csv   <-- Rekap pivot table (Micro F1, Schema rate, Latency)
+│   └── test_growntruth_type_qd_splade.jsonl<-- File raw sumber (di-generate oleh q1_evaluator)
 │
 ├── baseline/
 │   ├── ...
-├── only_cot/
+├── only_qd/
 │   ├── ...
 └── only_splade/
     ├── ...

@@ -1,0 +1,98 @@
+2. Prompt decomposition melakukan schema linking dan PLAN
+
+_build_reasoning_prompt meminta COLUMNS, TABLES, dan PLAN (flag JOIN/NESTED/AGGREGATION), plus memasukkan kandidat kolom, deskripsi, dan relasi join. Akibatnya:
+
+Kontribusi decomposition tercampur dengan schema linking, dan kontribusi SPLADE tidak bisa dipisahkan.
+Model 3B yang tidak dilatih memakai flag hanya mendapat noise.
+Tidak ada few-shot, dan contohnya memakai bahasa Indonesia (“Dari hasil Q1”) padahal training Spider berbahasa Inggris.
+
+Ganti dengan prompt few-shot yang hanya menghasilkan langkah bernomor:
+
+python
+DECOMP_PROMPT = """Break the question into short logical steps in plain English.
+Do not mention table or column names. Use at most 4 steps.
+If the question is simple, output one step.
+
+Question: Which departments have an average salary above 5000?
+Steps:
+1. Compute the average salary of each department
+2. Keep departments whose average is above 5000
+
+Question: List all employee names.
+Steps:
+1. List all employee names
+
+Question: {question}
+Steps:
+"""
+
+STEP_RE = re.compile(r"^\s*\d+\.\s*(.+?)\s*$", re.M)
+
+def parse_steps(raw: str) -> list[str]:
+    return STEP_RE.findall(raw)[:4]   # [] berarti gagal
+
+3. Yang diteruskan ke SQL generator adalah dump JSON penuh dari trace
+
+reasoning_trace_json = json.dumps(reasoning_trace) memuat full_plan, reasoning_steps (yang isinya JSON lagi), selected_columns, required_tables, dan lainnya. Ini bocoran schema linking, boros token, dan berformat JSON, padahal model belum pernah melihat format itu. Yang diteruskan cukup Steps: 1. ... 2. ....
+
+4. Fallback saat decomposition gagal justru menyuntikkan sampah
+
+Jika parsing gagal, reasoning_trace diisi dict qd_fallback berisi semua kandidat kolom, lalu di-dump ke prompt. Seharusnya fallback = tanpa blok Steps (atau Steps = pertanyaan asli), dan dicatat sebagai decomp_parse_ok=False. Selain itu, _try_extract_text_trace mengembalikan None jika COLUMNS kosong, jadi decomposition yang bagus tapi tanpa kolom dihitung gagal. Setelah poin 2, kondisi ini hilang sendiri.
+
+5. Prompt SQL berbeda lebih dari sekadar blok Steps antar konfigurasi
+
+Di _build_sql_prompt, has_qd mengubah dua hal: menambah qd_section dan mengganti aturan nomor 4 (plan_rule). Jadi selisih A vs C berasal dari instruksi yang berbeda, bukan hanya Steps. Padahal prinsip ablation: hanya satu elemen yang berubah. Hapus plan_rule versi QD, dan gunakan satu aturan yang sama di semua konfigurasi.
+
+6. Format prompt SQL tidak sama dengan format training LoRA
+
+Prompt SQL Anda panjang dan berseksi (====== USER QUERY ======, GENERATION CONSTRAINTS, 7 aturan, deskripsi kolom, dst.), sedangkan LoRA dilatih hanya question → answer. Selain itu, llm(prompt) memanggil completion mentah tanpa chat template Llama-3. Dua hal yang harus dicek:
+
+Template training (Alpaca? chat template Llama-3?) harus direplikasi persis saat inferensi.
+Jika training benar-benar tanpa schema, model tidak pernah belajar membaca schema. Menambahkan blok schema, deskripsi, dan relasi adalah mismatch besar yang berlaku untuk semua konfigurasi. Anda perlu memutuskan: melatih ulang dengan schema (campuran schema lengkap dan hasil SPLADE, seperti yang kita bahas), atau mengakui ini sebagai keterbatasan.
+
+Bentuk prompt ideal, sesuaikan dengan template training:
+
+python
+def build_sql_prompt(question, schema_block, steps=None):
+    p = f"{schema_block}\nQuestion: {question}\n"
+    if steps:
+        p += "Steps: " + " ".join(f"{i}. {s}" for i, s in enumerate(steps, 1)) + "\n"
+    return p + "SQL:"
+B. Penting (agar eksperimen bisa dijalankan dan dilaporkan)
+
+7. Belum ada konfigurasi ablation yang eksplisit. Sekarang hanya ada disable_splade dan disable_decomp. Tambahkan mode kontrol (Steps = pertanyaan asli) dan opsional upper bound:
+
+python
+@dataclass(frozen=True)
+class AblationConfig:
+    name: str
+    use_splade: bool
+    decomp_mode: str   # "none" | "llm" | "control" | "oracle"
+
+CONFIGS = [
+    AblationConfig("A_base", False, "none"),
+    AblationConfig("B_splade", True, "none"),
+    AblationConfig("C_decomp", False, "llm"),
+    AblationConfig("D_control", False, "control"),
+    AblationConfig("E_both", True, "llm"),
+]
+
+8. Belum ada harness evaluasi batch. Kode saat ini hanya CLI satu query. Anda perlu skrip yang memuat set pertanyaan HR beserta SQL gold dan tingkat kesulitannya, menjalankan semua konfigurasi, mengeksekusi SQL prediksi dan gold, membandingkan hasil (execution accuracy), lalu menyimpan CSV per query. Tanpa ini tidak ada angka untuk bab hasil.
+
+9. Log yang kurang di ask(). Tambahkan ke dict hasil: config_name, decomp_parse_ok, n_steps, steps, raw_sql (sebelum _clean_sql), final_sql, exec_ok, latensi tiap tahap, dan splade_recall (recall tabel/kolom gold). Menyimpan raw_sql penting karena _clean_sql, _dedup_boolean_conditions, dan filter kolom memperbaiki output secara heuristik. Laporkan akurasi sebelum dan sesudah post-processing agar jelas apa yang berasal dari model dan apa dari heuristik.
+
+10. Parameter generasi.
+
+repeat_penalty=1.1 merugikan SQL, karena nama kolom, alias, dan tabel memang harus berulang. Gunakan 1.0 untuk SQL.
+Tambahkan seed di Llama(...) dan stop=[";"] di panggilan generasi. Sekarang model bisa menghasilkan sampai 2048 token tanpa stop, padahal komentar kode menyebut SQL jarang melebihi 200 token.
+top_p tidak berpengaruh pada temperature=0, tapi biarkan konsisten.
+
+11. Efektivitas SPLADE pada DB Anda. Dari _canonical_alias_for_table, HR DB Anda tampaknya hanya punya 4 tabel (employee_data, employee_engagement, training_and_development, recruitment_data), sedangkan top_k_tables=5. Artinya filter tabel tidak melakukan apa-apa, dan yang dibatasi hanya top-k kolom. Catat ini di pembahasan karena efek SPLADE kemungkinan kecil, dan ukur juga recall kolom join key, sebab key-augmentation sudah dihapus dan kolom *_id bisa tidak ikut ke prompt.
+
+12. Pastikan jalur “SPLADE” benar-benar SPLADE. Saat use_vector_store=True, _score_tables_with_vector_store memakai cosine similarity pada embedding. Jika vector store itu embedding dense, bukan representasi SPLADE, maka yang Anda uji bukan SPLADE. Verifikasi isi 04-text_indexing.py. Jika perlu, pakai jalur mod.search_schema untuk eksperimen utama.
+
+C. Rapikan (tidak memengaruhi hasil, tapi memengaruhi kredibilitas kode)
+Komentar vs isi tidak cocok. Blok “THESIS CORE COMPONENT: AST Parsing for Self-Correction Feedback” tidak punya self-correction sama sekali, karena sqlglot hanya dipakai di _sql_contains_join. Banyak label bertuliskan “reasoning trace JSON” padahal formatnya teks. Penguji bisa bertanya soal ini.
+Kode mati: _rank_columns_for_no_join, _columns_referenced_by_reasoning_trace, canonical_alias_block, _format_mapping_block, require_join, adv_agg_needed/nested_pattern (diterima tapi tidak dipakai di prompt), max_tokens, limit, use_static_rules, dan _validate_reasoning_trace yang tidak dipanggil.
+Default tidak konsisten: top_k 10 di ask() vs 20 di CLI, reasoning_max_tokens 2048 vs 1024. Untuk eksperimen, tetapkan satu nilai dan simpan di konfigurasi. Untuk decomposition 4 langkah, max_tokens 128 sampai 200 sudah cukup.
+State global (_last_preselected_tables) rawan bocor antar query. Lebih aman dikembalikan sebagai nilai dari get_splade_candidates.

@@ -1,0 +1,1400 @@
+======================================================================
+  Q1 Journal Evaluation Report — ALL MODES
+======================================================================
+Generated : 2026-11-04 16:56:15
+Modes     : qd_splade, only_qd, only_splade, baseline
+
+
+======================================================================
+  SECTION 1 — Aggregate Overview per Mode
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: QD_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+  Total tests            : 100
+  Avg Inference Time (s) : 127.9360
+
+  ── Exact Set Match ──
+    EM Rate   : 25.00%  (25/100)
+
+  ── Execution Accuracy ──
+    EX Rate   : 43.00%  (43/100)
+
+  ── Component Matching (Micro) ──
+    Precision : 0.6693
+    Recall    : 0.6801
+    F1        : 0.6747
+    TP=338, FP=167, FN=159
+
+  ── Component F1 per SQL Clause (Macro Avg) ──
+    TABLE   : 0.9010  (77/100)
+    SEL     : 0.6092  (44/100)
+    JOINON  : 0.4444  (16/42)
+    WHERE   : 0.4184  (20/49)
+    GROUP   : 0.5000  (13/38)
+    ORDER   : 0.5714  (16/28)
+    LIMIT   : 0.7105  (27/38)
+
+  ── Schema Validity ──
+    Rate   : 0.6700  (67/100 valid)
+
+----------------------------------------------------------------------
+  Mode: ONLY_QD  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+  Total tests            : 100
+  Avg Inference Time (s) : 122.1320
+
+  ── Exact Set Match ──
+    EM Rate   : 24.00%  (24/100)
+
+  ── Execution Accuracy ──
+    EX Rate   : 41.00%  (41/100)
+
+  ── Component Matching (Micro) ──
+    Precision : 0.6920
+    Recall    : 0.6962
+    F1        : 0.6941
+    TP=346, FP=154, FN=151
+
+  ── Component F1 per SQL Clause (Macro Avg) ──
+    TABLE   : 0.9177  (76/100)
+    SEL     : 0.6623  (50/100)
+    JOINON  : 0.4397  (17/47)
+    WHERE   : 0.4058  (17/46)
+    GROUP   : 0.5263  (15/38)
+    ORDER   : 0.4643  (13/28)
+    LIMIT   : 0.8065  (25/31)
+
+  ── Schema Validity ──
+    Rate   : 0.7800  (78/100 valid)
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+  Total tests            : 100
+  Avg Inference Time (s) : 70.0080
+
+  ── Exact Set Match ──
+    EM Rate   : 25.00%  (25/100)
+
+  ── Execution Accuracy ──
+    EX Rate   : 47.00%  (47/100)
+
+  ── Component Matching (Micro) ──
+    Precision : 0.6624
+    Recall    : 0.7223
+    F1        : 0.6910
+    TP=359, FP=183, FN=138
+
+  ── Component F1 per SQL Clause (Macro Avg) ──
+    TABLE   : 0.9180  (78/100)
+    SEL     : 0.6392  (48/100)
+    JOINON  : 0.5000  (21/46)
+    WHERE   : 0.4000  (20/50)
+    GROUP   : 0.5769  (16/39)
+    ORDER   : 0.5517  (16/29)
+    LIMIT   : 0.6512  (28/43)
+
+  ── Schema Validity ──
+    Rate   : 0.6900  (69/100 valid)
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+  Total tests            : 100
+  Avg Inference Time (s) : 89.5350
+
+  ── Exact Set Match ──
+    EM Rate   : 25.00%  (25/100)
+
+  ── Execution Accuracy ──
+    EX Rate   : 45.00%  (45/100)
+
+  ── Component Matching (Micro) ──
+    Precision : 0.6667
+    Recall    : 0.7203
+    F1        : 0.6925
+    TP=358, FP=179, FN=139
+
+  ── Component F1 per SQL Clause (Macro Avg) ──
+    TABLE   : 0.9120  (73/100)
+    SEL     : 0.6640  (51/100)
+    JOINON  : 0.4394  (21/55)
+    WHERE   : 0.3593  (15/45)
+    GROUP   : 0.6053  (17/38)
+    ORDER   : 0.4643  (13/28)
+    LIMIT   : 0.8387  (26/31)
+
+  ── Schema Validity ──
+    Rate   : 0.7800  (78/100 valid)
+
+======================================================================
+  SECTION 2 — Ablation Comparison Table (All Modes)
+======================================================================
+
+Metric                                  qd_splade         only_qd           only_splade       baseline          
+----------------------------------------------------------------------------------------------------------------
+EX Rate (Execution Accuracy)            43.00%            41.00%            47.00%            45.00%            
+EM Rate (Exact Set Match)               25.00%            24.00%            25.00%            25.00%            
+Component F1 (Micro)                    0.6747            0.6941            0.6910            0.6925            
+Component Precision (Micro)             0.6693            0.6920            0.6624            0.6667            
+Component Recall (Micro)                0.6801            0.6962            0.7223            0.7203            
+Schema Validity Rate                    67.00%            78.00%            69.00%            78.00%            
+Avg Inference Time (s)                  127.936           122.132           70.008            89.535            
+TABLE F1 (Macro Avg)                    0.9010 (77/100)   0.9177 (76/100)   0.9180 (78/100)   0.9120 (73/100)   
+SEL F1 (Macro Avg)                      0.6092 (44/100)   0.6623 (50/100)   0.6392 (48/100)   0.6640 (51/100)   
+JOINON F1 (Macro Avg)                   0.4444 (16/42)    0.4397 (17/47)    0.5000 (21/46)    0.4394 (21/55)    
+WHERE F1 (Macro Avg)                    0.4184 (20/49)    0.4058 (17/46)    0.4000 (20/50)    0.3593 (15/45)    
+GROUP F1 (Macro Avg)                    0.5000 (13/38)    0.5263 (15/38)    0.5769 (16/39)    0.6053 (17/38)    
+ORDER F1 (Macro Avg)                    0.5714 (16/28)    0.4643 (13/28)    0.5517 (16/29)    0.4643 (13/28)    
+LIMIT F1 (Macro Avg)                    0.7105 (27/38)    0.8065 (25/31)    0.6512 (28/43)    0.8387 (26/31)    
+
+======================================================================
+  SECTION 3 — Per Difficulty Level
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: QD_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+  [Easy]  n=25
+    Component F1  : 0.8696  (P=0.8571, R=0.8824)
+    EM Rate       : 56.00%  (14/25)
+    EX Rate       : 52.00%  (13/25)
+    Schema Valid  : 92.00%
+    Avg Time      : 98.576s
+
+  [Medium]  n=25
+    Component F1  : 0.6747  (P=0.6774, R=0.6720)
+    EM Rate       : 12.00%  (3/25)
+    EX Rate       : 52.00%  (13/25)
+    Schema Valid  : 64.00%
+    Avg Time      : 102.757s
+
+  [Hard]  n=25
+    Component F1  : 0.5466  (P=0.5570, R=0.5366)
+    EM Rate       : 0.00%  (0/25)
+    EX Rate       : 24.00%  (6/25)
+    Schema Valid  : 44.00%
+    Avg Time      : 96.065s
+
+  [Extra (Nested Query)]  n=25
+    Component F1  : 0.6786  (P=0.6441, R=0.7170)
+    EM Rate       : 32.00%  (8/25)
+    EX Rate       : 44.00%  (11/25)
+    Schema Valid  : 68.00%
+    Avg Time      : 214.344s
+
+----------------------------------------------------------------------
+  Mode: ONLY_QD  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+  [Easy]  n=25
+    Component F1  : 0.8190  (P=0.7963, R=0.8431)
+    EM Rate       : 48.00%  (12/25)
+    EX Rate       : 44.00%  (11/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 85.125s
+
+  [Medium]  n=25
+    Component F1  : 0.6848  (P=0.6667, R=0.7040)
+    EM Rate       : 16.00%  (4/25)
+    EX Rate       : 56.00%  (14/25)
+    Schema Valid  : 80.00%
+    Avg Time      : 105.895s
+
+  [Hard]  n=25
+    Component F1  : 0.5466  (P=0.5782, R=0.5183)
+    EM Rate       : 4.00%  (1/25)
+    EX Rate       : 12.00%  (3/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 94.373s
+
+  [Extra (Nested Query)]  n=25
+    Component F1  : 0.7945  (P=0.7699, R=0.8208)
+    EM Rate       : 28.00%  (7/25)
+    EX Rate       : 52.00%  (13/25)
+    Schema Valid  : 88.00%
+    Avg Time      : 203.137s
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+  [Easy]  n=25
+    Component F1  : 0.8792  (P=0.8667, R=0.8922)
+    EM Rate       : 60.00%  (15/25)
+    EX Rate       : 56.00%  (14/25)
+    Schema Valid  : 92.00%
+    Avg Time      : 41.412s
+
+  [Medium]  n=25
+    Component F1  : 0.7258  (P=0.7317, R=0.7200)
+    EM Rate       : 20.00%  (5/25)
+    EX Rate       : 64.00%  (16/25)
+    Schema Valid  : 68.00%
+    Avg Time      : 51.372s
+
+  [Hard]  n=25
+    Component F1  : 0.5773  (P=0.5531, R=0.6037)
+    EM Rate       : 4.00%  (1/25)
+    EX Rate       : 32.00%  (8/25)
+    Schema Valid  : 44.00%
+    Avg Time      : 75.477s
+
+  [Extra (Nested Query)]  n=25
+    Component F1  : 0.6556  (P=0.5852, R=0.7453)
+    EM Rate       : 16.00%  (4/25)
+    EX Rate       : 36.00%  (9/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 111.769s
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+  [Easy]  n=25
+    Component F1  : 0.8246  (P=0.7982, R=0.8529)
+    EM Rate       : 52.00%  (13/25)
+    EX Rate       : 48.00%  (12/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 56.546s
+
+  [Medium]  n=25
+    Component F1  : 0.6667  (P=0.6466, R=0.6880)
+    EM Rate       : 12.00%  (3/25)
+    EX Rate       : 56.00%  (14/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 58.197s
+
+  [Hard]  n=25
+    Component F1  : 0.5851  (P=0.5731, R=0.5976)
+    EM Rate       : 8.00%  (2/25)
+    EX Rate       : 24.00%  (6/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 65.295s
+
+  [Extra (Nested Query)]  n=25
+    Component F1  : 0.7565  (P=0.7016, R=0.8208)
+    EM Rate       : 28.00%  (7/25)
+    EX Rate       : 52.00%  (13/25)
+    Schema Valid  : 96.00%
+    Avg Time      : 178.102s
+
+======================================================================
+  SECTION 4 — Cross-Mode Difficulty Comparison (EX Rate & F1)
+======================================================================
+
+  [EX Rate (%)]
+  Difficulty                  qd_splade             only_qd               only_splade           baseline              
+  --------------------------------------------------------------------------------------------------------------------
+  Easy                        52.00%                44.00%                56.00%                48.00%                
+  Medium                      52.00%                56.00%                64.00%                56.00%                
+  Hard                        24.00%                12.00%                32.00%                24.00%                
+  Extra (Nested Query)        44.00%                52.00%                36.00%                52.00%                
+
+  [EM Rate (%)]
+  Difficulty                  qd_splade             only_qd               only_splade           baseline              
+  --------------------------------------------------------------------------------------------------------------------
+  Easy                        56.00%                48.00%                60.00%                52.00%                
+  Medium                      12.00%                16.00%                20.00%                12.00%                
+  Hard                        0.00%                 4.00%                 4.00%                 8.00%                 
+  Extra (Nested Query)        32.00%                28.00%                16.00%                28.00%                
+
+  [Component F1]
+  Difficulty                  qd_splade             only_qd               only_splade           baseline              
+  --------------------------------------------------------------------------------------------------------------------
+  Easy                        0.8696                0.8190                0.8792                0.8246                
+  Medium                      0.6747                0.6848                0.7258                0.6667                
+  Hard                        0.5466                0.5466                0.5773                0.5851                
+  Extra (Nested Query)        0.6786                0.7945                0.6556                0.7565                
+
+  [Schema Valid (%)]
+  Difficulty                  qd_splade             only_qd               only_splade           baseline              
+  --------------------------------------------------------------------------------------------------------------------
+  Easy                        92.00%                72.00%                92.00%                72.00%                
+  Medium                      64.00%                80.00%                68.00%                72.00%                
+  Hard                        44.00%                72.00%                44.00%                72.00%                
+  Extra (Nested Query)        68.00%                88.00%                72.00%                96.00%                
+
+======================================================================
+  SECTION 5 — Component F1 per SQL Clause × Difficulty × Mode
+======================================================================
+
+  Keterangan Format Angka:
+  - Format: <Macro F1> (<exact_matches>/<total_evaluated>)
+    * <Macro F1> = Rata-rata F1-score komponen klausa pada kategori tersebut.
+    * <exact_matches> = Jumlah query dengan kecocokan klausa persis 100% (F1 = 1.0).
+    * <total_evaluated> = Jumlah query yang dievaluasi (memiliki klausa di Gold SQL atau di Pred SQL).
+  - Tanda 'N/A' ditampilkan jika klausa tersebut tidak hadir sama sekali pada subset query terkait
+    (misalnya klausa GROUP pada kategori Easy di mana n_gold=0 dan n_pred=0; bukan berarti model gagal).
+  - Catatan Khusus Klausa WHERE pada Kategori Hard:
+    Seluruh 25 query ground truth kategori Hard (test ID 51-75) bertipe agregasi (GROUP BY + HAVING)
+    dan memiliki 0 klausa WHERE di Gold SQL. Nilai penyebut n=3..7 dengan F1 0.0000 murni merupakan
+    False Positive (model halusinasi klausa WHERE atau salah menempatkan kondisi HAVING ke WHERE).
+    Oleh karena itu, nilai F1=0.0000 ini tidak merepresentasikan kegagalan filtering dan tidak dijadikan dasar kesimpulan.
+
+
+  [TABLE]
+  Difficulty                  qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Easy                        0.9467 (23/25)      0.9467 (21/25)      0.9467 (23/25)      0.9467 (21/25)      
+  Medium                      0.8840 (18/25)      0.9269 (19/25)      0.9320 (20/25)      0.9093 (17/25)      
+  Hard                        0.8600 (15/25)      0.8373 (14/25)      0.8667 (15/25)      0.8400 (14/25)      
+  Extra (Nested Query)        0.9133 (21/25)      0.9600 (22/25)      0.9267 (20/25)      0.9520 (21/25)      
+
+  [SEL]
+  Difficulty                  qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Easy                        0.9133 (21/25)      0.8733 (19/25)      0.9133 (21/25)      0.8733 (19/25)      
+  Medium                      0.4433 (4/25)       0.4627 (5/25)       0.5033 (6/25)       0.4227 (4/25)       
+  Hard                        0.4200 (3/25)       0.4667 (6/25)       0.4400 (4/25)       0.4800 (6/25)       
+  Extra (Nested Query)        0.6600 (16/25)      0.8467 (20/25)      0.7000 (17/25)      0.8800 (22/25)      
+
+  [JOINON]
+  Difficulty                  qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Easy                        0.0000 (0/1)        0.0000 (0/4)        0.0000 (0/1)        0.0000 (0/4)        
+  Medium                      0.5455 (4/11)       0.5556 (5/12)       0.5758 (5/11)       0.5000 (5/14)       
+  Hard                        0.2444 (3/15)       0.3125 (3/16)       0.4259 (7/18)       0.3833 (7/20)       
+  Extra (Nested Query)        0.6000 (9/15)       0.6000 (9/15)       0.5625 (9/16)       0.5588 (9/17)       
+
+  [WHERE]
+  Difficulty                  qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Easy                        0.5909 (6/11)       0.3788 (3/11)       0.6364 (7/11)       0.4242 (4/11)       
+  Medium                      0.5000 (4/8)        0.5714 (4/7)        0.5000 (4/8)        0.5714 (4/7)        
+  Hard                        0.0000 (0/7)        0.0000 (0/4)        0.0000 (0/7)        0.0000 (0/3)        
+  Extra (Nested Query)        0.4348 (10/23)      0.4375 (10/24)      0.3750 (9/24)       0.3125 (7/24)       
+
+  [GROUP]
+  Difficulty                  qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Easy                        N/A                 N/A                 N/A                 N/A                 
+  Medium                      0.7273 (8/11)       0.8182 (9/11)       0.8182 (9/11)       0.8182 (9/11)       
+  Hard                        0.4400 (5/25)       0.3600 (4/25)       0.4933 (7/25)       0.4800 (6/25)       
+  Extra (Nested Query)        0.0000 (0/2)        1.0000 (2/2)        0.3889 (0/3)        1.0000 (2/2)        
+
+  [ORDER]
+  Difficulty                  qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Easy                        0.7500 (6/8)        0.8750 (7/8)        0.7500 (6/8)        0.8750 (7/8)        
+  Medium                      1.0000 (4/4)        0.5000 (2/4)        1.0000 (4/4)        0.5000 (2/4)        
+  Hard                        0.4286 (6/14)       0.2857 (4/14)       0.4286 (6/14)       0.2857 (4/14)       
+  Extra (Nested Query)        0.0000 (0/2)        0.0000 (0/2)        0.0000 (0/3)        0.0000 (0/2)        
+
+  [LIMIT]
+  Difficulty                  qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Easy                        0.9231 (12/13)      0.9167 (11/12)      0.9231 (12/13)      0.9167 (11/12)      
+  Medium                      0.7500 (6/8)        0.8571 (6/7)        0.8571 (6/7)        0.8571 (6/7)        
+  Hard                        0.8182 (9/11)       0.8000 (8/10)       0.9091 (10/11)      0.9000 (9/10)       
+  Extra (Nested Query)        0.0000 (0/6)        0.0000 (0/2)        0.0000 (0/12)       0.0000 (0/2)        
+
+======================================================================
+  SECTION 6 — Computational Efficiency (Latency Breakdown)
+======================================================================
+
+  [Easy]
+  Phase                       qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Retrieval (SPLADE)          10.82 s             N/A                 9.90 s              N/A                 
+  Reasoning (CoT)             17.36 s             16.67 s             N/A                 N/A                 
+  SQL Generation              70.39 s             68.46 s             31.52 s             56.55 s             
+  Total Pipeline              98.58 s             85.12 s             41.41 s             56.55 s             
+
+  [Medium]
+  Phase                       qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Retrieval (SPLADE)          10.30 s             N/A                 9.73 s              N/A                 
+  Reasoning (CoT)             16.57 s             16.78 s             N/A                 N/A                 
+  SQL Generation              75.89 s             89.11 s             41.64 s             58.20 s             
+  Total Pipeline              102.76 s            105.89 s            51.37 s             58.20 s             
+
+  [Hard]
+  Phase                       qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Retrieval (SPLADE)          10.47 s             N/A                 10.35 s             N/A                 
+  Reasoning (CoT)             24.34 s             24.42 s             N/A                 N/A                 
+  SQL Generation              61.26 s             69.95 s             65.13 s             65.30 s             
+  Total Pipeline              96.06 s             94.37 s             75.48 s             65.30 s             
+
+  [Extra (Nested Query)]
+  Phase                       qd_splade           only_qd             only_splade         baseline            
+  ------------------------------------------------------------------------------------------------------------
+  Retrieval (SPLADE)          10.47 s             N/A                 10.11 s             N/A                 
+  Reasoning (CoT)             21.62 s             21.59 s             N/A                 N/A                 
+  SQL Generation              182.25 s            181.55 s            101.66 s            178.10 s            
+  Total Pipeline              214.34 s            203.14 s            111.77 s            178.10 s            
+
+======================================================================
+  SECTION 7 — Pipeline Characteristics & Reasoning Quality
+======================================================================
+
+  Catatan Metrik:
+  - Database Execution Error Rate dievaluasi pada target live PostgreSQL database (db=llm_text_to_sql).
+    db.sql di repository berdialek MySQL; proses evaluasi menguji kecocokan eksekusi di PostgreSQL.
+  - Column Recall @K hanya relevan untuk mode berbasis SPLADE (qd_splade & only_splade). Mode lain berstatus N/A.
+  - Self-correction loop tidak aktif dalam arsitektur runtime pipeline saat ini (N/A).
+
+
+  [Easy]
+  Metric                              qd_splade           only_qd             only_splade         baseline            
+  --------------------------------------------------------------------------------------------------------------------
+  CoT Decomposition Parse Rate        48.00%              48.00%              N/A                 N/A                 
+  Schema Invalidation Rate            8.00%               28.00%              8.00%               28.00%              
+  Database Exec Error Rate (Postgres) 0.00%               0.00%               0.00%               0.00%               
+  Column Recall @K (SPLADE)           100.00%             N/A                 100.00%             N/A                 
+  Self-Correction Triggered           N/A                 N/A                 N/A                 N/A                 
+
+  [Medium]
+  Metric                              qd_splade           only_qd             only_splade         baseline            
+  --------------------------------------------------------------------------------------------------------------------
+  CoT Decomposition Parse Rate        72.00%              72.00%              N/A                 N/A                 
+  Schema Invalidation Rate            36.00%              20.00%              32.00%              28.00%              
+  Database Exec Error Rate (Postgres) 0.00%               0.00%               0.00%               0.00%               
+  Column Recall @K (SPLADE)           79.93%              N/A                 79.93%              N/A                 
+  Self-Correction Triggered           N/A                 N/A                 N/A                 N/A                 
+
+  [Hard]
+  Metric                              qd_splade           only_qd             only_splade         baseline            
+  --------------------------------------------------------------------------------------------------------------------
+  CoT Decomposition Parse Rate        64.00%              64.00%              N/A                 N/A                 
+  Schema Invalidation Rate            56.00%              28.00%              56.00%              28.00%              
+  Database Exec Error Rate (Postgres) 0.00%               0.00%               0.00%               0.00%               
+  Column Recall @K (SPLADE)           71.20%              N/A                 71.20%              N/A                 
+  Self-Correction Triggered           N/A                 N/A                 N/A                 N/A                 
+
+  [Extra (Nested Query)]
+  Metric                              qd_splade           only_qd             only_splade         baseline            
+  --------------------------------------------------------------------------------------------------------------------
+  CoT Decomposition Parse Rate        96.00%              96.00%              N/A                 N/A                 
+  Schema Invalidation Rate            32.00%              12.00%              28.00%              4.00%               
+  Database Exec Error Rate (Postgres) 0.00%               0.00%               0.00%               0.00%               
+  Column Recall @K (SPLADE)           72.40%              N/A                 72.40%              N/A                 
+  Self-Correction Triggered           N/A                 N/A                 N/A                 N/A                 
+
+======================================================================
+  SECTION 8 — Error Analysis (Schema Violations)
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: QD_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: QD_SPLADE
+----------------------------------------------------------------------
+  Runner errors (inference failed)  : 0
+  Schema violation distribution:
+    unknown_qualified_column                : 23
+    unknown_unqualified_column              : 11
+    unknown_table                           : 6
+
+----------------------------------------------------------------------
+  Mode: ONLY_QD  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: ONLY_QD
+----------------------------------------------------------------------
+  Runner errors (inference failed)  : 0
+  Schema violation distribution:
+    unknown_qualified_column                : 14
+    unknown_unqualified_column              : 8
+    unknown_table                           : 4
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Runner errors (inference failed)  : 0
+  Schema violation distribution:
+    unknown_qualified_column                : 22
+    unknown_unqualified_column              : 10
+    unknown_table                           : 4
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: BASELINE
+----------------------------------------------------------------------
+  Runner errors (inference failed)  : 0
+  Schema violation distribution:
+    unknown_qualified_column                : 17
+    unknown_unqualified_column              : 6
+    unknown_table                           : 3
+
+======================================================================
+  SECTION 9 — Error Root Cause Distribution (Deep Analysis)
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: QD_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: QD_SPLADE
+----------------------------------------------------------------------
+  Total imperfect queries (EX=FAIL or F1<1.0): 76
+    SELECT MISMATCH                    : 55
+    SCHEMA HALLUCINATION               : 33
+    MISSING GROUP BY                   : 20
+    EXTRA WHERE                        : 19
+    WRONG TABLE                        : 16
+    EXTRA GROUP BY                     : 15
+    MISSING JOIN                       : 13
+    EXTRA ORDER BY                     : 11
+    LIMIT MISMATCH                     : 11
+    MISSING ORDER BY                   : 10
+    MISSING HAVING                     : 10
+    MISSING WHERE                      : 8
+    MISSING SUBQUERY                   : 8
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name: 6
+    SEMANTIC MISMATCH                  : 4
+    SPURIOUS SUBQUERY                  : 3
+      Pelanggaran: Unknown qualified columns: employee_data.employee_id: 2
+      Pelanggaran: Unknown unqualified columns: division: 2
+      Pelanggaran: Unknown qualified columns: employee_data.department: 2
+      Pelanggaran: Unknown qualified columns: employee_data.department_name: 2
+      Pelanggaran: Unknown unqualified columns: business_unit: 2
+      Pelanggaran: Unknown qualified columns: employee_data.training_date: 1
+      Pelanggaran: Unknown tables: applicants: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name, employee_engagement.last_name, employee_data.satisfaction_score: 1
+      Pelanggaran: Unknown tables: employees | Unknown qualified columns: employees.first_name, employees.last_name, employees.employee_id: 1
+      Pelanggaran: Unknown tables: training_outcome: 1
+      Pelanggaran: Unknown unqualified columns: employee_status: 1
+      Pelanggaran: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit_name, employee_data.bu_id, business_units.bu_id, employee_data.employee_id: 1
+      Pelanggaran: Unknown tables: training_program | Unknown qualified columns: training_program.training_program_name, training_program.program_name, training_and_development.training_id | Unknown unqualified columns: training_id: 1
+      Pelanggaran: Unknown qualified columns: employee_data.department_name, recruitment_data.training_cost, recruitment_data.emp_id: 1
+      Pelanggaran: Unknown unqualified columns: emp_id: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.total_training_cost: 1
+      Pelanggaran: Unknown unqualified columns: state_name: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name | Unknown unqualified columns: engagement_survey_id: 1
+      Pelanggaran: Unknown unqualified columns: marital_desc: 1
+      Pelanggaran: Unknown qualified columns: recruitment_data.employee_id: 1
+      Pelanggaran: Unknown tables: employees | Unknown qualified columns: employees.first_name, employees.employee_id: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.current_rating | Unknown unqualified columns: current_rating: 1
+
+----------------------------------------------------------------------
+  Mode: ONLY_QD  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: ONLY_QD
+----------------------------------------------------------------------
+  Total imperfect queries (EX=FAIL or F1<1.0): 78
+    SELECT MISMATCH                    : 49
+    SCHEMA HALLUCINATION               : 22
+    EXTRA WHERE                        : 16
+    MISSING GROUP BY                   : 16
+    MISSING HAVING                     : 15
+    MISSING ORDER BY                   : 13
+    EXTRA ORDER BY                     : 11
+    MISSING JOIN                       : 10
+    MISSING WHERE                      : 9
+    WRONG TABLE                        : 8
+    MISSING SUBQUERY                   : 8
+    LIMIT MISMATCH                     : 6
+    EXTRA GROUP BY                     : 6
+    SEMANTIC MISMATCH                  : 4
+    SPURIOUS SUBQUERY                  : 4
+      Pelanggaran: Unknown qualified columns: recruitment_data.training_cost: 2
+      Pelanggaran: Unknown qualified columns: employee_data.id: 1
+      Pelanggaran: Unknown qualified columns: sessions.training_date: 1
+      Pelanggaran: Unknown unqualified columns: engagement_survey_date: 1
+      Pelanggaran: Unknown unqualified columns: id: 1
+      Pelanggaran: Unknown unqualified columns: email: 1
+      Pelanggaran: Unknown tables: education_level | Unknown qualified columns: education_level.id, education_level.education_level: 1
+      Pelanggaran: Unknown tables: employee_status | Unknown qualified columns: employee_status.emp_id, employee_status.employee_status: 1
+      Pelanggaran: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit, training_and_development.training_session_id: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.first_name, training_and_development.last_name, employee_data.training_program_name: 1
+      Pelanggaran: Unknown unqualified columns: first_name, employee_status: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name, recruitment_data.survey_date: 1
+      Pelanggaran: Unknown unqualified columns: max_pay_zone: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.department: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name: 1
+      Pelanggaran: Unknown unqualified columns: marital_desc: 1
+      Pelanggaran: Unknown unqualified columns: bunit: 1
+      Pelanggaran: Unknown tables: business_units | Unknown qualified columns: business_units.business_unit: 1
+      Pelanggaran: Unknown qualified columns: employee_data.email: 1
+      Pelanggaran: Unknown unqualified columns: first_name: 1
+      Pelanggaran: Unknown qualified columns: recruitment_data.id: 1
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Total imperfect queries (EX=FAIL or F1<1.0): 76
+    SELECT MISMATCH                    : 51
+    SCHEMA HALLUCINATION               : 31
+    EXTRA WHERE                        : 20
+    LIMIT MISMATCH                     : 15
+    MISSING GROUP BY                   : 15
+    EXTRA GROUP BY                     : 15
+    EXTRA ORDER BY                     : 13
+    MISSING HAVING                     : 12
+    WRONG TABLE                        : 10
+    MISSING ORDER BY                   : 10
+    MISSING JOIN                       : 9
+    MISSING SUBQUERY                   : 8
+    MISSING WHERE                      : 7
+    SEMANTIC MISMATCH                  : 4
+    SPURIOUS SUBQUERY                  : 4
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name: 4
+      Pelanggaran: Unknown qualified columns: employee_data.employee_id: 2
+      Pelanggaran: Unknown unqualified columns: division: 2
+      Pelanggaran: Unknown qualified columns: recruitment_data.employee_id: 2
+      Pelanggaran: Unknown qualified columns: employee_data.department: 2
+      Pelanggaran: Unknown unqualified columns: business_unit: 2
+      Pelanggaran: Unknown qualified columns: employee_data.training_date: 1
+      Pelanggaran: Unknown tables: applicants: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name, employee_engagement.last_name: 1
+      Pelanggaran: Unknown tables: employees | Unknown qualified columns: employees.first_name, employees.last_name, employees.employee_id: 1
+      Pelanggaran: Unknown unqualified columns: employee_status: 1
+      Pelanggaran: Unknown unqualified columns: bunit_name: 1
+      Pelanggaran: Unknown tables: training_program | Unknown qualified columns: training_program.training_program_name, training_program.program_name, training_and_development.training_id | Unknown unqualified columns: training_id: 1
+      Pelanggaran: Unknown unqualified columns: classification_type: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.total_training_cost: 1
+      Pelanggaran: Unknown qualified columns: employee_data.department, employee_engagement.current_employee_rating: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.state: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name | Unknown unqualified columns: engagement_survey_id: 1
+      Pelanggaran: Unknown qualified columns: employee_data.job_title: 1
+      Pelanggaran: Unknown tables: employees | Unknown qualified columns: employees.first_name, employees.employee_id: 1
+      Pelanggaran: Unknown unqualified columns: current_rating: 1
+      Pelanggaran: Unknown qualified columns: employee_data.department_name: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name, employee_data.department: 1
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+  Mode: BASELINE
+----------------------------------------------------------------------
+  Total imperfect queries (EX=FAIL or F1<1.0): 76
+    SELECT MISMATCH                    : 49
+    SCHEMA HALLUCINATION               : 22
+    EXTRA WHERE                        : 20
+    MISSING GROUP BY                   : 14
+    MISSING ORDER BY                   : 13
+    EXTRA ORDER BY                     : 13
+    MISSING HAVING                     : 11
+    MISSING SUBQUERY                   : 11
+    EXTRA GROUP BY                     : 10
+    MISSING WHERE                      : 8
+    MISSING JOIN                       : 7
+    WRONG TABLE                        : 6
+    LIMIT MISMATCH                     : 5
+    SPURIOUS SUBQUERY                  : 3
+    SEMANTIC MISMATCH                  : 2
+      Pelanggaran: Unknown qualified columns: recruitment_data.training_cost: 2
+      Pelanggaran: Unknown qualified columns: employee_data.id: 1
+      Pelanggaran: Unknown qualified columns: sessions.training_date: 1
+      Pelanggaran: Unknown unqualified columns: engagement_survey_date: 1
+      Pelanggaran: Unknown unqualified columns: id: 1
+      Pelanggaran: Unknown unqualified columns: email: 1
+      Pelanggaran: Unknown tables: education_level | Unknown qualified columns: education_level.education_level: 1
+      Pelanggaran: Unknown qualified columns: recruitment_data.termination_type: 1
+      Pelanggaran: Unknown tables: business_unit | Unknown qualified columns: business_unit.id | Unknown unqualified columns: bunit: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.first_name, training_and_development.last_name, employee_data.training_program_name: 1
+      Pelanggaran: Unknown unqualified columns: first_name, employee_status: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name, recruitment_data.survey_date: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.division, employee_data.training_cost: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.department_type: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.current_employee_rating: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.department: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.state: 1
+      Pelanggaran: Unknown unqualified columns: marital_desc: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.division: 1
+      Pelanggaran: Unknown tables: department_type | Unknown qualified columns: department_type.department_type, employee_engagement.department_type: 1
+
+======================================================================
+  SECTION 10 — Execution (EX) Failure Pattern Analysis
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: QD_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+  [QD_SPLADE]
+    EX=0 with JOIN query      : 28
+    EX=0 without JOIN         : 29
+    EX=0 with Subquery        : 14
+    EX=0 with Schema Invalid  : 33
+
+----------------------------------------------------------------------
+  Mode: ONLY_QD  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+  [ONLY_QD]
+    EX=0 with JOIN query      : 23
+    EX=0 without JOIN         : 36
+    EX=0 with Subquery        : 12
+    EX=0 with Schema Invalid  : 22
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+  [ONLY_SPLADE]
+    EX=0 with JOIN query      : 28
+    EX=0 without JOIN         : 25
+    EX=0 with Subquery        : 16
+    EX=0 with Schema Invalid  : 31
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+  [BASELINE]
+    EX=0 with JOIN query      : 23
+    EX=0 without JOIN         : 32
+    EX=0 with Subquery        : 12
+    EX=0 with Schema Invalid  : 22
+
+======================================================================
+  SECTION 11 — SPLADE Retrieval Quality
+======================================================================
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+
+----------------------------------------------------------------------
+  Mode: QD_SPLADE  (CoT + SPLADE (Full Pipeline))
+----------------------------------------------------------------------
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+----------------------------------------------------------------------
+  Mode: QD_SPLADE
+----------------------------------------------------------------------
+  Avg SPLADE Candidate Count  : 10.0
+  Avg Column Recall@K         : 0.8088
+
+  Difficulty                     Col Recall@K   Avg Candidates
+  ------------------------------------------------------------
+  Easy                                 1.0000             10.0
+  Medium                               0.7993             10.0
+  Hard                                 0.7120             10.0
+  Extra (Nested Query)                 0.7240             10.0
+
+----------------------------------------------------------------------
+  Mode: ONLY_QD  (CoT Only (No SPLADE))
+----------------------------------------------------------------------
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+----------------------------------------------------------------------
+  Mode: ONLY_QD
+----------------------------------------------------------------------
+  [CATATAN] Mode ini TIDAK menggunakan SPLADE retrieval.
+  Full schema digunakan (semua tabel & kolom tersedia untuk SQL generation).
+  Avg Schema Columns Used     : 81.0 (full schema — bukan SPLADE)
+  Avg Column Coverage@K       : N/A — full schema always covers all columns
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE  (SPLADE Only (No CoT))
+----------------------------------------------------------------------
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Avg SPLADE Candidate Count  : 10.0
+  Avg Column Recall@K         : 0.8088
+
+  Difficulty                     Col Recall@K   Avg Candidates
+  ------------------------------------------------------------
+  Easy                                 1.0000             10.0
+  Medium                               0.7993             10.0
+  Hard                                 0.7120             10.0
+  Extra (Nested Query)                 0.7240             10.0
+
+----------------------------------------------------------------------
+  Mode: BASELINE  (Baseline (No CoT, No SPLADE))
+----------------------------------------------------------------------
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+----------------------------------------------------------------------
+  Mode: BASELINE
+----------------------------------------------------------------------
+  [CATATAN] Mode ini TIDAK menggunakan SPLADE retrieval.
+  Full schema digunakan (semua tabel & kolom tersedia untuk SQL generation).
+  Avg Schema Columns Used     : 81.0 (full schema — bukan SPLADE)
+  Avg Column Coverage@K       : N/A — full schema always covers all columns
+
+======================================================================
+  SECTION 12 — Statistical Significance Test (McNemar's Test & Latency)
+======================================================================
+
+  Menguji signifikansi statistik perbedaan performa antar-konfigurasi (ablation pairs)
+  menggunakan Uji McNemar (exact binomial test) pada metrik EX (Execution Accuracy)
+  dan EM (Exact Set Match). Tingkat signifikansi statistik: alpha = 0.05.
+
+  ── 1. Uji McNemar — Execution Accuracy (EX) ──
+
+  Menguji apakah peningkatan/penurunan akurasi eksekusi signifikan secara statistik.
+
+  [QD + SPLADE (FULL PIPELINE) vs BASELINE]
+    - Sama-sama Benar (n11)                 : 28
+    - Sama-sama Salah (n00)                 : 40
+    - Baseline Benar, QD + SPLADE (Full Pipeline) Salah (n10/Regresi)  : 17
+    - Baseline Salah, QD + SPLADE (Full Pipeline) Benar (n01/Perbaikan): 15
+    >> P-Value   : 0.8601
+    >> Statistic : 15.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [SPLADE ONLY vs BASELINE]
+    - Sama-sama Benar (n11)                 : 30
+    - Sama-sama Salah (n00)                 : 38
+    - Baseline Benar, SPLADE Only Salah (n10/Regresi)  : 15
+    - Baseline Salah, SPLADE Only Benar (n01/Perbaikan): 17
+    >> P-Value   : 0.8601
+    >> Statistic : 15.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [COT ONLY vs BASELINE]
+    - Sama-sama Benar (n11)                 : 34
+    - Sama-sama Salah (n00)                 : 48
+    - Baseline Benar, CoT Only Salah (n10/Regresi)  : 11
+    - Baseline Salah, CoT Only Benar (n01/Perbaikan): 7
+    >> P-Value   : 0.4807
+    >> Statistic : 7.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [QD + SPLADE vs SPLADE ONLY (DAMPAK COT)]
+    - Sama-sama Benar (n11)                 : 39
+    - Sama-sama Salah (n00)                 : 49
+    - SPLADE Only (Dampak CoT) Benar, QD + SPLADE Salah (n10/Regresi)  : 8
+    - SPLADE Only (Dampak CoT) Salah, QD + SPLADE Benar (n01/Perbaikan): 4
+    >> P-Value   : 0.3877
+    >> Statistic : 4.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [QD + SPLADE vs COT ONLY (DAMPAK SPLADE)]
+    - Sama-sama Benar (n11)                 : 27
+    - Sama-sama Salah (n00)                 : 43
+    - CoT Only (Dampak SPLADE) Benar, QD + SPLADE Salah (n10/Regresi)  : 14
+    - CoT Only (Dampak SPLADE) Salah, QD + SPLADE Benar (n01/Perbaikan): 16
+    >> P-Value   : 0.8555
+    >> Statistic : 14.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [SPLADE ONLY vs COT ONLY]
+    - Sama-sama Benar (n11)                 : 26
+    - Sama-sama Salah (n00)                 : 38
+    - CoT Only Benar, SPLADE Only Salah (n10/Regresi)  : 15
+    - CoT Only Salah, SPLADE Only Benar (n01/Perbaikan): 21
+    >> P-Value   : 0.4050
+    >> Statistic : 15.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  ── 2. Uji McNemar — Exact Set Match (EM) ──
+
+  Menguji apakah kecocokan komponen SQL prediksi identik signifikan secara statistik.
+
+  [QD + SPLADE (FULL PIPELINE) vs BASELINE]
+    - Sama-sama Benar (n11)                 : 14
+    - Sama-sama Salah (n00)                 : 64
+    - Baseline Benar, QD + SPLADE (Full Pipeline) Salah (n10/Regresi)  : 11
+    - Baseline Salah, QD + SPLADE (Full Pipeline) Benar (n01/Perbaikan): 11
+    >> P-Value   : 1.0000
+    >> Statistic : 11.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [SPLADE ONLY vs BASELINE]
+    - Sama-sama Benar (n11)                 : 15
+    - Sama-sama Salah (n00)                 : 65
+    - Baseline Benar, SPLADE Only Salah (n10/Regresi)  : 10
+    - Baseline Salah, SPLADE Only Benar (n01/Perbaikan): 10
+    >> P-Value   : 1.0000
+    >> Statistic : 10.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [COT ONLY vs BASELINE]
+    - Sama-sama Benar (n11)                 : 19
+    - Sama-sama Salah (n00)                 : 70
+    - Baseline Benar, CoT Only Salah (n10/Regresi)  : 6
+    - Baseline Salah, CoT Only Benar (n01/Perbaikan): 5
+    >> P-Value   : 1.0000
+    >> Statistic : 5.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [QD + SPLADE vs SPLADE ONLY (DAMPAK COT)]
+    - Sama-sama Benar (n11)                 : 21
+    - Sama-sama Salah (n00)                 : 71
+    - SPLADE Only (Dampak CoT) Benar, QD + SPLADE Salah (n10/Regresi)  : 4
+    - SPLADE Only (Dampak CoT) Salah, QD + SPLADE Benar (n01/Perbaikan): 4
+    >> P-Value   : 1.0000
+    >> Statistic : 4.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [QD + SPLADE vs COT ONLY (DAMPAK SPLADE)]
+    - Sama-sama Benar (n11)                 : 15
+    - Sama-sama Salah (n00)                 : 66
+    - CoT Only (Dampak SPLADE) Benar, QD + SPLADE Salah (n10/Regresi)  : 9
+    - CoT Only (Dampak SPLADE) Salah, QD + SPLADE Benar (n01/Perbaikan): 10
+    >> P-Value   : 1.0000
+    >> Statistic : 9.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  [SPLADE ONLY vs COT ONLY]
+    - Sama-sama Benar (n11)                 : 12
+    - Sama-sama Salah (n00)                 : 63
+    - CoT Only Benar, SPLADE Only Salah (n10/Regresi)  : 12
+    - CoT Only Salah, SPLADE Only Benar (n01/Perbaikan): 13
+    >> P-Value   : 1.0000
+    >> Statistic : 12.0
+    >> KESIMPULAN: Perubahan performa TIDAK SIGNIFIKAN (p >= 0.05).
+
+  ── 3. Matriks Ringkasan Uji Signifikansi (Summary Table) ──
+
+  Pair Comparison                      | Metrik | n11   | n00   | n10   | n01   | p-value  | Signifikan?
+  --------------------------------------------------------------------------------------------------------
+  qd_splade vs baseline                | EX     | 28    | 40    | 17    | 15    | 0.8601   | Tidak (p>=0.05)
+  qd_splade vs baseline                | EM     | 14    | 64    | 11    | 11    | 1.0000   | Tidak (p>=0.05)
+  only_splade vs baseline              | EX     | 30    | 38    | 15    | 17    | 0.8601   | Tidak (p>=0.05)
+  only_splade vs baseline              | EM     | 15    | 65    | 10    | 10    | 1.0000   | Tidak (p>=0.05)
+  only_qd vs baseline                  | EX     | 34    | 48    | 11    | 7     | 0.4807   | Tidak (p>=0.05)
+  only_qd vs baseline                  | EM     | 19    | 70    | 6     | 5     | 1.0000   | Tidak (p>=0.05)
+  qd_splade vs only_splade             | EX     | 39    | 49    | 8     | 4     | 0.3877   | Tidak (p>=0.05)
+  qd_splade vs only_splade             | EM     | 21    | 71    | 4     | 4     | 1.0000   | Tidak (p>=0.05)
+  qd_splade vs only_qd                 | EX     | 27    | 43    | 14    | 16    | 0.8555   | Tidak (p>=0.05)
+  qd_splade vs only_qd                 | EM     | 15    | 66    | 9     | 10    | 1.0000   | Tidak (p>=0.05)
+  only_splade vs only_qd               | EX     | 26    | 38    | 15    | 21    | 0.4050   | Tidak (p>=0.05)
+  only_splade vs only_qd               | EM     | 12    | 63    | 12    | 13    | 1.0000   | Tidak (p>=0.05)
+
+
+  ── 4. Analisis Distribusi Latensi (Waktu Inferensi) ──
+
+  Konfigurasi                      | Median (s)   | IQR (s)      | P95 (s)     
+  --------------------------------------------------------------------------
+  CoT + SPLADE (Full Pipeline)     | 80.41        | 98.45        | 367.42      
+  CoT Only (No SPLADE)             | 72.91        | 76.21        | 372.99      
+  SPLADE Only (No CoT)             | 42.80        | 41.36        | 244.03      
+  Baseline (No CoT, No SPLADE)     | 47.13        | 37.06        | 349.34      
+
+======================================================================
+  SECTION 13 — SPLADE Retrieval Performance (Stage-Level)
+======================================================================
+
+  Mengevaluasi SPLADE sebagai tahap schema retrieval (top-k kolom kandidat).
+  Gold kolom/tabel di-resolve terhadap db.sql (termasuk kolom unqualified), sehingga
+  berbeda dari `splade_recall` bawaan yang bernilai 1.0 untuk Gold tanpa prefix tabel.
+  Kolom kandidat diturunkan dari blok skema pada sql_prompt yang benar-benar dilihat LLM.
+  Query dengan Gold tanpa kolom/tabel terresolve (mis. COUNT(*)) dikeluarkan dari recall.
+
+  ----------------------------------------------------------------------
+  Mode: QD_SPLADE
+  ----------------------------------------------------------------------
+  Difficulty              n    ColRecall  TblRecall  ColPrec   ColFullHit  TblFullHit  AvgCand  LegacyRec 
+  --------------------------------------------------------------------------------------------------------
+  Easy                    25   0.8640     1.0000     0.2040    72.00%      100.00%     10.00    1.0000    
+  Medium                  25   0.6593     0.9600     0.1800    28.00%      92.00%      10.00    0.7993    
+  Hard                    25   0.5313     0.9800     0.1560    16.00%      96.00%      10.00    0.7120    
+  Extra (Nested Query)    25   0.5287     0.9800     0.1760    16.00%      96.00%      10.00    0.7240    
+  ALL                     100  0.6458     0.9800     0.1790    33.00%      96.00%      10.00    0.8088    
+
+  CARA MEMBACA TABEL (per kolom):
+    n          : jumlah pertanyaan pada kategori tersebut.
+    ColRecall  : rata-rata (kolom Gold yang ada di skema prompt / seluruh kolom Gold). 1.0 = semua
+                 kolom yang dibutuhkan terambil SPLADE. Makin tinggi makin baik.
+    TblRecall  : sama seperti ColRecall tetapi untuk tabel.
+    ColPrec    : rata-rata (kolom kandidat yang dipakai Gold / seluruh kolom kandidat). Rendah wajar
+                 karena SPLADE sengaja mengambil top-10 kolom (banyak yang tidak dipakai).
+    ColFullHit : % pertanyaan di mana SEMUA kolom Gold terambil (ukuran paling ketat).
+    TblFullHit : % pertanyaan di mana SEMUA tabel Gold terambil.
+    AvgCand    : rata-rata jumlah kolom kandidat di prompt (k=10).
+    LegacyRec  : metrik `splade_recall` lama dari q1_evaluator (hanya kolom ber-prefix tabel;
+                 Gold tanpa prefix dianggap 1.0, jadi cenderung terlalu optimis).
+    Contoh: ColRecall 0.65 & ColFullHit 33% = rata-rata 65% kolom Gold terambil, tetapi hanya 1 dari 3
+    pertanyaan yang kolomnya lengkap.
+
+  Dampak kelengkapan retrieval terhadap Execution Accuracy (EX):
+  (EX Rate = % query yang hasil eksekusi SQL prediksi sama dengan SQL Gold. Membandingkan EX saat
+   retrieval lengkap vs tidak lengkap; jika selisihnya besar, retrieval adalah bottleneck.)
+  Kondisi                                     n     EX Rate   
+  ------------------------------------------------------------
+  Seluruh kolom Gold terambil                 33    60.61%    
+  Ada kolom Gold yang terlewat                67    34.33%    
+  (Dibaca: jika EX saat retrieval lengkap jauh lebih tinggi, retrieval SPLADE adalah bottleneck.)
+
+  Kolom Gold yang paling sering terlewat (SPLADE miss):
+    - employee_data.emp_id                             42x
+    - employee_data.first_name                         23x
+    - training_and_development.employee_id             10x
+    - employee_data.business_unit                      9x
+    - training_and_development.id                      8x
+    - employee_data.department_type                    7x
+    - employee_engagement.id                           5x
+    - employee_data.state                              4x
+
+  ----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+  ----------------------------------------------------------------------
+  Difficulty              n    ColRecall  TblRecall  ColPrec   ColFullHit  TblFullHit  AvgCand  LegacyRec 
+  --------------------------------------------------------------------------------------------------------
+  Easy                    25   0.8640     1.0000     0.2040    72.00%      100.00%     10.00    1.0000    
+  Medium                  25   0.6593     0.9600     0.1800    28.00%      92.00%      10.00    0.7993    
+  Hard                    25   0.5313     0.9800     0.1560    16.00%      96.00%      10.00    0.7120    
+  Extra (Nested Query)    25   0.5287     0.9800     0.1760    16.00%      96.00%      10.00    0.7240    
+  ALL                     100  0.6458     0.9800     0.1790    33.00%      96.00%      10.00    0.8088    
+
+  CARA MEMBACA TABEL (per kolom):
+    n          : jumlah pertanyaan pada kategori tersebut.
+    ColRecall  : rata-rata (kolom Gold yang ada di skema prompt / seluruh kolom Gold). 1.0 = semua
+                 kolom yang dibutuhkan terambil SPLADE. Makin tinggi makin baik.
+    TblRecall  : sama seperti ColRecall tetapi untuk tabel.
+    ColPrec    : rata-rata (kolom kandidat yang dipakai Gold / seluruh kolom kandidat). Rendah wajar
+                 karena SPLADE sengaja mengambil top-10 kolom (banyak yang tidak dipakai).
+    ColFullHit : % pertanyaan di mana SEMUA kolom Gold terambil (ukuran paling ketat).
+    TblFullHit : % pertanyaan di mana SEMUA tabel Gold terambil.
+    AvgCand    : rata-rata jumlah kolom kandidat di prompt (k=10).
+    LegacyRec  : metrik `splade_recall` lama dari q1_evaluator (hanya kolom ber-prefix tabel;
+                 Gold tanpa prefix dianggap 1.0, jadi cenderung terlalu optimis).
+    Contoh: ColRecall 0.65 & ColFullHit 33% = rata-rata 65% kolom Gold terambil, tetapi hanya 1 dari 3
+    pertanyaan yang kolomnya lengkap.
+
+  Dampak kelengkapan retrieval terhadap Execution Accuracy (EX):
+  (EX Rate = % query yang hasil eksekusi SQL prediksi sama dengan SQL Gold. Membandingkan EX saat
+   retrieval lengkap vs tidak lengkap; jika selisihnya besar, retrieval adalah bottleneck.)
+  Kondisi                                     n     EX Rate   
+  ------------------------------------------------------------
+  Seluruh kolom Gold terambil                 33    66.67%    
+  Ada kolom Gold yang terlewat                67    37.31%    
+  (Dibaca: jika EX saat retrieval lengkap jauh lebih tinggi, retrieval SPLADE adalah bottleneck.)
+
+  Kolom Gold yang paling sering terlewat (SPLADE miss):
+    - employee_data.emp_id                             42x
+    - employee_data.first_name                         23x
+    - training_and_development.employee_id             10x
+    - employee_data.business_unit                      9x
+    - training_and_development.id                      8x
+    - employee_data.department_type                    7x
+    - employee_engagement.id                           5x
+    - employee_data.state                              4x
+
+  ----------------------------------------------------------------------
+  Efisiensi Konteks Skema (SPLADE vs Full Schema / Baseline)
+  ----------------------------------------------------------------------
+  Mode            AvgCols   AvgTables  AvgPromptTok  AvgPromptChars  Reduksi Kolom 
+  ---------------------------------------------------------------------------------
+  qd_splade       10.00     1.99       91.02         429.59          87.65%        
+  only_qd         81.00     6.00       322.74        1470.40         0.00%         
+  only_splade     10.00     1.99       70.08         338.15          87.65%        
+  baseline        81.00     6.00       301.80        1378.96         0.00%         
+
+  CARA MEMBACA: AvgCols/AvgTables = rata-rata jumlah kolom/tabel yang ditampilkan ke LLM pada prompt SQL;
+  AvgPromptTok = rata-rata token prompt SQL generation (tidak termasuk token tahap reasoning QD);
+  AvgPromptChars = panjang karakter prompt; Reduksi Kolom = 1 - (AvgCols mode / AvgCols baseline).
+  Baseline memakai seluruh skema, sehingga reduksi positif berarti SPLADE mempersempit konteks.
+
+  ----------------------------------------------------------------------
+  Latensi Tahap SPLADE (detik)
+  ----------------------------------------------------------------------
+  Mode            Difficulty              Mean      Median    P95       
+  ----------------------------------------------------------------------
+  qd_splade       Easy                    10.82     10.75     12.05     
+  qd_splade       Medium                  10.30     10.29     10.75     
+  qd_splade       Hard                    10.47     10.53     10.62     
+  qd_splade       Extra (Nested Query)    10.47     10.53     10.95     
+  qd_splade       ALL                     10.52     10.48     10.95     
+  only_splade     Easy                    9.90      9.84      10.14     
+  only_splade     Medium                  9.73      9.74      10.00     
+  only_splade     Hard                    10.35     10.43     11.23     
+  only_splade     Extra (Nested Query)    10.11     10.13     10.44     
+  only_splade     ALL                     10.02     9.85      10.72     
+
+  CARA MEMBACA: waktu (detik) tahap retrieval SPLADE saja (field splade_latency_s). Median = nilai tengah,
+  P95 = 95% query selesai dalam waktu ini atau lebih cepat. Mean jauh di atas Median berarti ada outlier lambat.
+
+  ----------------------------------------------------------------------
+  Kontribusi SPLADE terhadap EX (paired, McNemar exact)
+  ----------------------------------------------------------------------
+
+  [QD + SPLADE vs QD Only (efek SPLADE, dengan QD)]
+  Difficulty              EX kontrol  EX metode   Delta     Perbaikan  Regresi  p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    44.00%      52.00%      +8.00pp   6          4        0.7539   
+  Medium                  56.00%      52.00%      -4.00pp   2          3        1.0000   
+  Hard                    12.00%      24.00%      +12.00pp  4          1        0.3750   
+  Extra (Nested Query)    52.00%      44.00%      -8.00pp   4          6        0.7539   
+  ALL                     41.00%      43.00%      +2.00pp   16         14       0.8555   
+
+  [SPLADE Only vs Baseline (efek SPLADE, tanpa QD)]
+  Difficulty              EX kontrol  EX metode   Delta     Perbaikan  Regresi  p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    48.00%      56.00%      +8.00pp   6          4        0.7539   
+  Medium                  56.00%      64.00%      +8.00pp   3          1        0.6250   
+  Hard                    24.00%      32.00%      +8.00pp   4          2        0.6875   
+  Extra (Nested Query)    52.00%      36.00%      -16.00pp  4          8        0.3877   
+  ALL                     45.00%      47.00%      +2.00pp   17         15       0.8601   
+
+  CARA MEMBACA TABEL:
+    EX kontrol : EX Rate konfigurasi TANPA metode yang diuji (pembanding).
+    EX metode  : EX Rate konfigurasi DENGAN metode yang diuji.
+    Delta      : EX metode - EX kontrol dalam poin persentase (pp). Positif = metode membantu.
+    Perbaikan  : jumlah query yang salah di kontrol tetapi benar di metode.
+    Regresi    : jumlah query yang benar di kontrol tetapi salah di metode.
+    p-value    : uji McNemar exact pada Perbaikan vs Regresi. p < 0.05 = perbedaan signifikan secara statistik;
+                 p >= 0.05 = selisih bisa terjadi karena kebetulan (n per kategori hanya 25, uji lemah).
+    Perbaikan = kontrol salah, metode SPLADE benar; Regresi = kontrol benar, metode SPLADE salah.
+
+======================================================================
+  SECTION 14 — Query Decomposition Performance (Stage-Level)
+======================================================================
+
+  Mengevaluasi Query Decomposition (QD) sebagai tahap reasoning yang menghasilkan langkah-langkah
+  (Steps) bagi SQL generator. Mode berbasis QD: qd_splade & only_qd.
+  Grounding Tabel/Kolom = fraksi tabel/kolom Gold yang disebut pada teks langkah (heuristik leksikal,
+  snake_case dinormalisasi ke spasi); ini proksi keselarasan langkah dengan skema, bukan ground truth.
+
+  ----------------------------------------------------------------------
+  Mode: QD_SPLADE
+  ----------------------------------------------------------------------
+  Difficulty              n    ParseRate  AvgSteps  AvgWords  TblGround  ColGround  ReasonLat(s) EX|parse ok 
+  -----------------------------------------------------------------------------------------------------------
+  Easy                    25   48.00%     1.00      7.12      0.8333     0.6000     17.36        58.33%      
+  Medium                  25   72.00%     1.56      10.20     0.7778     0.4306     16.57        66.67%      
+  Hard                    25   64.00%     1.84      14.88     0.7812     0.4417     24.34        31.25%      
+  Extra (Nested Query)    25   96.00%     2.56      19.72     0.8542     0.4528     21.62        45.83%      
+  ALL                     100  70.00%     1.74      12.98     0.8143     0.4698     19.97        50.00%      
+
+  CARA MEMBACA TABEL (per kolom):
+    n            : jumlah pertanyaan pada kategori tersebut.
+    ParseRate    : % keluaran LLM tahap QD yang berhasil di-parse menjadi daftar langkah (decomp_parse_ok).
+                   Jika gagal, SQL generator berjalan tanpa blok Steps.
+    AvgSteps     : rata-rata jumlah langkah hasil dekomposisi (hanya dari parse yang berhasil terisi).
+    AvgWords     : rata-rata jumlah kata pada seluruh langkah (proksi panjang/detail reasoning).
+    TblGround    : rata-rata fraksi tabel Gold yang disebut di teks langkah (heuristik kata kunci).
+    ColGround    : rata-rata fraksi kolom Gold yang disebut di teks langkah (heuristik kata kunci).
+    ReasonLat(s) : rata-rata waktu tahap QD dalam detik.
+    EX|parse ok  : EX Rate hanya pada query yang parse-nya berhasil.
+    Catatan: Grounding hanya proksi; langkah bisa benar secara makna walau tidak menyebut nama kolom persis.
+
+  EX jika parse OK     : 50.00% (n=70)
+  EX jika parse GAGAL  : 26.67% (n=30)
+  EX jika ColGround >= 0.5 : 58.14% (n=43)
+  EX jika ColGround <  0.5 : 37.04% (n=27)
+  Korelasi Spearman (jumlah langkah vs #tabel+#kolom Gold): 0.0451
+
+  ----------------------------------------------------------------------
+  Mode: ONLY_QD
+  ----------------------------------------------------------------------
+  Difficulty              n    ParseRate  AvgSteps  AvgWords  TblGround  ColGround  ReasonLat(s) EX|parse ok 
+  -----------------------------------------------------------------------------------------------------------
+  Easy                    25   48.00%     1.00      7.12      0.8333     0.6000     16.67        33.33%      
+  Medium                  25   72.00%     1.56      10.20     0.7778     0.4306     16.78        66.67%      
+  Hard                    25   64.00%     1.84      14.88     0.7812     0.4417     24.42        18.75%      
+  Extra (Nested Query)    25   96.00%     2.56      19.72     0.8542     0.4528     21.59        54.17%      
+  ALL                     100  70.00%     1.74      12.98     0.8143     0.4698     19.86        45.71%      
+
+  CARA MEMBACA TABEL (per kolom):
+    n            : jumlah pertanyaan pada kategori tersebut.
+    ParseRate    : % keluaran LLM tahap QD yang berhasil di-parse menjadi daftar langkah (decomp_parse_ok).
+                   Jika gagal, SQL generator berjalan tanpa blok Steps.
+    AvgSteps     : rata-rata jumlah langkah hasil dekomposisi (hanya dari parse yang berhasil terisi).
+    AvgWords     : rata-rata jumlah kata pada seluruh langkah (proksi panjang/detail reasoning).
+    TblGround    : rata-rata fraksi tabel Gold yang disebut di teks langkah (heuristik kata kunci).
+    ColGround    : rata-rata fraksi kolom Gold yang disebut di teks langkah (heuristik kata kunci).
+    ReasonLat(s) : rata-rata waktu tahap QD dalam detik.
+    EX|parse ok  : EX Rate hanya pada query yang parse-nya berhasil.
+    Catatan: Grounding hanya proksi; langkah bisa benar secara makna walau tidak menyebut nama kolom persis.
+
+  EX jika parse OK     : 45.71% (n=70)
+  EX jika parse GAGAL  : 30.00% (n=30)
+  EX jika ColGround >= 0.5 : 44.19% (n=43)
+  EX jika ColGround <  0.5 : 48.15% (n=27)
+  Korelasi Spearman (jumlah langkah vs #tabel+#kolom Gold): 0.0451
+
+  ----------------------------------------------------------------------
+  Overhead QD (latensi & token prompt) vs kontrol tanpa QD
+  ----------------------------------------------------------------------
+  Pasangan                        ReasonLat(s) TotalLat QD  TotalLat ctrl PromptTok QD  PromptTok ctrl 
+  -----------------------------------------------------------------------------------------------------
+  qd_splade vs only_splade        19.97        127.94       70.01         91.02         70.08          
+  only_qd vs baseline             19.86        122.13       89.54         322.74        301.80         
+
+  CARA MEMBACA: ReasonLat = rata-rata waktu tahap QD; TotalLat QD/ctrl = rata-rata total latensi pipeline
+  dengan/tanpa QD (detik); PromptTok QD/ctrl = rata-rata token prompt SQL generation dengan/tanpa blok Steps.
+  Selisih TotalLat menunjukkan biaya waktu QD; selisih PromptTok menunjukkan tambahan konteks dari Steps.
+
+  ----------------------------------------------------------------------
+  Kontribusi QD terhadap EX (paired, McNemar exact)
+  ----------------------------------------------------------------------
+
+  [QD + SPLADE vs SPLADE Only (efek QD, dengan SPLADE)]
+  Difficulty              EX kontrol  EX metode   Delta     Perbaikan  Regresi  p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    56.00%      52.00%      -4.00pp   0          1        1.0000   
+  Medium                  64.00%      52.00%      -12.00pp  0          3        0.2500   
+  Hard                    32.00%      24.00%      -8.00pp   0          2        0.5000   
+  Extra (Nested Query)    36.00%      44.00%      +8.00pp   4          2        0.6875   
+  ALL                     47.00%      43.00%      -4.00pp   4          8        0.3877   
+
+  [QD Only vs Baseline (efek QD, tanpa SPLADE)]
+  Difficulty              EX kontrol  EX metode   Delta     Perbaikan  Regresi  p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    48.00%      44.00%      -4.00pp   0          1        1.0000   
+  Medium                  56.00%      56.00%      +0.00pp   2          2        1.0000   
+  Hard                    24.00%      12.00%      -12.00pp  0          3        0.2500   
+  Extra (Nested Query)    52.00%      52.00%      +0.00pp   5          5        1.0000   
+  ALL                     45.00%      41.00%      -4.00pp   7          11       0.4807   
+
+  CARA MEMBACA TABEL:
+    EX kontrol : EX Rate konfigurasi TANPA metode yang diuji (pembanding).
+    EX metode  : EX Rate konfigurasi DENGAN metode yang diuji.
+    Delta      : EX metode - EX kontrol dalam poin persentase (pp). Positif = metode membantu.
+    Perbaikan  : jumlah query yang salah di kontrol tetapi benar di metode.
+    Regresi    : jumlah query yang benar di kontrol tetapi salah di metode.
+    p-value    : uji McNemar exact pada Perbaikan vs Regresi. p < 0.05 = perbedaan signifikan secara statistik;
+                 p >= 0.05 = selisih bisa terjadi karena kebetulan (n per kategori hanya 25, uji lemah).
+    Perbaikan = kontrol salah, metode QD benar; Regresi = kontrol benar, metode QD salah.
+
+======================================================================
+  SECTION 15 — Perbandingan SPLADE vs Query Decomposition
+======================================================================
+
+  Membandingkan kontribusi SPLADE dan QD secara langsung. Empat konfigurasi:
+    baseline    = tanpa SPLADE, tanpa QD (pembanding)
+    only_splade = hanya SPLADE
+    only_qd     = hanya QD
+    qd_splade   = SPLADE + QD (pipeline penuh)
+  Sumber EX dari JSONL inferensi; EM/F1/Schema dari evaluasi_q1_all_modes_detail.csv.
+
+  [Easy]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           48.00%        56.00%        44.00%        52.00%        
+  EM Rate                           52.00%        60.00%        48.00%        56.00%        
+  Component F1 (rata-rata/query)    0.8394        0.8933        0.8336        0.8853        
+  Schema Valid                      72.00%        92.00%        72.00%        92.00%        
+  Total Latensi (s)                 56.55         41.41         85.12         98.58         
+  Prompt Token (SQL gen)            299.84        61.52         311.72        73.40         
+
+  [Medium]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           56.00%        64.00%        56.00%        52.00%        
+  EM Rate                           12.00%        20.00%        16.00%        12.00%        
+  Component F1 (rata-rata/query)    0.6772        0.7263        0.6976        0.6748        
+  Schema Valid                      72.00%        68.00%        80.00%        64.00%        
+  Total Latensi (s)                 58.20         51.37         105.89        102.76        
+  Prompt Token (SQL gen)            299.04        69.00         316.40        86.36         
+
+  [Hard]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           24.00%        32.00%        12.00%        24.00%        
+  EM Rate                           8.00%         4.00%         4.00%         0.00%         
+  Component F1 (rata-rata/query)    0.5813        0.5744        0.5143        0.5366        
+  Schema Valid                      72.00%        44.00%        72.00%        44.00%        
+  Total Latensi (s)                 65.30         75.48         94.37         96.06         
+  Prompt Token (SQL gen)            305.40        76.96         328.72        100.28        
+
+  [Extra (Nested Query)]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           52.00%        36.00%        52.00%        44.00%        
+  EM Rate                           28.00%        16.00%        28.00%        32.00%        
+  Component F1 (rata-rata/query)    0.7518        0.6724        0.7904        0.6947        
+  Schema Valid                      96.00%        72.00%        88.00%        68.00%        
+  Total Latensi (s)                 178.10        111.77        203.14        214.34        
+  Prompt Token (SQL gen)            302.92        72.84         334.12        104.04        
+
+  [ALL]
+  Metrik                            baseline      only_splade   only_qd       qd_splade     
+  ------------------------------------------------------------------------------------------
+  EX Rate                           45.00%        47.00%        41.00%        43.00%        
+  EM Rate                           25.00%        25.00%        24.00%        25.00%        
+  Component F1 (rata-rata/query)    0.7124        0.7166        0.7090        0.6979        
+  Schema Valid                      78.00%        69.00%        78.00%        67.00%        
+  Total Latensi (s)                 89.54         70.01         122.13        127.94        
+  Prompt Token (SQL gen)            301.80        70.08         322.74        91.02         
+
+  CARA MEMBACA: setiap blok = satu kategori kesulitan; kolom = konfigurasi. Bandingkan baris yang sama
+  antar kolom. EX = hasil eksekusi sama dengan Gold; EM = seluruh komponen SQL identik dengan Gold;
+  F1 = rata-rata F1 komponen SQL per query; Schema Valid = SQL hanya memakai tabel/kolom yang ada.
+
+  ----------------------------------------------------------------------
+  Kontribusi Masing-masing Metode terhadap Baseline (delta EX, poin persentase)
+  ----------------------------------------------------------------------
+  Difficulty              SPLADE     QD         SPLADE+QD   Aditif (S+Q)  Sinergi   
+  ----------------------------------------------------------------------------------
+  Easy                    +8.00      -4.00      +4.00       +4.00         -0.00     
+  Medium                  +8.00      +0.00      -4.00       +8.00         -12.00    
+  Hard                    +8.00      -12.00     +0.00       -4.00         +4.00     
+  Extra (Nested Query)    -16.00     +0.00      -8.00       -16.00        +8.00     
+  ALL                     +2.00      -4.00      -2.00       -2.00         +0.00     
+
+  CARA MEMBACA: SPLADE = EX only_splade - EX baseline; QD = EX only_qd - EX baseline; SPLADE+QD =
+  EX qd_splade - EX baseline. Aditif = SPLADE + QD (hasil jika efeknya saling menjumlah). Sinergi =
+  SPLADE+QD - Aditif: positif = kombinasi lebih baik dari jumlah efek tunggal (saling melengkapi);
+  negatif = tumpang tindih/saling mengganggu.
+
+  ----------------------------------------------------------------------
+  Head-to-Head: SPLADE Only vs QD Only (paired McNemar, EX)
+  ----------------------------------------------------------------------
+  Difficulty              EX SPLADE  EX QD     Delta     SPLADE saja  QD saja   p-value  
+  ---------------------------------------------------------------------------------------
+  Easy                    56.00%     44.00%    +12.00pp  7            4         0.5488   
+  Medium                  64.00%     56.00%    +8.00pp   4            2         0.6875   
+  Hard                    32.00%     12.00%    +20.00pp  6            1         0.1250   
+  Extra (Nested Query)    36.00%     52.00%    -16.00pp  4            8         0.3877   
+  ALL                     47.00%     41.00%    +6.00pp   21           15        0.4050   
+
+  CARA MEMBACA: Delta = EX SPLADE - EX QD (positif = SPLADE lebih baik). 'SPLADE saja' = jumlah query
+  yang benar hanya di SPLADE Only; 'QD saja' = benar hanya di QD Only. p < 0.05 = beda signifikan.
+
+  ----------------------------------------------------------------------
+  Komplementaritas: query yang benar (EX) pada tiap kombinasi metode
+  ----------------------------------------------------------------------
+    Benar di SPLADE & QD (keduanya)                               : 26
+    Benar hanya di SPLADE                                         : 21
+    Benar hanya di QD                                             : 15
+    Salah di SPLADE & QD                                          : 38
+    Salah di baseline, benar di SPLADE ATAU QD                    : 22
+      ...dan juga benar di pipeline penuh                         : 14
+    Oracle (benar di salah satu dari SPLADE/QD/penuh/baseline)    : 68
+
+  CARA MEMBACA: jika 'hanya di SPLADE' dan 'hanya di QD' sama-sama > 0, kedua metode memperbaiki query
+  yang berbeda (saling melengkapi). Oracle = batas atas EX bila selalu memilih konfigurasi terbaik per query.
+
+  ----------------------------------------------------------------------
+  Ringkasan Metrik Tahap: SPLADE (retrieval) vs QD (reasoning)
+  ----------------------------------------------------------------------
+  Aspek                                   SPLADE (only_splade)                    QD (only_qd)                    
+  ----------------------------------------------------------------------------------------------------------------
+  Kualitas tahap (utama)                  ColRecall 0.6458                        ParseRate 70.00%                
+  Kualitas tahap (pendukung)              TblRecall 0.9800                        ColGround 0.4698                
+  Latensi tahap (s)                       10.02                                   19.86                           
+  Total latensi pipeline (s)              70.01                                   122.13                          
+  EX Rate                                 47.00%                                  41.00%                          
+  EX saat tahap sukses                    66.67% (retrieval lengkap)              45.71% (parse OK)               
+  EX saat tahap gagal                     37.31% (ada kolom terlewat)             30.00% (parse gagal)            
+
+  CARA MEMBACA: baris 'EX saat tahap sukses/gagal' menunjukkan seberapa besar keberhasilan tiap tahap
+  memengaruhi hasil akhir; selisih sukses vs gagal yang besar = tahap tersebut penentu kualitas.
+
+
+======================================================================
+  END OF REPORT
+======================================================================

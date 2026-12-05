@@ -1,0 +1,3483 @@
+{
+  "generated_at": "2026-11-04_16-32-00",
+  "modes_analyzed": [
+    "baseline",
+    "only_splade",
+    "only_qd",
+    "qd_splade"
+  ],
+  "by_mode": {
+    "baseline": {
+      "n_total": 100,
+      "n_success": 45,
+      "n_failed": 55,
+      "ex_rate": 0.45,
+      "error_counts": {
+        "EXEC_CRASH": 29,
+        "RESULT_MISMATCH": 26,
+        "WRONG_WHERE": 19,
+        "WRONG_SELECT": 16,
+        "WRONG_ORDER": 14,
+        "WRONG_GROUP": 9,
+        "MISSING_JOIN": 3,
+        "WRONG_JOIN": 3,
+        "WRONG_LIMIT": 2
+      },
+      "by_difficulty": {
+        "Easy": {
+          "n": 25,
+          "n_failed": 13,
+          "n_success": 12,
+          "ex_rate": 0.48,
+          "error_counts": {
+            "EXEC_CRASH": 9,
+            "WRONG_WHERE": 6,
+            "RESULT_MISMATCH": 4,
+            "WRONG_ORDER": 3,
+            "WRONG_LIMIT": 1,
+            "WRONG_SELECT": 1
+          }
+        },
+        "Extra (Nested Query)": {
+          "n": 25,
+          "n_failed": 12,
+          "n_success": 13,
+          "ex_rate": 0.52,
+          "error_counts": {
+            "WRONG_WHERE": 11,
+            "RESULT_MISMATCH": 8,
+            "EXEC_CRASH": 4,
+            "WRONG_SELECT": 2
+          }
+        },
+        "Hard": {
+          "n": 25,
+          "n_failed": 19,
+          "n_success": 6,
+          "ex_rate": 0.24,
+          "error_counts": {
+            "RESULT_MISMATCH": 10,
+            "EXEC_CRASH": 9,
+            "WRONG_ORDER": 9,
+            "WRONG_SELECT": 8,
+            "WRONG_GROUP": 7,
+            "WRONG_JOIN": 3,
+            "WRONG_LIMIT": 1,
+            "MISSING_JOIN": 1
+          }
+        },
+        "Medium": {
+          "n": 25,
+          "n_failed": 11,
+          "n_success": 14,
+          "ex_rate": 0.56,
+          "error_counts": {
+            "EXEC_CRASH": 7,
+            "WRONG_SELECT": 5,
+            "RESULT_MISMATCH": 4,
+            "WRONG_ORDER": 2,
+            "MISSING_JOIN": 2,
+            "WRONG_WHERE": 2,
+            "WRONG_GROUP": 2
+          }
+        }
+      },
+      "splade_stats": {
+        "avg_recall": 0.0,
+        "high_recall_n": 0,
+        "high_recall_ex": 0,
+        "high_recall_rate": 0,
+        "low_recall_n": 100,
+        "low_recall_ex": 45,
+        "low_recall_rate": 0.45
+      },
+      "cot_stats": null,
+      "examples": {
+        "EXEC_CRASH": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.training_cost FROM training_and_development AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 4,
+            "difficulty": "Easy",
+            "nl_query": "List the ID, first name, last name of 20 active employees (where exit date is null).",
+            "gold_sql": "SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+            "pred_sql": "SELECT T1.id, T1.first_name, T1.last_name FROM employee_data AS T1 WHERE T1.exit_date IS NULL AND T1.employee_status = 'active' LIMIT 20;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_ORDER": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.training_cost FROM training_and_development AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 6,
+            "difficulty": "Easy",
+            "nl_query": "Show the employee ID and survey date for the first 10 engagement surveys.",
+            "gold_sql": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "pred_sql": "SELECT employee_engagement.id, engagement_survey_date FROM employee_engagement ORDER BY engagement_survey_date ASC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_LIMIT": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.training_cost FROM training_and_development AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 59,
+            "difficulty": "Hard",
+            "nl_query": "Find the most recent survey date for each employee. Show the top 10 latest dates along with the employee's first name.",
+            "gold_sql": "SELECT employee_data.first_name, MAX(employee_engagement.survey_date) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name ORDER BY MAX(employee_engagement.survey_date) DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.first_name, T2.survey_date FROM employee_engagement AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_SELECT": [
+          {
+            "test_id": 6,
+            "difficulty": "Easy",
+            "nl_query": "Show the employee ID and survey date for the first 10 engagement surveys.",
+            "gold_sql": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "pred_sql": "SELECT employee_engagement.id, engagement_survey_date FROM employee_engagement ORDER BY engagement_survey_date ASC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 34,
+            "difficulty": "Medium",
+            "nl_query": "Show the employee ID and survey date for the 20 most recent surveys of currently active employees.",
+            "gold_sql": "SELECT employee_data.emp_id, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.survey_date DESC LIMIT 20;",
+            "pred_sql": "SELECT employee_engagement.employee_id, engagement_score, survey_date FROM employee_engagement WHERE employee_engagement.employee_id IN (SELECT employee_id FROM employee_data WHERE employee_status = 'active') ORDER BY engagement_score DESC LIMIT 20;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_WHERE": [
+          {
+            "test_id": 8,
+            "difficulty": "Easy",
+            "nl_query": "Show the training program name and outcome where location is 'Port Greg'.",
+            "gold_sql": "SELECT training_program_name, training_outcome FROM training_and_development WHERE location = 'Port Greg';",
+            "pred_sql": "SELECT T1.training_program_name, T1.training_outcome FROM training_and_development AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id WHERE T2.location_code = 'Port Greg';",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 10,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name, last name, and division of employees who resigned, sorted by start date.",
+            "gold_sql": "SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;",
+            "pred_sql": "SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'Resigned' ORDER BY start_date;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "RESULT_MISMATCH": [
+          {
+            "test_id": 10,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name, last name, and division of employees who resigned, sorted by start date.",
+            "gold_sql": "SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;",
+            "pred_sql": "SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'Resigned' ORDER BY start_date;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 14,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name and last name of active employees.",
+            "gold_sql": "SELECT first_name, last_name FROM employee_data WHERE employee_status = 'Active';",
+            "pred_sql": "SELECT first_name, last_name FROM employee_data WHERE employee_status = 'active';",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "MISSING_JOIN": [
+          {
+            "test_id": 34,
+            "difficulty": "Medium",
+            "nl_query": "Show the employee ID and survey date for the 20 most recent surveys of currently active employees.",
+            "gold_sql": "SELECT employee_data.emp_id, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.survey_date DESC LIMIT 20;",
+            "pred_sql": "SELECT employee_engagement.employee_id, engagement_score, survey_date FROM employee_engagement WHERE employee_engagement.employee_id IN (SELECT employee_id FROM employee_data WHERE employee_status = 'active') ORDER BY engagement_score DESC LIMIT 20;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 43,
+            "difficulty": "Medium",
+            "nl_query": "Show the top 10 active employees with the highest engagement scores, including their first name and engagement score.",
+            "gold_sql": "SELECT employee_data.first_name, employee_engagement.engagement_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.engagement_score DESC LIMIT 10;",
+            "pred_sql": "SELECT first_name, engagement_score FROM employee_engagement WHERE employee_status = 'active' ORDER BY engagement_score DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_GROUP": [
+          {
+            "test_id": 40,
+            "difficulty": "Medium",
+            "nl_query": "How many training sessions were attended by employees in each business unit?",
+            "gold_sql": "SELECT employee_data.business_unit, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.business_unit;",
+            "pred_sql": "SELECT \n  bunit, \n  COUNT(*) AS num_sessions\nFROM \n  training_and_development AS TAD\n  JOIN employee_data AS ED ON TAD.employee_id = ED.emp_id\n  JOIN business_unit AS BU ON ED.business_unit = BU.id\nGROUP BY \n  bunit\n```\n\n### Explanation:\nThis SQL query joins the `training_and_development` table with the `employee_data` table on the `employee_id` column, and then joins the `employee_data` table with the `business_unit` table on the `business_unit` column. The result is grouped by the `business_unit` column, and the count of training sessions attended by employees in each business unit is calculated.\n\n### Note:\nThe `business_unit` table is assumed to have an `id` column that matches the `business_unit` column in the `employee_data` table. If the `business_unit` column in the `employee_data` table has a different name, the column name in the `business_unit` table should be replaced accordingly. Similarly, if the `employee_id` column in the `training_and_development` table has a different name, the column name in the `training_and_development` table should be replaced accordingly.;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 49,
+            "difficulty": "Medium",
+            "nl_query": "What is the total training cost for each division?",
+            "gold_sql": "SELECT employee_data.division, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.division;",
+            "pred_sql": "SELECT T1.division, SUM(T2.training_cost) AS total_training_cost FROM training_and_development AS T1 JOIN employee_data AS T2 ON T2.emp_id = T1.employee_id GROUP BY T1.division;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_JOIN": [
+          {
+            "test_id": 59,
+            "difficulty": "Hard",
+            "nl_query": "Find the most recent survey date for each employee. Show the top 10 latest dates along with the employee's first name.",
+            "gold_sql": "SELECT employee_data.first_name, MAX(employee_engagement.survey_date) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name ORDER BY MAX(employee_engagement.survey_date) DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.first_name, T2.survey_date FROM employee_engagement AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 72,
+            "difficulty": "Hard",
+            "nl_query": "Which division has the lowest average work life balance score, considering only divisions with at least 10 survey responses?",
+            "gold_sql": "SELECT employee_data.division FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.division HAVING COUNT(employee_engagement.id) >= 10 ORDER BY AVG(employee_engagement.work_life_balance_score) ASC LIMIT 1;",
+            "pred_sql": "SELECT T2.division FROM employee_engagement AS T1 JOIN training_and_development AS T2 ON T1.employee_id = T2.employee_id GROUP BY T2.division HAVING COUNT(T1.id) >= 10 ORDER BY AVG(T1.work_life_balance_score) ASC LIMIT 1;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ]
+      },
+      "failed_ids": [
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        14,
+        16,
+        17,
+        20,
+        21,
+        28,
+        29,
+        30,
+        33,
+        34,
+        38,
+        40,
+        42,
+        43,
+        45,
+        49,
+        51,
+        52,
+        53,
+        56,
+        57,
+        58,
+        59,
+        60,
+        62,
+        63,
+        64,
+        65,
+        67,
+        69,
+        70,
+        71,
+        72,
+        74,
+        75,
+        77,
+        81,
+        82,
+        86,
+        88,
+        89,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
+      ]
+    },
+    "only_splade": {
+      "n_total": 100,
+      "n_success": 47,
+      "n_failed": 53,
+      "ex_rate": 0.47,
+      "error_counts": {
+        "EXEC_CRASH": 33,
+        "RESULT_MISMATCH": 20,
+        "WRONG_WHERE": 17,
+        "WRONG_SELECT": 16,
+        "WRONG_ORDER": 8,
+        "WRONG_GROUP": 8,
+        "MISSING_JOIN": 6,
+        "WRONG_JOIN": 2,
+        "WRONG_TABLE": 1,
+        "WRONG_LIMIT": 1
+      },
+      "by_difficulty": {
+        "Easy": {
+          "n": 25,
+          "n_failed": 11,
+          "n_success": 14,
+          "ex_rate": 0.56,
+          "error_counts": {
+            "RESULT_MISMATCH": 8,
+            "WRONG_WHERE": 4,
+            "EXEC_CRASH": 3,
+            "WRONG_ORDER": 2,
+            "WRONG_TABLE": 1,
+            "WRONG_SELECT": 1
+          }
+        },
+        "Extra (Nested Query)": {
+          "n": 25,
+          "n_failed": 16,
+          "n_success": 9,
+          "ex_rate": 0.36,
+          "error_counts": {
+            "WRONG_WHERE": 11,
+            "RESULT_MISMATCH": 8,
+            "EXEC_CRASH": 8,
+            "WRONG_SELECT": 6,
+            "WRONG_JOIN": 1
+          }
+        },
+        "Hard": {
+          "n": 25,
+          "n_failed": 17,
+          "n_success": 8,
+          "ex_rate": 0.32,
+          "error_counts": {
+            "EXEC_CRASH": 14,
+            "WRONG_SELECT": 6,
+            "WRONG_GROUP": 6,
+            "WRONG_ORDER": 6,
+            "MISSING_JOIN": 4,
+            "RESULT_MISMATCH": 3
+          }
+        },
+        "Medium": {
+          "n": 25,
+          "n_failed": 9,
+          "n_success": 16,
+          "ex_rate": 0.64,
+          "error_counts": {
+            "EXEC_CRASH": 8,
+            "WRONG_SELECT": 3,
+            "MISSING_JOIN": 2,
+            "WRONG_WHERE": 2,
+            "WRONG_GROUP": 2,
+            "WRONG_JOIN": 1,
+            "WRONG_LIMIT": 1,
+            "RESULT_MISMATCH": 1
+          }
+        }
+      },
+      "splade_stats": {
+        "avg_recall": 0.8088,
+        "high_recall_n": 67,
+        "high_recall_ex": 42,
+        "high_recall_rate": 0.6269,
+        "low_recall_n": 33,
+        "low_recall_ex": 5,
+        "low_recall_rate": 0.1515
+      },
+      "cot_stats": null,
+      "examples": {
+        "RESULT_MISMATCH": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 10,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name, last name, and division of employees who resigned, sorted by start date.",
+            "gold_sql": "SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;",
+            "pred_sql": "SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'Resigned' ORDER BY start_date;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          }
+        ],
+        "EXEC_CRASH": [
+          {
+            "test_id": 5,
+            "difficulty": "Easy",
+            "nl_query": "List the employee ID and training date for the 10 most expensive training sessions.",
+            "gold_sql": "SELECT employee_id, training_date FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.employee_id, T2.training_date FROM training_and_development AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id ORDER BY T1.training_cost DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_sql": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          }
+        ],
+        "WRONG_TABLE": [
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_sql": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          }
+        ],
+        "WRONG_SELECT": [
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_sql": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 28,
+            "difficulty": "Medium",
+            "nl_query": "Show the first name, last name, and satisfaction score for employees with an engagement score of 5.",
+            "gold_sql": "SELECT employee_data.first_name, employee_data.last_name, employee_engagement.satisfaction_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = 5;",
+            "pred_sql": "SELECT e.first_name, e.last_name, e.satisfaction_score FROM employee_engagement e JOIN employee_data d ON e.employee_id = d.emp_id WHERE e.engagement_score = 5;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.6666666666666666
+          }
+        ],
+        "WRONG_ORDER": [
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_sql": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 24,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name and last name of the 5 oldest employees based on date of birth.",
+            "gold_sql": "SELECT first_name, last_name FROM employee_data ORDER BY dob ASC LIMIT 5;",
+            "pred_sql": "SELECT first_name, last_name FROM employee_data ORDER BY start_date LIMIT 5;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          }
+        ],
+        "WRONG_WHERE": [
+          {
+            "test_id": 10,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name, last name, and division of employees who resigned, sorted by start date.",
+            "gold_sql": "SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;",
+            "pred_sql": "SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'Resigned' ORDER BY start_date;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 16,
+            "difficulty": "Easy",
+            "nl_query": "List the emails of applicants with a Master's degree.",
+            "gold_sql": "SELECT email FROM recruitment_data WHERE education_level = 'Master';",
+            "pred_sql": "SELECT email FROM recruitment_data WHERE education_level = 'Master\\'s';",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          }
+        ],
+        "WRONG_JOIN": [
+          {
+            "test_id": 29,
+            "difficulty": "Medium",
+            "nl_query": "List the employee's first name, last name, and training cost for the top 10 most expensive training records.",
+            "gold_sql": "SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_cost FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id ORDER BY training_and_development.training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.first_name, T1.last_name, T2.training_cost FROM employees AS T1 JOIN training_and_development AS T2 ON T1.employee_id = T2.employee_id ORDER BY T2.training_cost DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.4
+          },
+          {
+            "test_id": 80,
+            "difficulty": "Extra (Nested Query)",
+            "nl_query": "Find the first names of employees whose training cost is exactly the minimum recorded training cost.",
+            "gold_sql": "SELECT employee_data.first_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id WHERE training_and_development.training_cost = (SELECT MIN(training_cost) FROM training_and_development);",
+            "pred_sql": "SELECT T1.first_name FROM employees AS T1 JOIN training_and_development AS T2 ON T1.employee_id = T2.employee_id WHERE T2.training_cost = (SELECT MIN(training_cost) FROM training_and_development) ORDER BY T1.first_name ASC LIMIT 1;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.5
+          }
+        ],
+        "MISSING_JOIN": [
+          {
+            "test_id": 34,
+            "difficulty": "Medium",
+            "nl_query": "Show the employee ID and survey date for the 20 most recent surveys of currently active employees.",
+            "gold_sql": "SELECT employee_data.emp_id, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.survey_date DESC LIMIT 20;",
+            "pred_sql": "SELECT employee_id, survey_date FROM employee_engagement WHERE employee_status = 'Active' ORDER BY survey_date DESC LIMIT 20;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.75
+          },
+          {
+            "test_id": 49,
+            "difficulty": "Medium",
+            "nl_query": "What is the total training cost for each division?",
+            "gold_sql": "SELECT employee_data.division, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.division;",
+            "pred_sql": "SELECT \n  division,\n  SUM(training_cost) AS total_training_cost\nFROM \n  training_and_development\nGROUP BY \n  division\n```\n\n### Explanation:\nThis SQL query selects the `division` column and calculates the sum of the `training_cost` column for each division using the `GROUP BY` clause. The result is a table with the division name and the total training cost for each division.\n\n### Note:\nThe `division` column is assumed to be present in the `training_and_development` table. If it's not, you may need to modify the query accordingly. Additionally, the `training_cost` column is assumed to be of a numeric data type (e.g., `INT`, `FLOAT`, etc.). If it's not, you may need to modify the query to match the data type.;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.5
+          }
+        ],
+        "WRONG_GROUP": [
+          {
+            "test_id": 40,
+            "difficulty": "Medium",
+            "nl_query": "How many training sessions were attended by employees in each business unit?",
+            "gold_sql": "SELECT employee_data.business_unit, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.business_unit;",
+            "pred_sql": "SELECT \n    bunit_name, \n    COUNT(*) AS num_sessions\nFROM \n    employee_data\nJOIN \n    training_and_development ON employee_data.emp_id = training_and_development.employee_id\nGROUP BY \n    bunit_name\n```\n\n### Explanation:\nThis SQL query joins the `employee_data` and `training_and_development` tables based on the `emp_id` column. It then groups the results by the `bunit_name` column and counts the number of training sessions attended by each employee in each business unit. The final result is a list of business unit names with the corresponding number of training sessions attended. \n\nNote: The `bunit_name` column is assumed to exist in the `employee_data` table, which is not explicitly mentioned in the problem statement. If it does not exist, the query will need to be adjusted accordingly. \n\nAlso, the `JOIN` type used is `INNER JOIN` by default. If you want to include employees who did not attend any training sessions, you can use a `LEFT JOIN` instead. \n\nFinally, the `COUNT(*)` function is used to count the number of rows in each group. If you want to count the number of training sessions attended by each employee, you can use `COUNT(*)` instead. \n\nPlease let me know if you need further assistance!;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.25
+          },
+          {
+            "test_id": 49,
+            "difficulty": "Medium",
+            "nl_query": "What is the total training cost for each division?",
+            "gold_sql": "SELECT employee_data.division, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.division;",
+            "pred_sql": "SELECT \n  division,\n  SUM(training_cost) AS total_training_cost\nFROM \n  training_and_development\nGROUP BY \n  division\n```\n\n### Explanation:\nThis SQL query selects the `division` column and calculates the sum of the `training_cost` column for each division using the `GROUP BY` clause. The result is a table with the division name and the total training cost for each division.\n\n### Note:\nThe `division` column is assumed to be present in the `training_and_development` table. If it's not, you may need to modify the query accordingly. Additionally, the `training_cost` column is assumed to be of a numeric data type (e.g., `INT`, `FLOAT`, etc.). If it's not, you may need to modify the query to match the data type.;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.5
+          }
+        ],
+        "WRONG_LIMIT": [
+          {
+            "test_id": 41,
+            "difficulty": "Medium",
+            "nl_query": "Show the employee's first name, last name, and training program name for 10 training records.",
+            "gold_sql": "SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_program_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id LIMIT 10;",
+            "pred_sql": "SELECT T1.first_name, T1.last_name, T3.training_program_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id JOIN training_program AS T3 ON T2.training_program_name = T3.program_name WHERE T2.training_id IN (SELECT training_id FROM training_and_development LIMIT 10) ORDER BY T1.first_name, T1.last_name;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.6
+          }
+        ]
+      },
+      "failed_ids": [
+        2,
+        5,
+        9,
+        10,
+        11,
+        16,
+        17,
+        20,
+        21,
+        23,
+        24,
+        28,
+        29,
+        34,
+        40,
+        41,
+        42,
+        43,
+        45,
+        49,
+        51,
+        52,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        71,
+        72,
+        73,
+        74,
+        75,
+        77,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        88,
+        89,
+        92,
+        93,
+        94,
+        95,
+        96,
+        100
+      ]
+    },
+    "only_qd": {
+      "n_total": 100,
+      "n_success": 41,
+      "n_failed": 59,
+      "ex_rate": 0.41,
+      "error_counts": {
+        "EXEC_CRASH": 39,
+        "DECOMP_FAIL": 21,
+        "RESULT_MISMATCH": 20,
+        "WRONG_SELECT": 18,
+        "WRONG_ORDER": 15,
+        "WRONG_WHERE": 15,
+        "WRONG_GROUP": 14,
+        "MISSING_JOIN": 7,
+        "WRONG_LIMIT": 3,
+        "WRONG_JOIN": 3,
+        "WRONG_TABLE": 1
+      },
+      "by_difficulty": {
+        "Easy": {
+          "n": 25,
+          "n_failed": 14,
+          "n_success": 11,
+          "ex_rate": 0.44,
+          "error_counts": {
+            "EXEC_CRASH": 9,
+            "DECOMP_FAIL": 6,
+            "WRONG_WHERE": 6,
+            "RESULT_MISMATCH": 5,
+            "WRONG_ORDER": 3,
+            "WRONG_LIMIT": 1,
+            "WRONG_SELECT": 1
+          }
+        },
+        "Extra (Nested Query)": {
+          "n": 25,
+          "n_failed": 12,
+          "n_success": 13,
+          "ex_rate": 0.52,
+          "error_counts": {
+            "EXEC_CRASH": 7,
+            "WRONG_WHERE": 7,
+            "RESULT_MISMATCH": 5,
+            "WRONG_SELECT": 3,
+            "DECOMP_FAIL": 1,
+            "MISSING_JOIN": 1
+          }
+        },
+        "Hard": {
+          "n": 25,
+          "n_failed": 22,
+          "n_success": 3,
+          "ex_rate": 0.12,
+          "error_counts": {
+            "EXEC_CRASH": 15,
+            "WRONG_GROUP": 12,
+            "WRONG_ORDER": 10,
+            "WRONG_SELECT": 9,
+            "DECOMP_FAIL": 9,
+            "RESULT_MISMATCH": 7,
+            "MISSING_JOIN": 4,
+            "WRONG_JOIN": 2,
+            "WRONG_LIMIT": 2,
+            "WRONG_TABLE": 1
+          }
+        },
+        "Medium": {
+          "n": 25,
+          "n_failed": 11,
+          "n_success": 14,
+          "ex_rate": 0.56,
+          "error_counts": {
+            "EXEC_CRASH": 8,
+            "WRONG_SELECT": 5,
+            "DECOMP_FAIL": 5,
+            "RESULT_MISMATCH": 3,
+            "WRONG_ORDER": 2,
+            "WRONG_GROUP": 2,
+            "MISSING_JOIN": 2,
+            "WRONG_WHERE": 2,
+            "WRONG_JOIN": 1
+          }
+        }
+      },
+      "splade_stats": {
+        "avg_recall": 0.0,
+        "high_recall_n": 0,
+        "high_recall_ex": 0,
+        "high_recall_rate": 0,
+        "low_recall_n": 100,
+        "low_recall_ex": 41,
+        "low_recall_rate": 0.41
+      },
+      "cot_stats": {
+        "decomp_ok_n": 70,
+        "decomp_ok_ex": 32,
+        "decomp_ok_rate": 0.4571,
+        "decomp_fail_n": 30,
+        "decomp_fail_ex": 9,
+        "decomp_fail_rate": 0.3,
+        "by_n_steps": {
+          "0": {
+            "n": 30,
+            "success": 9,
+            "rate": 0.3
+          },
+          "1": {
+            "n": 3,
+            "success": 2,
+            "rate": 0.6667
+          },
+          "2": {
+            "n": 34,
+            "success": 18,
+            "rate": 0.5294
+          },
+          "3": {
+            "n": 29,
+            "success": 11,
+            "rate": 0.3793
+          },
+          "4": {
+            "n": 4,
+            "success": 1,
+            "rate": 0.25
+          }
+        }
+      },
+      "examples": {
+        "EXEC_CRASH": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.training_cost FROM training_and_development AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 4,
+            "difficulty": "Easy",
+            "nl_query": "List the ID, first name, last name of 20 active employees (where exit date is null).",
+            "gold_sql": "SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+            "pred_sql": "SELECT T1.id, T1.first_name, T1.last_name FROM employee_data AS T1 WHERE T1.exit_date IS NULL AND T1.employee_status = 'active' LIMIT 20;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "DECOMP_FAIL": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.training_cost FROM training_and_development AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 4,
+            "difficulty": "Easy",
+            "nl_query": "List the ID, first name, last name of 20 active employees (where exit date is null).",
+            "gold_sql": "SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+            "pred_sql": "SELECT T1.id, T1.first_name, T1.last_name FROM employee_data AS T1 WHERE T1.exit_date IS NULL AND T1.employee_status = 'active' LIMIT 20;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_ORDER": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.training_cost FROM training_and_development AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 6,
+            "difficulty": "Easy",
+            "nl_query": "Show the employee ID and survey date for the first 10 engagement surveys.",
+            "gold_sql": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "pred_sql": "SELECT employee_engagement.id, engagement_survey_date FROM employee_engagement ORDER BY engagement_survey_date ASC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_LIMIT": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.training_cost FROM training_and_development AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 59,
+            "difficulty": "Hard",
+            "nl_query": "Find the most recent survey date for each employee. Show the top 10 latest dates along with the employee's first name.",
+            "gold_sql": "SELECT employee_data.first_name, MAX(employee_engagement.survey_date) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name ORDER BY MAX(employee_engagement.survey_date) DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.first_name, T2.survey_date FROM employee_engagement AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_SELECT": [
+          {
+            "test_id": 6,
+            "difficulty": "Easy",
+            "nl_query": "Show the employee ID and survey date for the first 10 engagement surveys.",
+            "gold_sql": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "pred_sql": "SELECT employee_engagement.id, engagement_survey_date FROM employee_engagement ORDER BY engagement_survey_date ASC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 26,
+            "difficulty": "Medium",
+            "nl_query": "How many employees are there in total?",
+            "gold_sql": "SELECT COUNT(emp_id) FROM employee_data;",
+            "pred_sql": "SELECT count(*) FROM employee_data UNION ALL;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 1,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_WHERE": [
+          {
+            "test_id": 8,
+            "difficulty": "Easy",
+            "nl_query": "Show the training program name and outcome where location is 'Port Greg'.",
+            "gold_sql": "SELECT training_program_name, training_outcome FROM training_and_development WHERE location = 'Port Greg';",
+            "pred_sql": "SELECT T1.training_program_name, T1.training_outcome FROM training_and_development AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id WHERE T2.location_code = 'Port Greg';",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 2,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 10,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name, last name, and division of employees who resigned, sorted by start date.",
+            "gold_sql": "SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;",
+            "pred_sql": "SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'resigned' ORDER BY start_date;",
+            "exec_pred": true,
+            "decomp_ok": true,
+            "n_steps": 3,
+            "splade_recall": 0.0
+          }
+        ],
+        "RESULT_MISMATCH": [
+          {
+            "test_id": 10,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name, last name, and division of employees who resigned, sorted by start date.",
+            "gold_sql": "SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;",
+            "pred_sql": "SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'resigned' ORDER BY start_date;",
+            "exec_pred": true,
+            "decomp_ok": true,
+            "n_steps": 3,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 14,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name and last name of active employees.",
+            "gold_sql": "SELECT first_name, last_name FROM employee_data WHERE employee_status = 'Active';",
+            "pred_sql": "SELECT first_name, last_name FROM employee_data WHERE employee_status = 'active';",
+            "exec_pred": true,
+            "decomp_ok": true,
+            "n_steps": 2,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_GROUP": [
+          {
+            "test_id": 30,
+            "difficulty": "Medium",
+            "nl_query": "What is the average training cost for each training outcome?",
+            "gold_sql": "SELECT training_outcome, AVG(training_cost) FROM training_and_development GROUP BY training_outcome;",
+            "pred_sql": "SELECT T1.training_outcome, AVG(T2.training_cost) AS avg_training_cost FROM training_and_development AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 3,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 40,
+            "difficulty": "Medium",
+            "nl_query": "How many training sessions were attended by employees in each business unit?",
+            "gold_sql": "SELECT employee_data.business_unit, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.business_unit;",
+            "pred_sql": "SELECT \n  bu.business_unit, \n  COUNT(ta.training_session_id) AS num_sessions\nFROM \n  employee_data ed\n  JOIN training_and_development ta ON ed.emp_id = ta.employee_id\n  JOIN sessions s ON ta.training_session_id = s.id\n  JOIN employee_engagement ee ON ed.emp_id = ee.employee_id\n  JOIN employee_data ed2 ON ed.emp_id = ed2.emp_id\n  JOIN business_units bu ON ed2.business_unit = bu.business_unit\nGROUP BY \n  bu.business_unit\n```\n\n### Explanation:\nThis SQL query first joins the required tables based on their common columns. It then groups the results by business unit and counts the number of training sessions attended by employees in each business unit.\n\n### Note:\nThe query assumes that the `training_session_id` column exists in the `training_and_development` table. If it does not, the query should be adjusted accordingly. Additionally, the query assumes that the `business_unit` column exists in the `business_units` table. If it does not, the query should be adjusted accordingly. \n\n### Example Use Case:\nThis query can be used to analyze the training session attendance of employees in different business units. For instance, it can help HR managers identify which business units need more training sessions or which employees are attending the most training sessions. \n\n### Advice:\nTo improve the query, consider adding indexes on the columns used in the JOIN and GROUP BY clauses. This can significantly improve the query's performance, especially for large tables. Additionally, consider using subqueries or Common Table Expressions (CTEs) to simplify the query and improve readability. \n\n### SQL Version:\nThe provided SQL query is written in a generic SQL style. The exact syntax may vary depending on the specific database management system being used. The query is written in a way that should be compatible with most popular DBMS, including MySQL, PostgreSQL, and SQL Server. \n\n### SQL Version Used:\nThe SQL query is written in a standard SQL style, which should be compatible with most DBMS. The query uses the following features:\n\n* SELECT statement\n* JOIN clause\n* GROUP BY clause\n* COUNT function\n* Aggregate function\n\nThe query does not use any advanced features, such as subqueries, CTEs, or window functions. \n\n### SQL Optimizations:\nTo optimize the query, consider the following:\n\n* Add indexes on the columns used in the JOIN and GROUP BY clauses.\n* Use subqueries or CTEs to simplify the;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 2,
+            "splade_recall": 0.0
+          }
+        ],
+        "MISSING_JOIN": [
+          {
+            "test_id": 34,
+            "difficulty": "Medium",
+            "nl_query": "Show the employee ID and survey date for the 20 most recent surveys of currently active employees.",
+            "gold_sql": "SELECT employee_data.emp_id, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.survey_date DESC LIMIT 20;",
+            "pred_sql": "SELECT employee_engagement.employee_id, engagement_score, survey_date FROM employee_engagement WHERE employee_engagement.employee_id IN (SELECT employee_id FROM employee_data WHERE employee_status = 'active') ORDER BY engagement_score DESC LIMIT 20;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 43,
+            "difficulty": "Medium",
+            "nl_query": "Show the top 10 active employees with the highest engagement scores, including their first name and engagement score.",
+            "gold_sql": "SELECT employee_data.first_name, employee_engagement.engagement_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.engagement_score DESC LIMIT 10;",
+            "pred_sql": "SELECT first_name, engagement_score FROM employee_engagement WHERE employee_status = 'active' ORDER BY engagement_score DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_JOIN": [
+          {
+            "test_id": 40,
+            "difficulty": "Medium",
+            "nl_query": "How many training sessions were attended by employees in each business unit?",
+            "gold_sql": "SELECT employee_data.business_unit, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.business_unit;",
+            "pred_sql": "SELECT \n  bu.business_unit, \n  COUNT(ta.training_session_id) AS num_sessions\nFROM \n  employee_data ed\n  JOIN training_and_development ta ON ed.emp_id = ta.employee_id\n  JOIN sessions s ON ta.training_session_id = s.id\n  JOIN employee_engagement ee ON ed.emp_id = ee.employee_id\n  JOIN employee_data ed2 ON ed.emp_id = ed2.emp_id\n  JOIN business_units bu ON ed2.business_unit = bu.business_unit\nGROUP BY \n  bu.business_unit\n```\n\n### Explanation:\nThis SQL query first joins the required tables based on their common columns. It then groups the results by business unit and counts the number of training sessions attended by employees in each business unit.\n\n### Note:\nThe query assumes that the `training_session_id` column exists in the `training_and_development` table. If it does not, the query should be adjusted accordingly. Additionally, the query assumes that the `business_unit` column exists in the `business_units` table. If it does not, the query should be adjusted accordingly. \n\n### Example Use Case:\nThis query can be used to analyze the training session attendance of employees in different business units. For instance, it can help HR managers identify which business units need more training sessions or which employees are attending the most training sessions. \n\n### Advice:\nTo improve the query, consider adding indexes on the columns used in the JOIN and GROUP BY clauses. This can significantly improve the query's performance, especially for large tables. Additionally, consider using subqueries or Common Table Expressions (CTEs) to simplify the query and improve readability. \n\n### SQL Version:\nThe provided SQL query is written in a generic SQL style. The exact syntax may vary depending on the specific database management system being used. The query is written in a way that should be compatible with most popular DBMS, including MySQL, PostgreSQL, and SQL Server. \n\n### SQL Version Used:\nThe SQL query is written in a standard SQL style, which should be compatible with most DBMS. The query uses the following features:\n\n* SELECT statement\n* JOIN clause\n* GROUP BY clause\n* COUNT function\n* Aggregate function\n\nThe query does not use any advanced features, such as subqueries, CTEs, or window functions. \n\n### SQL Optimizations:\nTo optimize the query, consider the following:\n\n* Add indexes on the columns used in the JOIN and GROUP BY clauses.\n* Use subqueries or CTEs to simplify the;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 2,
+            "splade_recall": 0.0
+          },
+          {
+            "test_id": 59,
+            "difficulty": "Hard",
+            "nl_query": "Find the most recent survey date for each employee. Show the top 10 latest dates along with the employee's first name.",
+            "gold_sql": "SELECT employee_data.first_name, MAX(employee_engagement.survey_date) FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.first_name ORDER BY MAX(employee_engagement.survey_date) DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.first_name, T2.survey_date FROM employee_engagement AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.0
+          }
+        ],
+        "WRONG_TABLE": [
+          {
+            "test_id": 63,
+            "difficulty": "Hard",
+            "nl_query": "Which states have an average employee engagement score strictly greater than 4?",
+            "gold_sql": "SELECT employee_data.state FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id GROUP BY employee_data.state HAVING AVG(employee_engagement.engagement_score) > 4;",
+            "pred_sql": "SELECT state FROM (;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 2,
+            "splade_recall": 0.0
+          }
+        ]
+      },
+      "failed_ids": [
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        20,
+        21,
+        26,
+        29,
+        30,
+        34,
+        36,
+        38,
+        40,
+        42,
+        43,
+        45,
+        49,
+        51,
+        52,
+        53,
+        54,
+        56,
+        57,
+        58,
+        59,
+        60,
+        62,
+        63,
+        64,
+        65,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        77,
+        79,
+        83,
+        85,
+        86,
+        88,
+        90,
+        92,
+        96,
+        98,
+        99,
+        100
+      ]
+    },
+    "qd_splade": {
+      "n_total": 100,
+      "n_success": 43,
+      "n_failed": 57,
+      "ex_rate": 0.43,
+      "error_counts": {
+        "EXEC_CRASH": 36,
+        "DECOMP_FAIL": 22,
+        "RESULT_MISMATCH": 21,
+        "WRONG_SELECT": 19,
+        "WRONG_WHERE": 17,
+        "WRONG_GROUP": 12,
+        "WRONG_ORDER": 8,
+        "MISSING_JOIN": 8,
+        "WRONG_JOIN": 4,
+        "WRONG_TABLE": 3,
+        "WRONG_LIMIT": 2
+      },
+      "by_difficulty": {
+        "Easy": {
+          "n": 25,
+          "n_failed": 12,
+          "n_success": 13,
+          "ex_rate": 0.52,
+          "error_counts": {
+            "RESULT_MISMATCH": 9,
+            "DECOMP_FAIL": 7,
+            "WRONG_WHERE": 4,
+            "EXEC_CRASH": 3,
+            "WRONG_ORDER": 2,
+            "WRONG_TABLE": 1,
+            "WRONG_SELECT": 1
+          }
+        },
+        "Extra (Nested Query)": {
+          "n": 25,
+          "n_failed": 14,
+          "n_success": 11,
+          "ex_rate": 0.44,
+          "error_counts": {
+            "WRONG_WHERE": 11,
+            "EXEC_CRASH": 9,
+            "WRONG_SELECT": 7,
+            "RESULT_MISMATCH": 5,
+            "WRONG_GROUP": 2,
+            "DECOMP_FAIL": 1,
+            "WRONG_JOIN": 1,
+            "WRONG_TABLE": 1
+          }
+        },
+        "Hard": {
+          "n": 25,
+          "n_failed": 19,
+          "n_success": 6,
+          "ex_rate": 0.24,
+          "error_counts": {
+            "EXEC_CRASH": 15,
+            "DECOMP_FAIL": 8,
+            "WRONG_GROUP": 7,
+            "WRONG_SELECT": 7,
+            "WRONG_ORDER": 6,
+            "MISSING_JOIN": 6,
+            "RESULT_MISMATCH": 4,
+            "WRONG_JOIN": 2,
+            "WRONG_LIMIT": 1
+          }
+        },
+        "Medium": {
+          "n": 25,
+          "n_failed": 12,
+          "n_success": 13,
+          "ex_rate": 0.52,
+          "error_counts": {
+            "EXEC_CRASH": 9,
+            "DECOMP_FAIL": 6,
+            "WRONG_SELECT": 4,
+            "RESULT_MISMATCH": 3,
+            "WRONG_GROUP": 3,
+            "MISSING_JOIN": 2,
+            "WRONG_WHERE": 2,
+            "WRONG_JOIN": 1,
+            "WRONG_TABLE": 1,
+            "WRONG_LIMIT": 1
+          }
+        }
+      },
+      "splade_stats": {
+        "avg_recall": 0.8088,
+        "high_recall_n": 67,
+        "high_recall_ex": 38,
+        "high_recall_rate": 0.5672,
+        "low_recall_n": 33,
+        "low_recall_ex": 5,
+        "low_recall_rate": 0.1515
+      },
+      "cot_stats": {
+        "decomp_ok_n": 70,
+        "decomp_ok_ex": 35,
+        "decomp_ok_rate": 0.5,
+        "decomp_fail_n": 30,
+        "decomp_fail_ex": 8,
+        "decomp_fail_rate": 0.2667,
+        "by_n_steps": {
+          "0": {
+            "n": 30,
+            "success": 8,
+            "rate": 0.2667
+          },
+          "1": {
+            "n": 3,
+            "success": 3,
+            "rate": 1.0
+          },
+          "2": {
+            "n": 34,
+            "success": 21,
+            "rate": 0.6176
+          },
+          "3": {
+            "n": 29,
+            "success": 11,
+            "rate": 0.3793
+          },
+          "4": {
+            "n": 4,
+            "success": 0,
+            "rate": 0.0
+          }
+        }
+      },
+      "examples": {
+        "DECOMP_FAIL": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 5,
+            "difficulty": "Easy",
+            "nl_query": "List the employee ID and training date for the 10 most expensive training sessions.",
+            "gold_sql": "SELECT employee_id, training_date FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.employee_id, T2.training_date FROM training_and_development AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id ORDER BY T1.training_cost DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          }
+        ],
+        "RESULT_MISMATCH": [
+          {
+            "test_id": 2,
+            "difficulty": "Easy",
+            "nl_query": "Show the 10 training records with the highest cost.",
+            "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 10,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name, last name, and division of employees who resigned, sorted by start date.",
+            "gold_sql": "SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;",
+            "pred_sql": "SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'Resigned' ORDER BY start_date;",
+            "exec_pred": true,
+            "decomp_ok": true,
+            "n_steps": 3,
+            "splade_recall": 1.0
+          }
+        ],
+        "EXEC_CRASH": [
+          {
+            "test_id": 5,
+            "difficulty": "Easy",
+            "nl_query": "List the employee ID and training date for the 10 most expensive training sessions.",
+            "gold_sql": "SELECT employee_id, training_date FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.employee_id, T2.training_date FROM training_and_development AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id ORDER BY T1.training_cost DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_sql": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          }
+        ],
+        "WRONG_TABLE": [
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_sql": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 33,
+            "difficulty": "Medium",
+            "nl_query": "How many training sessions resulted in each outcome?",
+            "gold_sql": "SELECT training_outcome, COUNT(id) FROM training_and_development GROUP BY training_outcome;",
+            "pred_sql": "SELECT outcome, COUNT(*) AS num_sessions FROM training_outcome GROUP BY outcome ORDER BY num_sessions DESC;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 3,
+            "splade_recall": 1.0
+          }
+        ],
+        "WRONG_SELECT": [
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_sql": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 28,
+            "difficulty": "Medium",
+            "nl_query": "Show the first name, last name, and satisfaction score for employees with an engagement score of 5.",
+            "gold_sql": "SELECT employee_data.first_name, employee_data.last_name, employee_engagement.satisfaction_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = 5;",
+            "pred_sql": "SELECT T1.first_name, T1.last_name, T3.satisfaction_score FROM employee_engagement AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id JOIN employee_data AS T3 ON T1.employee_id = T3.emp_id WHERE T1.engagement_score = 5 ORDER BY T1.employee_id LIMIT 1;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 2,
+            "splade_recall": 0.6666666666666666
+          }
+        ],
+        "WRONG_ORDER": [
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_sql": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 24,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name and last name of the 5 oldest employees based on date of birth.",
+            "gold_sql": "SELECT first_name, last_name FROM employee_data ORDER BY dob ASC LIMIT 5;",
+            "pred_sql": "SELECT first_name, last_name FROM employee_data ORDER BY start_date LIMIT 5;",
+            "exec_pred": true,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 1.0
+          }
+        ],
+        "WRONG_WHERE": [
+          {
+            "test_id": 10,
+            "difficulty": "Easy",
+            "nl_query": "Show the first name, last name, and division of employees who resigned, sorted by start date.",
+            "gold_sql": "SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;",
+            "pred_sql": "SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'Resigned' ORDER BY start_date;",
+            "exec_pred": true,
+            "decomp_ok": true,
+            "n_steps": 3,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 16,
+            "difficulty": "Easy",
+            "nl_query": "List the emails of applicants with a Master's degree.",
+            "gold_sql": "SELECT email FROM recruitment_data WHERE education_level = 'Master';",
+            "pred_sql": "SELECT email FROM recruitment_data WHERE education_level = 'Master\\'s degree';",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 2,
+            "splade_recall": 1.0
+          }
+        ],
+        "WRONG_JOIN": [
+          {
+            "test_id": 29,
+            "difficulty": "Medium",
+            "nl_query": "List the employee's first name, last name, and training cost for the top 10 most expensive training records.",
+            "gold_sql": "SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_cost FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id ORDER BY training_and_development.training_cost DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.first_name, T1.last_name, T2.training_cost FROM employees AS T1 JOIN training_and_development AS T2 ON T1.employee_id = T2.employee_id ORDER BY T2.training_cost DESC LIMIT 10;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.4
+          },
+          {
+            "test_id": 52,
+            "difficulty": "Hard",
+            "nl_query": "Show the total training cost for each department, but only for departments with more than 10 employees.",
+            "gold_sql": "SELECT employee_data.department_type, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.department_type HAVING COUNT(employee_data.emp_id) > 10;",
+            "pred_sql": "SELECT \n  T1.department_name, \n  SUM(T2.training_cost) AS total_training_cost\nFROM \n  employee_data AS T1\nJOIN \n  recruitment_data AS T2 ON T1.emp_id = T2.emp_id\nWHERE \n  T1.employee_classification_type = 'Department'\nGROUP BY \n  T1.department_name\nHAVING \n  COUNT(T1.emp_id) > 10\nORDER BY \n  total_training_cost DESC;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 3,
+            "splade_recall": 0.25
+          }
+        ],
+        "WRONG_GROUP": [
+          {
+            "test_id": 33,
+            "difficulty": "Medium",
+            "nl_query": "How many training sessions resulted in each outcome?",
+            "gold_sql": "SELECT training_outcome, COUNT(id) FROM training_and_development GROUP BY training_outcome;",
+            "pred_sql": "SELECT outcome, COUNT(*) AS num_sessions FROM training_outcome GROUP BY outcome ORDER BY num_sessions DESC;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 3,
+            "splade_recall": 1.0
+          },
+          {
+            "test_id": 40,
+            "difficulty": "Medium",
+            "nl_query": "How many training sessions were attended by employees in each business unit?",
+            "gold_sql": "SELECT employee_data.business_unit, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.business_unit;",
+            "pred_sql": "SELECT \n  bu.business_unit_name, \n  COUNT(DISTINCT e.employee_id) AS num_trainings\nFROM \n  employee_data e\n  JOIN training_and_development t ON e.emp_id = t.employee_id\n  JOIN business_units bu ON e.bu_id = bu.bu_id\nGROUP BY \n  bu.business_unit_name\nORDER BY \n  num_trainings DESC;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 2,
+            "splade_recall": 0.25
+          }
+        ],
+        "MISSING_JOIN": [
+          {
+            "test_id": 34,
+            "difficulty": "Medium",
+            "nl_query": "Show the employee ID and survey date for the 20 most recent surveys of currently active employees.",
+            "gold_sql": "SELECT employee_data.emp_id, employee_engagement.survey_date FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_data.employee_status = 'Active' ORDER BY employee_engagement.survey_date DESC LIMIT 20;",
+            "pred_sql": "SELECT employee_id, survey_date FROM employee_engagement WHERE employee_status = 'Active' ORDER BY survey_date DESC LIMIT 20;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.75
+          },
+          {
+            "test_id": 49,
+            "difficulty": "Medium",
+            "nl_query": "What is the total training cost for each division?",
+            "gold_sql": "SELECT employee_data.division, SUM(training_and_development.training_cost) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.division;",
+            "pred_sql": "SELECT \n  division,\n  SUM(training_cost) AS total_training_cost\nFROM \n  training_and_development\nGROUP BY \n  division\n```\n\n### Explanation:\nThis SQL query first selects the `division` and `training_cost` columns from the `training_and_development` table. It then groups the results by `division` and computes the sum of `training_cost` for each division using the `SUM` aggregation function. The result is a table with the division name and the total training cost for each division.\n```sql\n-- Create the tables\nCREATE TABLE training_and_development (\n  training_cost DECIMAL(10, 2),\n  training_program_name VARCHAR(255),\n  training_type VARCHAR(255),\n  training_duration_days INT,\n  location VARCHAR(255),\n  training_date DATE,\n  training_outcome VARCHAR(255),\n  trainer VARCHAR(255),\n  employee_id INT,\n  division VARCHAR(255)\n);",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 3,
+            "splade_recall": 0.5
+          }
+        ],
+        "WRONG_LIMIT": [
+          {
+            "test_id": 41,
+            "difficulty": "Medium",
+            "nl_query": "Show the employee's first name, last name, and training program name for 10 training records.",
+            "gold_sql": "SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_program_name FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id LIMIT 10;",
+            "pred_sql": "SELECT T1.first_name, T1.last_name, T3.training_program_name FROM employee_data AS T1 JOIN training_and_development AS T2 ON T1.emp_id = T2.employee_id JOIN training_program AS T3 ON T2.training_program_name = T3.program_name WHERE T2.training_id IN (SELECT training_id FROM training_and_development LIMIT 10) ORDER BY T1.first_name, T1.last_name;",
+            "exec_pred": false,
+            "decomp_ok": false,
+            "n_steps": 0,
+            "splade_recall": 0.6
+          },
+          {
+            "test_id": 74,
+            "difficulty": "Hard",
+            "nl_query": "Show the employee ID and training session count for the 10 employees who attended the most trainings.",
+            "gold_sql": "SELECT employee_data.emp_id, COUNT(training_and_development.id) FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id GROUP BY employee_data.emp_id ORDER BY COUNT(training_and_development.id) DESC LIMIT 10;",
+            "pred_sql": "SELECT T1.emp_id, T2.training_session_count FROM employee_data AS T1 JOIN (;",
+            "exec_pred": false,
+            "decomp_ok": true,
+            "n_steps": 2,
+            "splade_recall": 0.0
+          }
+        ]
+      },
+      "failed_ids": [
+        2,
+        5,
+        9,
+        10,
+        11,
+        15,
+        16,
+        17,
+        20,
+        21,
+        23,
+        24,
+        28,
+        29,
+        30,
+        33,
+        34,
+        36,
+        40,
+        41,
+        42,
+        43,
+        45,
+        49,
+        51,
+        52,
+        54,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        77,
+        79,
+        80,
+        82,
+        83,
+        84,
+        85,
+        89,
+        92,
+        94,
+        96,
+        97,
+        99,
+        100
+      ]
+    }
+  },
+  "cross_mode": {
+    "n_complete_ids": 100,
+    "hard_cases": [
+      2,
+      5,
+      10,
+      16,
+      17,
+      20,
+      21,
+      29,
+      34,
+      40,
+      42,
+      43,
+      45,
+      49,
+      51,
+      52,
+      56,
+      57,
+      58,
+      59,
+      60,
+      62,
+      63,
+      64,
+      65,
+      71,
+      72,
+      74,
+      75,
+      77,
+      96,
+      100
+    ],
+    "easy_cases": [
+      1,
+      3,
+      13,
+      18,
+      19,
+      22,
+      25,
+      27,
+      31,
+      32,
+      35,
+      37,
+      39,
+      44,
+      46,
+      47,
+      48,
+      50,
+      55,
+      66,
+      76,
+      78,
+      87,
+      91
+    ],
+    "mode_only_fail": {
+      "baseline": [],
+      "only_splade": [
+        93
+      ],
+      "only_qd": [
+        26,
+        68,
+        90
+      ],
+      "qd_splade": []
+    },
+    "mode_only_ok": {
+      "baseline": [
+        73,
+        79,
+        83,
+        85,
+        92
+      ],
+      "only_splade": [
+        30,
+        70,
+        99
+      ],
+      "only_qd": [
+        28,
+        82,
+        89
+      ],
+      "qd_splade": [
+        88
+      ]
+    },
+    "win_matrix": {
+      "baseline": {
+        "baseline": 0,
+        "only_splade": 15,
+        "only_qd": 11,
+        "qd_splade": 17
+      },
+      "only_splade": {
+        "baseline": 17,
+        "only_splade": 0,
+        "only_qd": 21,
+        "qd_splade": 8
+      },
+      "only_qd": {
+        "baseline": 7,
+        "only_splade": 15,
+        "only_qd": 0,
+        "qd_splade": 14
+      },
+      "qd_splade": {
+        "baseline": 15,
+        "only_splade": 4,
+        "only_qd": 16,
+        "qd_splade": 0
+      }
+    },
+    "improvement_vs_baseline": {
+      "only_splade": {
+        "n_paired": 100,
+        "regression": 15,
+        "improvement": 17,
+        "both_correct": 30,
+        "both_wrong": 38
+      },
+      "only_qd": {
+        "n_paired": 100,
+        "regression": 11,
+        "improvement": 7,
+        "both_correct": 34,
+        "both_wrong": 48
+      },
+      "qd_splade": {
+        "n_paired": 100,
+        "regression": 17,
+        "improvement": 15,
+        "both_correct": 28,
+        "both_wrong": 40
+      }
+    }
+  },
+  "deep_analysis": {
+    "modes": [
+      "baseline",
+      "only_splade",
+      "only_qd",
+      "qd_splade"
+    ],
+    "overview": {
+      "baseline": {
+        "n": 100,
+        "ex": 45,
+        "rate": 0.45,
+        "ci_lo": 0.3561,
+        "ci_hi": 0.5476,
+        "primary_errors": {
+          "EXEC_CRASH": 29,
+          "WRONG_WHERE": 10,
+          "RESULT_MISMATCH": 9,
+          "WRONG_ORDER": 2,
+          "WRONG_GROUP": 2,
+          "MISSING_JOIN": 1,
+          "WRONG_SELECT": 1,
+          "WRONG_JOIN": 1
+        }
+      },
+      "only_splade": {
+        "n": 100,
+        "ex": 47,
+        "rate": 0.47,
+        "ci_lo": 0.3751,
+        "ci_hi": 0.5671,
+        "primary_errors": {
+          "EXEC_CRASH": 33,
+          "WRONG_WHERE": 9,
+          "RESULT_MISMATCH": 8,
+          "WRONG_ORDER": 3
+        }
+      },
+      "only_qd": {
+        "n": 100,
+        "ex": 41,
+        "rate": 0.41,
+        "ci_lo": 0.3187,
+        "ci_hi": 0.508,
+        "primary_errors": {
+          "EXEC_CRASH": 39,
+          "RESULT_MISMATCH": 8,
+          "WRONG_WHERE": 7,
+          "WRONG_ORDER": 2,
+          "MISSING_JOIN": 1,
+          "WRONG_GROUP": 1,
+          "WRONG_SELECT": 1
+        }
+      },
+      "qd_splade": {
+        "n": 100,
+        "ex": 43,
+        "rate": 0.43,
+        "ci_lo": 0.3373,
+        "ci_hi": 0.5278,
+        "primary_errors": {
+          "EXEC_CRASH": 36,
+          "RESULT_MISMATCH": 10,
+          "WRONG_WHERE": 8,
+          "WRONG_ORDER": 2,
+          "WRONG_GROUP": 1
+        }
+      }
+    },
+    "exec_error_msgs": {
+      "baseline": {
+        "no_message": 29
+      },
+      "only_splade": {
+        "no_message": 33
+      },
+      "only_qd": {
+        "no_message": 39
+      },
+      "qd_splade": {
+        "no_message": 36
+      }
+    },
+    "component_bottleneck": {
+      "baseline": {
+        "TABLE": {
+          "n": 55,
+          "mean_f1": 0.8642527272727271,
+          "low_rate": 0.0
+        },
+        "SELECT": {
+          "n": 55,
+          "mean_f1": 0.5709127272727272,
+          "low_rate": 0.2909
+        },
+        "JOIN ON": {
+          "n": 43,
+          "mean_f1": 0.3527162790697674,
+          "low_rate": 0.6047
+        },
+        "WHERE": {
+          "n": 27,
+          "mean_f1": 0.15432222222222225,
+          "low_rate": 0.8148
+        },
+        "GROUP BY": {
+          "n": 24,
+          "mean_f1": 0.47222499999999995,
+          "low_rate": 0.375
+        },
+        "ORDER BY": {
+          "n": 29,
+          "mean_f1": 0.27586206896551724,
+          "low_rate": 0.7241
+        },
+        "LIMIT": {
+          "n": 22,
+          "mean_f1": 0.8181818181818182,
+          "low_rate": 0.1818
+        }
+      },
+      "only_splade": {
+        "TABLE": {
+          "n": 53,
+          "mean_f1": 0.8704490566037734,
+          "low_rate": 0.0189
+        },
+        "SELECT": {
+          "n": 53,
+          "mean_f1": 0.5550339622641509,
+          "low_rate": 0.3019
+        },
+        "JOIN ON": {
+          "n": 36,
+          "mean_f1": 0.5277805555555557,
+          "low_rate": 0.4444
+        },
+        "WHERE": {
+          "n": 31,
+          "mean_f1": 0.1935483870967742,
+          "low_rate": 0.8065
+        },
+        "GROUP BY": {
+          "n": 22,
+          "mean_f1": 0.4166681818181818,
+          "low_rate": 0.4091
+        },
+        "ORDER BY": {
+          "n": 37,
+          "mean_f1": 0.3783783783783784,
+          "low_rate": 0.6216
+        },
+        "LIMIT": {
+          "n": 33,
+          "mean_f1": 0.6060606060606061,
+          "low_rate": 0.3939
+        }
+      },
+      "only_qd": {
+        "TABLE": {
+          "n": 59,
+          "mean_f1": 0.8661915254237286,
+          "low_rate": 0.0169
+        },
+        "SELECT": {
+          "n": 59,
+          "mean_f1": 0.5548050847457627,
+          "low_rate": 0.3051
+        },
+        "JOIN ON": {
+          "n": 40,
+          "mean_f1": 0.29167,
+          "low_rate": 0.675
+        },
+        "WHERE": {
+          "n": 28,
+          "mean_f1": 0.2380964285714286,
+          "low_rate": 0.7143
+        },
+        "GROUP BY": {
+          "n": 29,
+          "mean_f1": 0.41379655172413793,
+          "low_rate": 0.4828
+        },
+        "ORDER BY": {
+          "n": 27,
+          "mean_f1": 0.2962962962962963,
+          "low_rate": 0.7037
+        },
+        "LIMIT": {
+          "n": 22,
+          "mean_f1": 0.7727272727272727,
+          "low_rate": 0.2273
+        }
+      },
+      "qd_splade": {
+        "TABLE": {
+          "n": 57,
+          "mean_f1": 0.8380192982456139,
+          "low_rate": 0.0526
+        },
+        "SELECT": {
+          "n": 57,
+          "mean_f1": 0.5073140350877192,
+          "low_rate": 0.3333
+        },
+        "JOIN ON": {
+          "n": 34,
+          "mean_f1": 0.4313764705882353,
+          "low_rate": 0.5294
+        },
+        "WHERE": {
+          "n": 30,
+          "mean_f1": 0.15,
+          "low_rate": 0.8333
+        },
+        "GROUP BY": {
+          "n": 26,
+          "mean_f1": 0.38461538461538464,
+          "low_rate": 0.4615
+        },
+        "ORDER BY": {
+          "n": 37,
+          "mean_f1": 0.3783783783783784,
+          "low_rate": 0.6216
+        },
+        "LIMIT": {
+          "n": 29,
+          "mean_f1": 0.6551724137931034,
+          "low_rate": 0.3448
+        }
+      }
+    },
+    "near_miss": {
+      "baseline": {
+        "n": 4,
+        "ids": [
+          14,
+          28,
+          60,
+          75
+        ],
+        "share_of_failed": 0.0727
+      },
+      "only_splade": {
+        "n": 3,
+        "ids": [
+          2,
+          11,
+          60
+        ],
+        "share_of_failed": 0.0566
+      },
+      "only_qd": {
+        "n": 2,
+        "ids": [
+          14,
+          60
+        ],
+        "share_of_failed": 0.0339
+      },
+      "qd_splade": {
+        "n": 4,
+        "ids": [
+          2,
+          11,
+          60,
+          65
+        ],
+        "share_of_failed": 0.0702
+      }
+    },
+    "complexity_order": {
+      "joins": [
+        "0 JOIN",
+        "1 JOIN",
+        "2+ JOIN"
+      ],
+      "nested": [
+        "flat",
+        "nested"
+      ],
+      "aggregation": [
+        "no-agg",
+        "agg"
+      ],
+      "clauses": [
+        "1-2",
+        "3-4",
+        "5+"
+      ]
+    },
+    "complexity": {
+      "baseline": {
+        "joins": {
+          "0 JOIN": {
+            "n": 67,
+            "ex": 35,
+            "rate": 0.5224
+          },
+          "1 JOIN": {
+            "n": 30,
+            "ex": 10,
+            "rate": 0.3333
+          },
+          "2+ JOIN": {
+            "n": 3,
+            "ex": 0,
+            "rate": 0.0
+          }
+        },
+        "nested": {
+          "flat": {
+            "n": 75,
+            "ex": 32,
+            "rate": 0.4267
+          },
+          "nested": {
+            "n": 25,
+            "ex": 13,
+            "rate": 0.52
+          }
+        },
+        "aggregation": {
+          "no-agg": {
+            "n": 41,
+            "ex": 18,
+            "rate": 0.439
+          },
+          "agg": {
+            "n": 59,
+            "ex": 27,
+            "rate": 0.4576
+          }
+        },
+        "clauses": {
+          "1-2": {
+            "n": 27,
+            "ex": 17,
+            "rate": 0.6296
+          },
+          "3-4": {
+            "n": 61,
+            "ex": 27,
+            "rate": 0.4426
+          },
+          "5+": {
+            "n": 12,
+            "ex": 1,
+            "rate": 0.0833
+          }
+        }
+      },
+      "only_splade": {
+        "joins": {
+          "0 JOIN": {
+            "n": 67,
+            "ex": 42,
+            "rate": 0.6269
+          },
+          "1 JOIN": {
+            "n": 30,
+            "ex": 5,
+            "rate": 0.1667
+          },
+          "2+ JOIN": {
+            "n": 3,
+            "ex": 0,
+            "rate": 0.0
+          }
+        },
+        "nested": {
+          "flat": {
+            "n": 75,
+            "ex": 38,
+            "rate": 0.5067
+          },
+          "nested": {
+            "n": 25,
+            "ex": 9,
+            "rate": 0.36
+          }
+        },
+        "aggregation": {
+          "no-agg": {
+            "n": 41,
+            "ex": 19,
+            "rate": 0.4634
+          },
+          "agg": {
+            "n": 59,
+            "ex": 28,
+            "rate": 0.4746
+          }
+        },
+        "clauses": {
+          "1-2": {
+            "n": 27,
+            "ex": 22,
+            "rate": 0.8148
+          },
+          "3-4": {
+            "n": 61,
+            "ex": 25,
+            "rate": 0.4098
+          },
+          "5+": {
+            "n": 12,
+            "ex": 0,
+            "rate": 0.0
+          }
+        }
+      },
+      "only_qd": {
+        "joins": {
+          "0 JOIN": {
+            "n": 67,
+            "ex": 31,
+            "rate": 0.4627
+          },
+          "1 JOIN": {
+            "n": 30,
+            "ex": 9,
+            "rate": 0.3
+          },
+          "2+ JOIN": {
+            "n": 3,
+            "ex": 1,
+            "rate": 0.3333
+          }
+        },
+        "nested": {
+          "flat": {
+            "n": 75,
+            "ex": 28,
+            "rate": 0.3733
+          },
+          "nested": {
+            "n": 25,
+            "ex": 13,
+            "rate": 0.52
+          }
+        },
+        "aggregation": {
+          "no-agg": {
+            "n": 41,
+            "ex": 20,
+            "rate": 0.4878
+          },
+          "agg": {
+            "n": 59,
+            "ex": 21,
+            "rate": 0.3559
+          }
+        },
+        "clauses": {
+          "1-2": {
+            "n": 27,
+            "ex": 15,
+            "rate": 0.5556
+          },
+          "3-4": {
+            "n": 61,
+            "ex": 26,
+            "rate": 0.4262
+          },
+          "5+": {
+            "n": 12,
+            "ex": 0,
+            "rate": 0.0
+          }
+        }
+      },
+      "qd_splade": {
+        "joins": {
+          "0 JOIN": {
+            "n": 67,
+            "ex": 38,
+            "rate": 0.5672
+          },
+          "1 JOIN": {
+            "n": 30,
+            "ex": 5,
+            "rate": 0.1667
+          },
+          "2+ JOIN": {
+            "n": 3,
+            "ex": 0,
+            "rate": 0.0
+          }
+        },
+        "nested": {
+          "flat": {
+            "n": 75,
+            "ex": 32,
+            "rate": 0.4267
+          },
+          "nested": {
+            "n": 25,
+            "ex": 11,
+            "rate": 0.44
+          }
+        },
+        "aggregation": {
+          "no-agg": {
+            "n": 41,
+            "ex": 18,
+            "rate": 0.439
+          },
+          "agg": {
+            "n": 59,
+            "ex": 25,
+            "rate": 0.4237
+          }
+        },
+        "clauses": {
+          "1-2": {
+            "n": 27,
+            "ex": 18,
+            "rate": 0.6667
+          },
+          "3-4": {
+            "n": 61,
+            "ex": 25,
+            "rate": 0.4098
+          },
+          "5+": {
+            "n": 12,
+            "ex": 0,
+            "rate": 0.0
+          }
+        }
+      }
+    },
+    "splade": {
+      "only_splade": {
+        "buckets": {
+          "1.00": {
+            "n": 67,
+            "ex": 42,
+            "rate": 0.6269
+          },
+          "0.80-0.99": {
+            "n": 0,
+            "ex": 0,
+            "rate": null
+          },
+          "0.50-0.79": {
+            "n": 16,
+            "ex": 4,
+            "rate": 0.25
+          },
+          "<0.50": {
+            "n": 17,
+            "ex": 1,
+            "rate": 0.0588
+          }
+        },
+        "pearson_recall_vs_ex": 0.4579566811949082,
+        "mean_candidates_success": 10.0,
+        "mean_candidates_failed": 10.0,
+        "mean_recall_by_difficulty": {
+          "Easy": 1.0,
+          "Extra (Nested Query)": 0.7240000000000001,
+          "Hard": 0.7120000000000001,
+          "Medium": 0.7993333333333333
+        },
+        "failed_with_identifier_known": 53,
+        "failed_retrieval_induced": 39,
+        "failed_generation_induced": 14,
+        "success_known": 47,
+        "success_despite_missing": 19,
+        "top_missed_identifiers": {
+          "first_name": 20,
+          "id": 6,
+          "department_type": 6,
+          "division": 4,
+          "emp_id": 4,
+          "employee_data": 4,
+          "business_unit": 4,
+          "applicant_id": 2,
+          "state": 2,
+          "termination_type": 1
+        },
+        "mean_prompt_reduction": 0.8169623233908946,
+        "recall1_but_prompt_missing_n": 30,
+        "recall1_but_prompt_missing_ids": [
+          1,
+          7,
+          9,
+          10,
+          13,
+          17,
+          24,
+          27,
+          31,
+          33,
+          37,
+          38,
+          48,
+          54,
+          55
+        ]
+      },
+      "qd_splade": {
+        "buckets": {
+          "1.00": {
+            "n": 67,
+            "ex": 38,
+            "rate": 0.5672
+          },
+          "0.80-0.99": {
+            "n": 0,
+            "ex": 0,
+            "rate": null
+          },
+          "0.50-0.79": {
+            "n": 16,
+            "ex": 3,
+            "rate": 0.1875
+          },
+          "<0.50": {
+            "n": 17,
+            "ex": 2,
+            "rate": 0.1176
+          }
+        },
+        "pearson_recall_vs_ex": 0.3854557508597416,
+        "mean_candidates_success": 10.0,
+        "mean_candidates_failed": 10.0,
+        "mean_recall_by_difficulty": {
+          "Easy": 1.0,
+          "Extra (Nested Query)": 0.7240000000000001,
+          "Hard": 0.7120000000000001,
+          "Medium": 0.7993333333333333
+        },
+        "failed_with_identifier_known": 57,
+        "failed_retrieval_induced": 41,
+        "failed_generation_induced": 16,
+        "success_known": 43,
+        "success_despite_missing": 17,
+        "top_missed_identifiers": {
+          "first_name": 19,
+          "id": 8,
+          "department_type": 6,
+          "division": 4,
+          "emp_id": 4,
+          "employee_data": 4,
+          "business_unit": 4,
+          "state": 3,
+          "applicant_id": 2,
+          "termination_type": 1
+        },
+        "mean_prompt_reduction": 0.8169623233908946,
+        "recall1_but_prompt_missing_n": 30,
+        "recall1_but_prompt_missing_ids": [
+          1,
+          7,
+          9,
+          10,
+          13,
+          17,
+          24,
+          27,
+          31,
+          33,
+          37,
+          38,
+          48,
+          54,
+          55
+        ]
+      }
+    },
+    "schema_violation": {
+      "baseline": {
+        "n_records": 0,
+        "rate": 0.0,
+        "ex_rate_when_violation": null,
+        "types": {}
+      },
+      "only_splade": {
+        "n_records": 0,
+        "rate": 0.0,
+        "ex_rate_when_violation": null,
+        "types": {}
+      },
+      "only_qd": {
+        "n_records": 0,
+        "rate": 0.0,
+        "ex_rate_when_violation": null,
+        "types": {}
+      },
+      "qd_splade": {
+        "n_records": 0,
+        "rate": 0.0,
+        "ex_rate_when_violation": null,
+        "types": {}
+      }
+    },
+    "qd": {
+      "only_qd": {
+        "by_difficulty": {
+          "Easy": {
+            "n": 25,
+            "mean_steps": 1.0,
+            "decomp_fail_rate": 0.52,
+            "ex_rate": 0.44
+          },
+          "Extra (Nested Query)": {
+            "n": 25,
+            "mean_steps": 2.56,
+            "decomp_fail_rate": 0.04,
+            "ex_rate": 0.52
+          },
+          "Hard": {
+            "n": 25,
+            "mean_steps": 1.84,
+            "decomp_fail_rate": 0.36,
+            "ex_rate": 0.12
+          },
+          "Medium": {
+            "n": 25,
+            "mean_steps": 1.56,
+            "decomp_fail_rate": 0.28,
+            "ex_rate": 0.56
+          }
+        },
+        "granularity": {
+          "under (steps < clauses)": {
+            "n": 60,
+            "ex": 23,
+            "rate": 0.3833
+          },
+          "aligned (steps = clauses)": {
+            "n": 31,
+            "ex": 12,
+            "rate": 0.3871
+          },
+          "over (steps > clauses)": {
+            "n": 9,
+            "ex": 6,
+            "rate": 0.6667
+          }
+        },
+        "coverage_high": {
+          "n": 27,
+          "ex": 8,
+          "rate": 0.2963
+        },
+        "coverage_low": {
+          "n": 73,
+          "ex": 33,
+          "rate": 0.4521
+        },
+        "mean_steps_success": 1.829268292682927,
+        "mean_steps_failed": 1.6779661016949152,
+        "mean_reasoning_latency_s": 19.864596000000002
+      },
+      "qd_splade": {
+        "by_difficulty": {
+          "Easy": {
+            "n": 25,
+            "mean_steps": 1.0,
+            "decomp_fail_rate": 0.52,
+            "ex_rate": 0.52
+          },
+          "Extra (Nested Query)": {
+            "n": 25,
+            "mean_steps": 2.56,
+            "decomp_fail_rate": 0.04,
+            "ex_rate": 0.44
+          },
+          "Hard": {
+            "n": 25,
+            "mean_steps": 1.84,
+            "decomp_fail_rate": 0.36,
+            "ex_rate": 0.24
+          },
+          "Medium": {
+            "n": 25,
+            "mean_steps": 1.56,
+            "decomp_fail_rate": 0.28,
+            "ex_rate": 0.52
+          }
+        },
+        "granularity": {
+          "under (steps < clauses)": {
+            "n": 60,
+            "ex": 21,
+            "rate": 0.35
+          },
+          "aligned (steps = clauses)": {
+            "n": 31,
+            "ex": 17,
+            "rate": 0.5484
+          },
+          "over (steps > clauses)": {
+            "n": 9,
+            "ex": 5,
+            "rate": 0.5556
+          }
+        },
+        "coverage_high": {
+          "n": 27,
+          "ex": 14,
+          "rate": 0.5185
+        },
+        "coverage_low": {
+          "n": 73,
+          "ex": 29,
+          "rate": 0.3973
+        },
+        "mean_steps_success": 1.813953488372093,
+        "mean_steps_failed": 1.6842105263157894,
+        "mean_reasoning_latency_s": 19.971834
+      }
+    },
+    "paired": [
+      {
+        "title": "Efek SPLADE pada Full Schema tanpa CoT (B vs A)",
+        "a": "baseline",
+        "b": "only_splade",
+        "n_paired": 100,
+        "both_correct": 30,
+        "both_wrong": 38,
+        "regression": 15,
+        "improvement": 17,
+        "net_gain": 2,
+        "mcnemar_p": 0.8601,
+        "regression_by_difficulty": {
+          "Easy": 4,
+          "Medium": 1,
+          "Hard": 2,
+          "Extra (Nested Query)": 8
+        },
+        "improvement_by_difficulty": {
+          "Easy": 6,
+          "Medium": 3,
+          "Hard": 4,
+          "Extra (Nested Query)": 4
+        },
+        "regression_primary_errors": {
+          "EXEC_CRASH": 9,
+          "RESULT_MISMATCH": 3,
+          "WRONG_WHERE": 2,
+          "WRONG_ORDER": 1
+        },
+        "improvement_fixed_errors": {
+          "EXEC_CRASH": 10,
+          "RESULT_MISMATCH": 4,
+          "WRONG_WHERE": 2,
+          "WRONG_SELECT": 1
+        },
+        "diag_regression": {
+          "n": 15,
+          "mean_recall": 0.7899999999999999,
+          "mean_steps": null,
+          "decomp_fail_rate": null
+        },
+        "diag_improvement": {
+          "n": 17,
+          "mean_recall": 0.9764705882352942,
+          "mean_steps": null,
+          "decomp_fail_rate": null
+        },
+        "cases_regression": [
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_a": "SELECT applicant_id ,  desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_b": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "error_types_a": [],
+            "error_types_b": [
+              "EXEC_CRASH",
+              "WRONG_TABLE",
+              "WRONG_SELECT",
+              "WRONG_ORDER"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [
+              "applicant_id"
+            ],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          },
+          {
+            "test_id": 11,
+            "difficulty": "Easy",
+            "nl_query": "Show the 5 most recent application dates from recruitment.",
+            "gold_sql": "SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",
+            "pred_a": "SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",
+            "pred_b": "SELECT status, application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",
+            "error_types_a": [],
+            "error_types_b": [
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          },
+          {
+            "test_id": 23,
+            "difficulty": "Easy",
+            "nl_query": "Show the employee ID and engagement score for 10 survey records.",
+            "gold_sql": "SELECT employee_id, engagement_score FROM employee_engagement LIMIT 10;",
+            "pred_a": "SELECT employee_engagement.employee_id, engagement_score FROM employee_engagement LIMIT 10;",
+            "pred_b": "SELECT employee_id, engagement_score FROM employee_engagement ORDER BY engagement_score DESC LIMIT 10;",
+            "error_types_a": [],
+            "error_types_b": [
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          }
+        ],
+        "cases_improvement": [
+          {
+            "test_id": 4,
+            "difficulty": "Easy",
+            "nl_query": "List the ID, first name, last name of 20 active employees (where exit date is null).",
+            "gold_sql": "SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+            "pred_a": "SELECT T1.id, T1.first_name, T1.last_name FROM employee_data AS T1 WHERE T1.exit_date IS NULL AND T1.employee_status = 'active' LIMIT 20;",
+            "pred_b": "SELECT emp_id ,  first_name ,  last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+            "error_types_a": [
+              "EXEC_CRASH"
+            ],
+            "error_types_b": [],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          },
+          {
+            "test_id": 6,
+            "difficulty": "Easy",
+            "nl_query": "Show the employee ID and survey date for the first 10 engagement surveys.",
+            "gold_sql": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "pred_a": "SELECT employee_engagement.id, engagement_survey_date FROM employee_engagement ORDER BY engagement_survey_date ASC LIMIT 10;",
+            "pred_b": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "error_types_a": [
+              "EXEC_CRASH",
+              "WRONG_SELECT",
+              "WRONG_ORDER"
+            ],
+            "error_types_b": [],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          }
+        ]
+      },
+      {
+        "title": "Efek CoT pada Full Schema (C vs A)",
+        "a": "baseline",
+        "b": "only_qd",
+        "n_paired": 100,
+        "both_correct": 34,
+        "both_wrong": 48,
+        "regression": 11,
+        "improvement": 7,
+        "net_gain": -4,
+        "mcnemar_p": 0.4807,
+        "regression_by_difficulty": {
+          "Easy": 1,
+          "Medium": 2,
+          "Hard": 3,
+          "Extra (Nested Query)": 5
+        },
+        "improvement_by_difficulty": {
+          "Medium": 2,
+          "Extra (Nested Query)": 5
+        },
+        "regression_primary_errors": {
+          "EXEC_CRASH": 8,
+          "RESULT_MISMATCH": 2,
+          "WRONG_WHERE": 1
+        },
+        "improvement_fixed_errors": {
+          "WRONG_WHERE": 4,
+          "RESULT_MISMATCH": 2,
+          "EXEC_CRASH": 1
+        },
+        "diag_regression": {
+          "n": 11,
+          "mean_recall": null,
+          "mean_steps": 2.727272727272727,
+          "decomp_fail_rate": 0.0
+        },
+        "diag_improvement": {
+          "n": 7,
+          "mean_recall": null,
+          "mean_steps": 2.7142857142857144,
+          "decomp_fail_rate": 0.0
+        },
+        "cases_regression": [
+          {
+            "test_id": 15,
+            "difficulty": "Easy",
+            "nl_query": "List the first and last names of contract workers with 'Unk' termination type.",
+            "gold_sql": "SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_type = 'Contract';",
+            "pred_a": "SELECT first_name ,  last_name FROM employee_data WHERE employee_type  =  'Contract' AND termination_type  =  'Unk';",
+            "pred_b": "SELECT first_name, last_name FROM employee_data WHERE employee_status = 'Contract' AND termination_type = 'Unk';",
+            "error_types_a": [],
+            "error_types_b": [
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 0.0,
+            "missing_ids_b": [],
+            "n_steps_b": 2,
+            "steps_b": "[\"Find the employees with 'Unk' termination type\", 'Extract the first and last names from the result']",
+            "decomp_ok_b": true
+          },
+          {
+            "test_id": 26,
+            "difficulty": "Medium",
+            "nl_query": "How many employees are there in total?",
+            "gold_sql": "SELECT COUNT(emp_id) FROM employee_data;",
+            "pred_a": "SELECT COUNT(*) FROM employee_data;",
+            "pred_b": "SELECT count(*) FROM employee_data UNION ALL;",
+            "error_types_a": [],
+            "error_types_b": [
+              "EXEC_CRASH",
+              "WRONG_SELECT"
+            ],
+            "recall_b": 0.0,
+            "missing_ids_b": [],
+            "n_steps_b": 1,
+            "steps_b": "['Find the total number of employees']",
+            "decomp_ok_b": true
+          },
+          {
+            "test_id": 36,
+            "difficulty": "Medium",
+            "nl_query": "What is the average engagement score for each survey date?",
+            "gold_sql": "SELECT survey_date, AVG(engagement_score) FROM employee_engagement GROUP BY survey_date;",
+            "pred_a": "SELECT AVG(engagement_score) AS avg_engagement_score, survey_date FROM employee_engagement GROUP BY survey_date;",
+            "pred_b": "SELECT avg(engagement_score) FROM employee_engagement GROUP BY survey_date;",
+            "error_types_a": [],
+            "error_types_b": [
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 0.0,
+            "missing_ids_b": [],
+            "n_steps_b": 3,
+            "steps_b": "['Find the survey dates', 'For each survey date, find the average engagement score', 'Compute the average of the averages']",
+            "decomp_ok_b": true
+          }
+        ],
+        "cases_improvement": [
+          {
+            "test_id": 28,
+            "difficulty": "Medium",
+            "nl_query": "Show the first name, last name, and satisfaction score for employees with an engagement score of 5.",
+            "gold_sql": "SELECT employee_data.first_name, employee_data.last_name, employee_engagement.satisfaction_score FROM employee_data JOIN employee_engagement ON employee_data.emp_id = employee_engagement.employee_id WHERE employee_engagement.engagement_score = 5;",
+            "pred_a": "SELECT T1.first_name, T1.last_name, T2.engagement_score FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id = T2.employee_id WHERE T2.engagement_score = 5;",
+            "pred_b": "SELECT T1.first_name, T1.last_name, T2.satisfaction_score FROM employee_engagement AS T2 JOIN employee_data AS T1 ON T1.emp_id = T2.employee_id WHERE T2.engagement_score = 5;",
+            "error_types_a": [
+              "RESULT_MISMATCH"
+            ],
+            "error_types_b": [],
+            "recall_b": 0.0,
+            "missing_ids_b": [],
+            "n_steps_b": 2,
+            "steps_b": "['Find the employees with an engagement score of 5', 'Extract the required columns from the result']",
+            "decomp_ok_b": true
+          },
+          {
+            "test_id": 33,
+            "difficulty": "Medium",
+            "nl_query": "How many training sessions resulted in each outcome?",
+            "gold_sql": "SELECT training_outcome, COUNT(id) FROM training_and_development GROUP BY training_outcome;",
+            "pred_a": "SELECT T1.training_outcome, COUNT(*) AS num_sessions FROM training_and_development AS T1 JOIN sessions AS T2 ON T1.employee_id = T2.user_id GROUP BY T1.training_outcome ORDER BY num_sessions DESC;",
+            "pred_b": "SELECT training_outcome, COUNT(*) AS num_sessions FROM training_and_development GROUP BY training_outcome;",
+            "error_types_a": [
+              "RESULT_MISMATCH"
+            ],
+            "error_types_b": [],
+            "recall_b": 0.0,
+            "missing_ids_b": [],
+            "n_steps_b": 3,
+            "steps_b": "['Find the training sessions', 'Group them by outcome', 'Count the number of sessions for each outcome']",
+            "decomp_ok_b": true
+          }
+        ]
+      },
+      {
+        "title": "Efek CoT pada SPLADE (E vs B)",
+        "a": "only_splade",
+        "b": "qd_splade",
+        "n_paired": 100,
+        "both_correct": 39,
+        "both_wrong": 49,
+        "regression": 8,
+        "improvement": 4,
+        "net_gain": -4,
+        "mcnemar_p": 0.3877,
+        "regression_by_difficulty": {
+          "Easy": 1,
+          "Medium": 3,
+          "Hard": 2,
+          "Extra (Nested Query)": 2
+        },
+        "improvement_by_difficulty": {
+          "Extra (Nested Query)": 4
+        },
+        "regression_primary_errors": {
+          "EXEC_CRASH": 4,
+          "RESULT_MISMATCH": 3,
+          "WRONG_WHERE": 1
+        },
+        "improvement_fixed_errors": {
+          "RESULT_MISMATCH": 2,
+          "EXEC_CRASH": 1,
+          "WRONG_WHERE": 1
+        },
+        "diag_regression": {
+          "n": 8,
+          "mean_recall": 0.95,
+          "mean_steps": 3.0,
+          "decomp_fail_rate": 0.0
+        },
+        "diag_improvement": {
+          "n": 4,
+          "mean_recall": 0.8125,
+          "mean_steps": 2.5,
+          "decomp_fail_rate": 0.0
+        },
+        "cases_regression": [
+          {
+            "test_id": 15,
+            "difficulty": "Easy",
+            "nl_query": "List the first and last names of contract workers with 'Unk' termination type.",
+            "gold_sql": "SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_type = 'Contract';",
+            "pred_a": "SELECT first_name ,  last_name FROM employee_data WHERE employee_type = 'Contract' AND termination_type = 'Unk';",
+            "pred_b": "SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_classification_type = 'Contract';",
+            "error_types_a": [],
+            "error_types_b": [
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 2,
+            "steps_b": "[\"Find the employees with 'Unk' termination type\", 'Extract the first and last names from the result']",
+            "decomp_ok_b": true
+          },
+          {
+            "test_id": 30,
+            "difficulty": "Medium",
+            "nl_query": "What is the average training cost for each training outcome?",
+            "gold_sql": "SELECT training_outcome, AVG(training_cost) FROM training_and_development GROUP BY training_outcome;",
+            "pred_a": "SELECT AVG(training_cost) AS average_training_cost, training_outcome FROM training_and_development GROUP BY training_outcome;",
+            "pred_b": "SELECT AVG(training_cost) AS average_training_cost FROM training_and_development GROUP BY training_outcome;",
+            "error_types_a": [],
+            "error_types_b": [
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 3,
+            "steps_b": "['Find the training outcomes', 'Group them by outcome', 'Compute the average training cost for each outcome']",
+            "decomp_ok_b": true
+          },
+          {
+            "test_id": 33,
+            "difficulty": "Medium",
+            "nl_query": "How many training sessions resulted in each outcome?",
+            "gold_sql": "SELECT training_outcome, COUNT(id) FROM training_and_development GROUP BY training_outcome;",
+            "pred_a": "SELECT training_outcome, COUNT(*) AS num_training_sessions FROM training_and_development GROUP BY training_outcome ORDER BY num_training_sessions DESC;",
+            "pred_b": "SELECT outcome, COUNT(*) AS num_sessions FROM training_outcome GROUP BY outcome ORDER BY num_sessions DESC;",
+            "error_types_a": [],
+            "error_types_b": [
+              "EXEC_CRASH",
+              "WRONG_TABLE",
+              "WRONG_SELECT",
+              "WRONG_GROUP"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [
+              "id"
+            ],
+            "n_steps_b": 3,
+            "steps_b": "['Find the training sessions', 'Group them by outcome', 'Count the number of sessions for each outcome']",
+            "decomp_ok_b": true
+          }
+        ],
+        "cases_improvement": [
+          {
+            "test_id": 81,
+            "difficulty": "Extra (Nested Query)",
+            "nl_query": "Find the IDs of employees who have a current rating higher than the company average.",
+            "gold_sql": "SELECT emp_id FROM employee_data WHERE current_employee_rating > (SELECT AVG(current_employee_rating) FROM employee_data);",
+            "pred_a": "SELECT employee_id FROM employee_engagement WHERE current_rating  >  (SELECT AVG(current_rating) FROM employee_data);",
+            "pred_b": "SELECT emp_id FROM employee_data WHERE current_employee_rating  >  (SELECT AVG(current_employee_rating) FROM employee_data);",
+            "error_types_a": [
+              "EXEC_CRASH",
+              "WRONG_SELECT",
+              "WRONG_WHERE"
+            ],
+            "error_types_b": [],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 2,
+            "steps_b": "['Find the company average rating', 'Find the IDs of employees with a rating higher than the average']",
+            "decomp_ok_b": true
+          },
+          {
+            "test_id": 88,
+            "difficulty": "Extra (Nested Query)",
+            "nl_query": "What is the business unit of the employee with the lowest current rating?",
+            "gold_sql": "SELECT business_unit FROM employee_data WHERE current_employee_rating = (SELECT MIN(current_employee_rating) FROM employee_data);",
+            "pred_a": "SELECT T1.business_unit FROM employee_data AS T1 JOIN employee_engagement AS T2 ON T1.emp_id  =  T2.employee_id WHERE T1.current_employee_rating  =  (SELECT MIN(current_employee_rating) FROM employee_data) ORDER BY T1.current_employee_rating ASC LIMIT 1;",
+            "pred_b": "SELECT business_unit FROM employee_data WHERE current_employee_rating  =  (SELECT MIN(current_employee_rating) FROM employee_data);",
+            "error_types_a": [
+              "RESULT_MISMATCH"
+            ],
+            "error_types_b": [],
+            "recall_b": 1.0,
+            "missing_ids_b": [
+              "business_unit"
+            ],
+            "n_steps_b": 2,
+            "steps_b": "['Find the employee with the lowest current rating', 'Get the business unit of that employee']",
+            "decomp_ok_b": true
+          }
+        ]
+      },
+      {
+        "title": "Efek SPLADE pada CoT (E vs C)",
+        "a": "only_qd",
+        "b": "qd_splade",
+        "n_paired": 100,
+        "both_correct": 27,
+        "both_wrong": 43,
+        "regression": 14,
+        "improvement": 16,
+        "net_gain": 2,
+        "mcnemar_p": 0.8555,
+        "regression_by_difficulty": {
+          "Easy": 4,
+          "Medium": 3,
+          "Hard": 1,
+          "Extra (Nested Query)": 6
+        },
+        "improvement_by_difficulty": {
+          "Easy": 6,
+          "Medium": 2,
+          "Hard": 4,
+          "Extra (Nested Query)": 4
+        },
+        "regression_primary_errors": {
+          "EXEC_CRASH": 8,
+          "WRONG_WHERE": 3,
+          "RESULT_MISMATCH": 2,
+          "WRONG_ORDER": 1
+        },
+        "improvement_fixed_errors": {
+          "EXEC_CRASH": 11,
+          "RESULT_MISMATCH": 3,
+          "WRONG_SELECT": 1,
+          "WRONG_WHERE": 1
+        },
+        "diag_regression": {
+          "n": 14,
+          "mean_recall": 0.8154761904761905,
+          "mean_steps": 1.7857142857142858,
+          "decomp_fail_rate": 0.3571
+        },
+        "diag_improvement": {
+          "n": 16,
+          "mean_recall": 1.0,
+          "mean_steps": 1.75,
+          "decomp_fail_rate": 0.25
+        },
+        "cases_regression": [
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_a": "SELECT applicant_id ,  desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_b": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "error_types_a": [],
+            "error_types_b": [
+              "EXEC_CRASH",
+              "DECOMP_FAIL",
+              "WRONG_TABLE",
+              "WRONG_SELECT",
+              "WRONG_ORDER"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [
+              "applicant_id"
+            ],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          },
+          {
+            "test_id": 11,
+            "difficulty": "Easy",
+            "nl_query": "Show the 5 most recent application dates from recruitment.",
+            "gold_sql": "SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",
+            "pred_a": "SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",
+            "pred_b": "SELECT status, application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",
+            "error_types_a": [],
+            "error_types_b": [
+              "DECOMP_FAIL",
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          },
+          {
+            "test_id": 23,
+            "difficulty": "Easy",
+            "nl_query": "Show the employee ID and engagement score for 10 survey records.",
+            "gold_sql": "SELECT employee_id, engagement_score FROM employee_engagement LIMIT 10;",
+            "pred_a": "SELECT employee_engagement.employee_id, engagement_score FROM employee_engagement LIMIT 10;",
+            "pred_b": "SELECT employee_id, engagement_score FROM employee_engagement ORDER BY engagement_score DESC LIMIT 10;",
+            "error_types_a": [],
+            "error_types_b": [
+              "DECOMP_FAIL",
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          }
+        ],
+        "cases_improvement": [
+          {
+            "test_id": 4,
+            "difficulty": "Easy",
+            "nl_query": "List the ID, first name, last name of 20 active employees (where exit date is null).",
+            "gold_sql": "SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+            "pred_a": "SELECT T1.id, T1.first_name, T1.last_name FROM employee_data AS T1 WHERE T1.exit_date IS NULL AND T1.employee_status = 'active' LIMIT 20;",
+            "pred_b": "SELECT emp_id ,  first_name ,  last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+            "error_types_a": [
+              "EXEC_CRASH",
+              "DECOMP_FAIL"
+            ],
+            "error_types_b": [],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          },
+          {
+            "test_id": 6,
+            "difficulty": "Easy",
+            "nl_query": "Show the employee ID and survey date for the first 10 engagement surveys.",
+            "gold_sql": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "pred_a": "SELECT employee_engagement.id, engagement_survey_date FROM employee_engagement ORDER BY engagement_survey_date ASC LIMIT 10;",
+            "pred_b": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "error_types_a": [
+              "EXEC_CRASH",
+              "DECOMP_FAIL",
+              "WRONG_SELECT",
+              "WRONG_ORDER"
+            ],
+            "error_types_b": [],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          }
+        ]
+      },
+      {
+        "title": "Pipeline penuh vs Baseline (E vs A)",
+        "a": "baseline",
+        "b": "qd_splade",
+        "n_paired": 100,
+        "both_correct": 28,
+        "both_wrong": 40,
+        "regression": 17,
+        "improvement": 15,
+        "net_gain": -2,
+        "mcnemar_p": 0.8601,
+        "regression_by_difficulty": {
+          "Easy": 5,
+          "Medium": 2,
+          "Hard": 3,
+          "Extra (Nested Query)": 7
+        },
+        "improvement_by_difficulty": {
+          "Easy": 6,
+          "Medium": 1,
+          "Hard": 3,
+          "Extra (Nested Query)": 5
+        },
+        "regression_primary_errors": {
+          "EXEC_CRASH": 10,
+          "RESULT_MISMATCH": 4,
+          "WRONG_WHERE": 2,
+          "WRONG_ORDER": 1
+        },
+        "improvement_fixed_errors": {
+          "EXEC_CRASH": 9,
+          "RESULT_MISMATCH": 3,
+          "WRONG_WHERE": 2,
+          "WRONG_SELECT": 1
+        },
+        "diag_regression": {
+          "n": 17,
+          "mean_recall": 0.8588235294117647,
+          "mean_steps": 2.0,
+          "decomp_fail_rate": 0.2941
+        },
+        "diag_improvement": {
+          "n": 15,
+          "mean_recall": 1.0,
+          "mean_steps": 1.7333333333333334,
+          "decomp_fail_rate": 0.2667
+        },
+        "cases_regression": [
+          {
+            "test_id": 9,
+            "difficulty": "Easy",
+            "nl_query": "Show the applicant ID and desired salary of the 10 applicants with the highest desired salary.",
+            "gold_sql": "SELECT applicant_id, desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_a": "SELECT applicant_id ,  desired_salary FROM recruitment_data ORDER BY desired_salary DESC LIMIT 10;",
+            "pred_b": "SELECT applicant_id, desired_salary FROM applicants ORDER BY desired_salary DESC LIMIT 10;",
+            "error_types_a": [],
+            "error_types_b": [
+              "EXEC_CRASH",
+              "DECOMP_FAIL",
+              "WRONG_TABLE",
+              "WRONG_SELECT",
+              "WRONG_ORDER"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [
+              "applicant_id"
+            ],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          },
+          {
+            "test_id": 11,
+            "difficulty": "Easy",
+            "nl_query": "Show the 5 most recent application dates from recruitment.",
+            "gold_sql": "SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",
+            "pred_a": "SELECT application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",
+            "pred_b": "SELECT status, application_date FROM recruitment_data ORDER BY application_date DESC LIMIT 5;",
+            "error_types_a": [],
+            "error_types_b": [
+              "DECOMP_FAIL",
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          },
+          {
+            "test_id": 15,
+            "difficulty": "Easy",
+            "nl_query": "List the first and last names of contract workers with 'Unk' termination type.",
+            "gold_sql": "SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_type = 'Contract';",
+            "pred_a": "SELECT first_name ,  last_name FROM employee_data WHERE employee_type  =  'Contract' AND termination_type  =  'Unk';",
+            "pred_b": "SELECT first_name, last_name FROM employee_data WHERE termination_type = 'Unk' AND employee_classification_type = 'Contract';",
+            "error_types_a": [],
+            "error_types_b": [
+              "RESULT_MISMATCH"
+            ],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 2,
+            "steps_b": "[\"Find the employees with 'Unk' termination type\", 'Extract the first and last names from the result']",
+            "decomp_ok_b": true
+          }
+        ],
+        "cases_improvement": [
+          {
+            "test_id": 4,
+            "difficulty": "Easy",
+            "nl_query": "List the ID, first name, last name of 20 active employees (where exit date is null).",
+            "gold_sql": "SELECT emp_id, first_name, last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+            "pred_a": "SELECT T1.id, T1.first_name, T1.last_name FROM employee_data AS T1 WHERE T1.exit_date IS NULL AND T1.employee_status = 'active' LIMIT 20;",
+            "pred_b": "SELECT emp_id ,  first_name ,  last_name FROM employee_data WHERE exit_date IS NULL LIMIT 20;",
+            "error_types_a": [
+              "EXEC_CRASH"
+            ],
+            "error_types_b": [],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          },
+          {
+            "test_id": 6,
+            "difficulty": "Easy",
+            "nl_query": "Show the employee ID and survey date for the first 10 engagement surveys.",
+            "gold_sql": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "pred_a": "SELECT employee_engagement.id, engagement_survey_date FROM employee_engagement ORDER BY engagement_survey_date ASC LIMIT 10;",
+            "pred_b": "SELECT employee_id, survey_date FROM employee_engagement ORDER BY survey_date ASC LIMIT 10;",
+            "error_types_a": [
+              "EXEC_CRASH",
+              "WRONG_SELECT",
+              "WRONG_ORDER"
+            ],
+            "error_types_b": [],
+            "recall_b": 1.0,
+            "missing_ids_b": [],
+            "n_steps_b": 0,
+            "steps_b": "[]",
+            "decomp_ok_b": false
+          }
+        ]
+      }
+    ],
+    "hard": {
+      "n": 32,
+      "by_difficulty": {
+        "Easy": 7,
+        "Medium": 7,
+        "Hard": 15,
+        "Extra (Nested Query)": 3
+      },
+      "consistent_primary_error_n": 18,
+      "consistent_primary_error_dist": {
+        "EXEC_CRASH": 14,
+        "WRONG_WHERE": 2,
+        "WRONG_ORDER": 1,
+        "RESULT_MISMATCH": 1
+      },
+      "primary_error_dist_last_mode": {
+        "EXEC_CRASH": 21,
+        "RESULT_MISMATCH": 5,
+        "WRONG_WHERE": 4,
+        "WRONG_GROUP": 1,
+        "WRONG_ORDER": 1
+      },
+      "mean_clauses_hard": 3.90625,
+      "mean_clauses_all": 3.15,
+      "join_share_hard": 0.625,
+      "join_share_all": 0.33,
+      "examples": [
+        {
+          "test_id": 2,
+          "difficulty": "Easy",
+          "nl_query": "Show the 10 training records with the highest cost.",
+          "gold_sql": "SELECT employee_id, training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+          "pred_sql_last_mode": "SELECT training_cost FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+          "primary_by_mode": {
+            "baseline": "EXEC_CRASH",
+            "only_splade": "RESULT_MISMATCH",
+            "only_qd": "EXEC_CRASH",
+            "qd_splade": "RESULT_MISMATCH"
+          }
+        },
+        {
+          "test_id": 5,
+          "difficulty": "Easy",
+          "nl_query": "List the employee ID and training date for the 10 most expensive training sessions.",
+          "gold_sql": "SELECT employee_id, training_date FROM training_and_development ORDER BY training_cost DESC LIMIT 10;",
+          "pred_sql_last_mode": "SELECT T1.employee_id, T2.training_date FROM training_and_development AS T1 JOIN employee_data AS T2 ON T1.employee_id = T2.emp_id ORDER BY T1.training_cost DESC LIMIT 10;",
+          "primary_by_mode": {
+            "baseline": "EXEC_CRASH",
+            "only_splade": "EXEC_CRASH",
+            "only_qd": "EXEC_CRASH",
+            "qd_splade": "EXEC_CRASH"
+          }
+        },
+        {
+          "test_id": 10,
+          "difficulty": "Easy",
+          "nl_query": "Show the first name, last name, and division of employees who resigned, sorted by start date.",
+          "gold_sql": "SELECT first_name, last_name, division FROM employee_data WHERE termination_type = 'Resignation' ORDER BY start_date DESC;",
+          "pred_sql_last_mode": "SELECT first_name, last_name, division FROM employee_data WHERE employee_status = 'Resigned' ORDER BY start_date;",
+          "primary_by_mode": {
+            "baseline": "WRONG_WHERE",
+            "only_splade": "WRONG_WHERE",
+            "only_qd": "WRONG_WHERE",
+            "qd_splade": "WRONG_WHERE"
+          }
+        },
+        {
+          "test_id": 16,
+          "difficulty": "Easy",
+          "nl_query": "List the emails of applicants with a Master's degree.",
+          "gold_sql": "SELECT email FROM recruitment_data WHERE education_level = 'Master';",
+          "pred_sql_last_mode": "SELECT email FROM recruitment_data WHERE education_level = 'Master\\'s degree';",
+          "primary_by_mode": {
+            "baseline": "EXEC_CRASH",
+            "only_splade": "EXEC_CRASH",
+            "only_qd": "EXEC_CRASH",
+            "qd_splade": "EXEC_CRASH"
+          }
+        },
+        {
+          "test_id": 17,
+          "difficulty": "Easy",
+          "nl_query": "List the first and last names of all female employees.",
+          "gold_sql": "SELECT first_name, last_name FROM employee_data WHERE gender_code = 'Female';",
+          "pred_sql_last_mode": "SELECT first_name, last_name FROM employee_data WHERE employee_classification_type = 'Female';",
+          "primary_by_mode": {
+            "baseline": "WRONG_WHERE",
+            "only_splade": "WRONG_WHERE",
+            "only_qd": "WRONG_WHERE",
+            "qd_splade": "WRONG_WHERE"
+          }
+        },
+        {
+          "test_id": 20,
+          "difficulty": "Easy",
+          "nl_query": "List the ID and first name of employees who were involuntarily terminated.",
+          "gold_sql": "SELECT emp_id, first_name FROM employee_data WHERE termination_type = 'Involuntary';",
+          "pred_sql_last_mode": "SELECT emp_id, first_name FROM employee_data WHERE termination_type = 'Involuntary Termination';",
+          "primary_by_mode": {
+            "baseline": "EXEC_CRASH",
+            "only_splade": "WRONG_WHERE",
+            "only_qd": "EXEC_CRASH",
+            "qd_splade": "WRONG_WHERE"
+          }
+        },
+        {
+          "test_id": 21,
+          "difficulty": "Easy",
+          "nl_query": "Show the first name and start date of employees hired after 2021-01-01.",
+          "gold_sql": "SELECT first_name, start_date FROM employee_data WHERE start_date > '2021-01-01';",
+          "pred_sql_last_mode": "SELECT first_name, start_date FROM employee_data WHERE start_date > '2021-01-01' ORDER BY start_date ASC LIMIT 1;",
+          "primary_by_mode": {
+            "baseline": "WRONG_WHERE",
+            "only_splade": "RESULT_MISMATCH",
+            "only_qd": "WRONG_WHERE",
+            "qd_splade": "RESULT_MISMATCH"
+          }
+        },
+        {
+          "test_id": 29,
+          "difficulty": "Medium",
+          "nl_query": "List the employee's first name, last name, and training cost for the top 10 most expensive training records.",
+          "gold_sql": "SELECT employee_data.first_name, employee_data.last_name, training_and_development.training_cost FROM employee_data JOIN training_and_development ON employee_data.emp_id = training_and_development.employee_id ORDER BY training_and_development.training_cost DESC LIMIT 10;",
+          "pred_sql_last_mode": "SELECT T1.first_name, T1.last_name, T2.training_cost FROM employees AS T1 JOIN training_and_development AS T2 ON T1.employee_id = T2.employee_id ORDER BY T2.training_cost DESC LIMIT 10;",
+          "primary_by_mode": {
+            "baseline": "EXEC_CRASH",
+            "only_splade": "EXEC_CRASH",
+            "only_qd": "EXEC_CRASH",
+            "qd_splade": "EXEC_CRASH"
+          }
+        }
+      ]
+    },
+    "latency": {
+      "baseline": {
+        "mean_total": 89.53526699999996,
+        "mean_splade": 9.999999999999995e-05,
+        "mean_reasoning": 0.0,
+        "mean_sqlgen": 89.53504099999996,
+        "mean_total_success": 75.01024222222222,
+        "mean_total_failed": 101.41937818181819
+      },
+      "only_splade": {
+        "mean_total": 70.00770500000003,
+        "mean_splade": 10.021984,
+        "mean_reasoning": 0.0,
+        "mean_sqlgen": 59.985614000000005,
+        "mean_total_success": 72.59168085106383,
+        "mean_total_failed": 67.71625471698113
+      },
+      "only_qd": {
+        "mean_total": 122.13224600000001,
+        "mean_splade": 9.799999999999996e-05,
+        "mean_reasoning": 19.864596000000002,
+        "mean_sqlgen": 102.26738900000002,
+        "mean_total_success": 100.21626585365856,
+        "mean_total_failed": 137.36199491525423
+      },
+      "qd_splade": {
+        "mean_total": 127.93558999999998,
+        "mean_splade": 10.515518000000002,
+        "mean_reasoning": 19.971834,
+        "mean_sqlgen": 97.44779199999999,
+        "mean_total_success": 129.80836744186047,
+        "mean_total_failed": 126.52279298245617
+      }
+    }
+  }
+}

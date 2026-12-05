@@ -1,7 +1,7 @@
 ======================================================================
   Q1 Journal Evaluation Report
 ======================================================================
-Generated : 2026-08-25 16:17:07
+Generated : 2026-11-04 16:57:03
 Modes     : baseline
 
 ======================================================================
@@ -11,26 +11,33 @@ Modes     : baseline
 ----------------------------------------------------------------------
   Mode: BASELINE
 ----------------------------------------------------------------------
-  Total tests            : 60
-  Avg Inference Time (s) : 371.5448
+  Total tests            : 100
+  Avg Inference Time (s) : 89.5353
+
+  ── Exact Set Match (EM) ──
+    EM Rate   : 25.00%  (25/100)
+
+  ── Execution Accuracy (EX) ──
+    EX Rate   : 45.00%  (45/100 evaluated)
+    EX Errors : 0
 
   ── Component Matching (Micro) ──
-    Precision : 0.6735
-    Recall    : 0.7608
-    F1        : 0.7145
-    TP=229, FP=111, FN=72
+    Precision : 0.6667
+    Recall    : 0.7203
+    F1        : 0.6925
+    TP=358, FP=179, FN=139
 
   ── Component F1 per SQL Clause (Macro Avg) ──
-    TABLE   : 0.8944  (47/60)
-    SEL     : 0.7012  (39/60)
-    JOINON  : 0.6757  (25/37)
-    WHERE   : 0.2889  (8/30)
-    GROUP   : 0.3210  (8/27)
-    ORDER   : 0.5263  (10/19)
-    LIMIT   : 0.7407  (20/27)
+    TABLE   : 0.9120  (73/100)
+    SEL     : 0.6640  (51/100)
+    JOINON  : 0.4394  (21/55)
+    WHERE   : 0.3593  (15/45)
+    GROUP   : 0.6053  (17/38)
+    ORDER   : 0.4643  (13/28)
+    LIMIT   : 0.8387  (26/31)
 
   ── Schema Validity ──
-    Rate   : 0.8333  (50/60 valid)
+    Rate   : 0.7800  (78/100 valid)
 
 
 ======================================================================
@@ -39,19 +46,20 @@ Modes     : baseline
 
 Metric                                  baseline          
 ----------------------------------------------------------
-EX Rate (Execution Accuracy)            56.67%            
-Component F1 (Micro)                    0.7145            
-Component Precision (Micro)             0.6735            
-Component Recall (Micro)                0.7608            
-Schema Validity Rate                    83.33%            
-Avg Inference Time (s)                  371.545           
-TABLE F1 (Macro Avg)                    0.8944 (47/60)    
-SEL F1 (Macro Avg)                      0.7012 (39/60)    
-JOINON F1 (Macro Avg)                   0.6757 (25/37)    
-WHERE F1 (Macro Avg)                    0.2889 (8/30)     
-GROUP F1 (Macro Avg)                    0.3210 (8/27)     
-ORDER F1 (Macro Avg)                    0.5263 (10/19)    
-LIMIT F1 (Macro Avg)                    0.7407 (20/27)    
+EX Rate (Execution Accuracy)            45.00%            
+EM Rate (Exact Set Match)               25.00%            
+Component F1 (Micro)                    0.6925            
+Component Precision (Micro)             0.6667            
+Component Recall (Micro)                0.7203            
+Schema Validity Rate                    78.00%            
+Avg Inference Time (s)                  89.535            
+TABLE F1 (Macro Avg)                    0.9120 (73/100)   
+SEL F1 (Macro Avg)                      0.6640 (51/100)   
+JOINON F1 (Macro Avg)                   0.4394 (21/55)    
+WHERE F1 (Macro Avg)                    0.3593 (15/45)    
+GROUP F1 (Macro Avg)                    0.6053 (17/38)    
+ORDER F1 (Macro Avg)                    0.4643 (13/28)    
+LIMIT F1 (Macro Avg)                    0.8387 (26/31)    
 
 ======================================================================
   SECTION 3 — Per Difficulty Level
@@ -61,25 +69,33 @@ LIMIT F1 (Macro Avg)                    0.7407 (20/27)
   Mode: BASELINE
 ----------------------------------------------------------------------
 
-  [Easy]  n=15
-    Component F1  : 0.6250  (P=0.5696, R=0.6923)
-    Schema Valid  : 93.33%
-    Avg Time      : 247.328s
+  [Easy]  n=25
+    Component F1  : 0.8246  (P=0.7982, R=0.8529)
+    EM Rate       : 52.00%  (13/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 56.546s
+    EX Rate       : 48.00%  (12/25)
 
-  [Medium]  n=15
-    Component F1  : 0.7066  (P=0.6484, R=0.7763)
-    Schema Valid  : 73.33%
-    Avg Time      : 376.840s
+  [Medium]  n=25
+    Component F1  : 0.6667  (P=0.6466, R=0.6880)
+    EM Rate       : 12.00%  (3/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 58.197s
+    EX Rate       : 56.00%  (14/25)
 
-  [Hard]  n=15
-    Component F1  : 0.8298  (P=0.8298, R=0.8298)
-    Schema Valid  : 80.00%
-    Avg Time      : 520.808s
+  [Hard]  n=25
+    Component F1  : 0.5851  (P=0.5731, R=0.5976)
+    EM Rate       : 8.00%  (2/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 65.295s
+    EX Rate       : 24.00%  (6/25)
 
-  [Extra (Nested Query)]  n=15
-    Component F1  : 0.6620  (P=0.6184, R=0.7121)
-    Schema Valid  : 86.67%
-    Avg Time      : 341.204s
+  [Extra (Nested Query)]  n=25
+    Component F1  : 0.7565  (P=0.7016, R=0.8208)
+    EM Rate       : 28.00%  (7/25)
+    Schema Valid  : 96.00%
+    Avg Time      : 178.102s
+    EX Rate       : 52.00%  (13/25)
 
 ======================================================================
   SECTION 4 — JOIN vs No-JOIN Breakdown
@@ -89,17 +105,23 @@ LIMIT F1 (Macro Avg)                    0.7407 (20/27)
   Mode: BASELINE
 ----------------------------------------------------------------------
 
-  [No JOIN]  n=35
-    F1     : 0.5677  (P=0.5146, R=0.6331)
-    Schema : 85.71%
+  [No JOIN]  n=67
+    F1     : 0.7007  (P=0.6581, R=0.7491)
+    EM     : 26.87%  (18/67)
+    EX     : 52.24%  (35/67)
+    Schema : 86.57%
 
-  [JOIN]  n=25
-    F1     : 0.8520  (P=0.8343, R=0.8704)
-    Schema : 80.00%
+  [JOIN]  n=33
+    F1     : 0.6816  (P=0.6786, R=0.6847)
+    EM     : 21.21%  (7/33)
+    EX     : 30.30%  (10/33)
+    Schema : 60.61%
 
-  [Subquery (Nested)]  n=15
-    F1     : 0.6620  (P=0.6184, R=0.7121)
-    Schema : 86.67%
+  [Subquery (Nested)]  n=25
+    F1     : 0.7565  (P=0.7016, R=0.8208)
+    EM     : 28.00%  (7/25)
+    EX     : 52.00%  (13/25)
+    Schema : 96.00%
 
 ======================================================================
   SECTION 5 — Component F1 per SQL Clause × Difficulty × Mode
@@ -108,65 +130,65 @@ LIMIT F1 (Macro Avg)                    0.7407 (20/27)
   [TABLE]
   Difficulty                  baseline          
   ----------------------------------------------
-  Easy                        0.8889            
-  Medium                      0.8222            
-  Hard                        0.9111            
-  Extra (Nested Query)        0.9556            
-  Unknown                     0.0000            
+  Easy                        0.9467            
+  Medium                      0.9093            
+  Hard                        0.8400            
+  Extra (Nested Query)        0.9520            
+  Unknown                     N/A               
 
   [SEL]
   Difficulty                  baseline          
   ----------------------------------------------
-  Easy                        0.6000            
-  Medium                      0.6381            
-  Hard                        0.7667            
-  Extra (Nested Query)        0.8000            
-  Unknown                     0.0000            
+  Easy                        0.8733            
+  Medium                      0.4227            
+  Hard                        0.4800            
+  Extra (Nested Query)        0.8800            
+  Unknown                     N/A               
 
   [JOINON]
   Difficulty                  baseline          
   ----------------------------------------------
   Easy                        0.0000            
-  Medium                      0.6364            
-  Hard                        0.9000            
-  Extra (Nested Query)        0.8182            
-  Unknown                     0.0000            
+  Medium                      0.5000            
+  Hard                        0.3833            
+  Extra (Nested Query)        0.5588            
+  Unknown                     N/A               
 
   [WHERE]
   Difficulty                  baseline          
   ----------------------------------------------
-  Easy                        0.5000            
-  Medium                      0.6667            
+  Easy                        0.4242            
+  Medium                      0.5714            
   Hard                        0.0000            
-  Extra (Nested Query)        0.0444            
-  Unknown                     0.0000            
+  Extra (Nested Query)        0.3125            
+  Unknown                     N/A               
 
   [GROUP]
   Difficulty                  baseline          
   ----------------------------------------------
-  Easy                        0.0000            
-  Medium                      0.1429            
-  Hard                        0.5111            
-  Extra (Nested Query)        0.0000            
-  Unknown                     0.0000            
+  Easy                        N/A               
+  Medium                      0.8182            
+  Hard                        0.4800            
+  Extra (Nested Query)        1.0000            
+  Unknown                     N/A               
 
   [ORDER]
   Difficulty                  baseline          
   ----------------------------------------------
-  Easy                        0.2000            
-  Medium                      0.6667            
-  Hard                        0.7778            
+  Easy                        0.8750            
+  Medium                      0.5000            
+  Hard                        0.2857            
   Extra (Nested Query)        0.0000            
-  Unknown                     0.0000            
+  Unknown                     N/A               
 
   [LIMIT]
   Difficulty                  baseline          
   ----------------------------------------------
-  Easy                        0.8889            
-  Medium                      0.8333            
-  Hard                        0.8750            
+  Easy                        0.9167            
+  Medium                      0.8571            
+  Hard                        0.9000            
   Extra (Nested Query)        0.0000            
-  Unknown                     0.0000            
+  Unknown                     N/A               
 
 ======================================================================
   SECTION 6 — Error Analysis (Schema Violations)
@@ -177,7 +199,9 @@ LIMIT F1 (Macro Avg)                    0.7407 (20/27)
 ----------------------------------------------------------------------
   Runner errors (inference failed)  : 0
   Schema violation distribution:
-    other                                   : 10
+    unknown_qualified_column                : 17
+    unknown_unqualified_column              : 6
+    unknown_table                           : 3
 
 ======================================================================
   SECTION 7 — Error Root Cause Distribution (Deep Analysis)
@@ -186,22 +210,53 @@ LIMIT F1 (Macro Avg)                    0.7407 (20/27)
 ----------------------------------------------------------------------
   Mode: BASELINE
 ----------------------------------------------------------------------
-  Total imperfect queries (EX=FAIL or F1<1.0): 38
-    SELECT MISMATCH                    : 18
-    EXTRA GROUP BY                     : 8
-    MISSING ORDER BY                   : 7
-    EXTRA ORDER BY                     : 7
-    LIMIT MISMATCH                     : 7
-    SCHEMA HALLUCINATION               : 7
-      Pelanggaran: sql_parse_error     : 7
-    MISSING GROUP BY                   : 7
-    EXTRA WHERE                        : 6
-    MISSING HAVING                     : 5
-    MISSING WHERE                      : 4
-    MISSING SUBQUERY                   : 4
-    WRONG TABLE                        : 3
-    SPURIOUS SUBQUERY                  : 2
-    SEMANTIC MISMATCH                  : 1
+  Total imperfect queries (EX=FAIL or F1<1.0): 76
+    SELECT MISMATCH                    : 49
+    SCHEMA HALLUCINATION               : 22
+    EXTRA WHERE                        : 20
+    MISSING GROUP BY                   : 14
+    MISSING ORDER BY                   : 13
+    EXTRA ORDER BY                     : 13
+    MISSING HAVING                     : 11
+    MISSING SUBQUERY                   : 11
+    EXTRA GROUP BY                     : 10
+    MISSING WHERE                      : 8
+    MISSING JOIN                       : 7
+    WRONG TABLE                        : 6
+    LIMIT MISMATCH                     : 5
+    SPURIOUS SUBQUERY                  : 3
+    SEMANTIC MISMATCH                  : 2
+      Pelanggaran: Unknown qualified columns: recruitment_data.training_cost: 2
+      Pelanggaran: Unknown qualified columns: employee_data.id: 1
+      Pelanggaran: Unknown qualified columns: sessions.training_date: 1
+      Pelanggaran: Unknown unqualified columns: engagement_survey_date: 1
+      Pelanggaran: Unknown unqualified columns: id: 1
+      Pelanggaran: Unknown unqualified columns: email: 1
+      Pelanggaran: Unknown tables: education_level | Unknown qualified columns: education_level.education_level: 1
+      Pelanggaran: Unknown qualified columns: recruitment_data.termination_type: 1
+      Pelanggaran: Unknown tables: business_unit | Unknown qualified columns: business_unit.id | Unknown unqualified columns: bunit: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.first_name, training_and_development.last_name, employee_data.training_program_name: 1
+      Pelanggaran: Unknown unqualified columns: first_name, employee_status: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name, recruitment_data.survey_date: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.division, employee_data.training_cost: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.department_type: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.current_employee_rating: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.department: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.state: 1
+      Pelanggaran: Unknown unqualified columns: marital_desc: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.division: 1
+      Pelanggaran: Unknown tables: department_type | Unknown qualified columns: department_type.department_type, employee_engagement.department_type: 1
+
+======================================================================
+  SECTION 8 — EX Failure Pattern Analysis
+======================================================================
+
+  [BASELINE]
+    EX=0 with JOIN query      : 23
+    EX=0 without JOIN         : 32
+    EX=0 with Subquery        : 12
+    EX=0 with Schema Invalid  : 22
 
 ======================================================================
   SECTION 9 — Latency Breakdown Analysis
@@ -214,19 +269,17 @@ LIMIT F1 (Macro Avg)                    0.7407 (20/27)
 ----------------------------------------------------------------------
   Stage                             Avg (s)    Total (s)
   ------------------------------------------------------
-  SPLADE Retrieval                    0.000          N/A
+  SPLADE Retrieval                    0.000          0.0
   CoT Reasoning                       0.000          N/A
-  SQL Gen (initial)                 258.813      15528.8
-  SQL Gen (correction)              112.725       6763.5
-  SQL Gen (total)                   371.538      22292.3
-  TOTAL (end-to-end)                371.545      22292.7
+  SQL Generation                     89.535       8953.5
+  TOTAL (end-to-end)                 89.535       8953.5
 
   Difficulty                     Avg Total(s)  Avg SPLADE(s)  Avg Reason(s)   Avg SQL(s)
   ------------------------------------------------------------------------------------
-  Easy                                 247.33           0.00           0.00       247.32
-  Medium                               376.84           0.00           0.00       376.83
-  Hard                                 520.81           0.00           0.00       520.80
-  Extra (Nested Query)                 341.20           0.00           0.00       341.20
+  Easy                                  56.55           0.00           0.00        56.55
+  Medium                                58.20           0.00           0.00        58.20
+  Hard                                  65.30           0.00           0.00        65.29
+  Extra (Nested Query)                 178.10           0.00           0.00       178.10
 
 ======================================================================
   SECTION 10 — SPLADE Retrieval Quality
@@ -241,44 +294,5 @@ LIMIT F1 (Macro Avg)                    0.7407 (20/27)
   [CATATAN] Mode ini TIDAK menggunakan SPLADE retrieval.
   Full schema digunakan (semua tabel & kolom tersedia untuk SQL generation).
   Avg Schema Columns Used     : 81.0 (full schema — bukan SPLADE)
-  Table Coverage              : 100.00%  (60/60) — gold tables always in full schema
-  Avg Column Coverage@K       : 0.9800 — full schema always covers all columns
-
-======================================================================
-  SECTION 11 — CoT Reasoning Quality
-======================================================================
-
-  Mengukur akurasi prediksi CoT reasoning trace terhadap karakteristik
-  gold SQL: join_needed, nested_needed, heuristic override, retry count.
-  CATATAN: Metrik ini hanya bermakna untuk mode yang menggunakan CoT (cot_splade, only_cot).
-
-----------------------------------------------------------------------
-  Mode: BASELINE
-----------------------------------------------------------------------
-  [Mode ini TIDAK menggunakan CoT Reasoning]
-  join_needed_pred dan nested_needed_pred tidak dihasilkan oleh proses reasoning.
-  Nilai default False tersimpan di JSONL — akurasi di bawah TIDAK bermakna.
-
-  Heuristic Override Rate     : N/A (no CoT)
-  Avg Reasoning Retry Count   : 3.00  (retry adalah SQL self-correction, bukan CoT retry)
-
-======================================================================
-  SECTION 12 — SQL Self-Correction Analysis
-======================================================================
-
-  Menganalisis efektivitas schema validation loop:
-  apakah self-correction membantu dan jenis violation apa yang paling sering.
-
-----------------------------------------------------------------------
-  Mode: BASELINE
-----------------------------------------------------------------------
-  Self-Correction Trigger Rate: 16.67%  (10/60 tests)
-  Avg Schema Violations/Test  : 0.17
-  Schema Valid Rate (initial) : 83.33%  (50/60)
-
-  EX Rate (with correction)   : 40.00%  (4/10)
-  EX Rate (no correction)     : 60.00%  (30/50)
-
-  Schema Violation Type Distribution:
-    sql_parse_error                         : 10
+  Avg Column Coverage@K       : N/A — full schema always covers all columns
 
