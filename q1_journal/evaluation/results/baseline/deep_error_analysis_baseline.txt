@@ -41,6 +41,16 @@ Mode: BASELINE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -88,6 +98,16 @@ Mode: BASELINE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -129,6 +149,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -184,6 +214,16 @@ Mode: BASELINE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -238,6 +278,16 @@ Mode: BASELINE
   [*]   Pelanggaran: Unknown qualified columns: sessions.training_date
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -288,6 +338,16 @@ Mode: BASELINE
   [*]   Pelanggaran: Unknown unqualified columns: engagement_survey_date
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -336,6 +396,16 @@ Mode: BASELINE
   [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
   [*]   Pelanggaran: Unknown unqualified columns: id
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -388,6 +458,16 @@ Mode: BASELINE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -429,6 +509,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -479,6 +569,16 @@ Mode: BASELINE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -519,6 +619,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -569,6 +679,16 @@ Mode: BASELINE
   [*]   Pelanggaran: Unknown unqualified columns: email
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -607,6 +727,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -649,6 +779,16 @@ Mode: BASELINE
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -690,6 +830,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -744,6 +894,16 @@ Mode: BASELINE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -791,6 +951,16 @@ Mode: BASELINE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -831,6 +1001,16 @@ Mode: BASELINE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -869,6 +1049,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -925,6 +1115,16 @@ Mode: BASELINE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -972,6 +1172,16 @@ Mode: BASELINE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1013,6 +1223,16 @@ Mode: BASELINE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1053,6 +1273,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1096,6 +1326,16 @@ Mode: BASELINE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1134,6 +1374,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1178,6 +1428,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1224,6 +1484,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1273,6 +1543,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1335,6 +1615,16 @@ Mode: BASELINE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1442,6 +1732,16 @@ Mode: BASELINE
 
   [OK] Tidak ada perbedaan signifikan antara CoT reasoning dan Gold SQL (structural).
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1488,6 +1788,16 @@ Mode: BASELINE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1533,6 +1843,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1583,6 +1903,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1647,6 +1977,16 @@ Mode: BASELINE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1690,6 +2030,16 @@ Mode: BASELINE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1730,6 +2080,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1775,6 +2135,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1826,6 +2196,16 @@ Mode: BASELINE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1876,6 +2256,16 @@ Mode: BASELINE
   [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
   [*] [WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1940,6 +2330,16 @@ Mode: BASELINE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1989,6 +2389,16 @@ Mode: BASELINE
 
   [*] [SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2045,6 +2455,16 @@ Mode: BASELINE
   [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
   [*]   Pelanggaran: Unknown qualified columns: training_and_development.first_name, training_and_development.last_name, employee_data.training_program_name
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2108,6 +2528,16 @@ Mode: BASELINE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2146,6 +2576,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2266,6 +2706,16 @@ Mode: BASELINE
   [!] CoT memprediksi nested_needed=True, tapi Gold SQL tidak menggunakan subquery.
   [!] Kolom gold tidak ada di SPLADE candidates: employee_data.division, employee_engagement.employee_id
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2311,6 +2761,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2358,6 +2818,16 @@ Mode: BASELINE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2402,6 +2872,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2462,6 +2942,16 @@ Mode: BASELINE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2505,6 +2995,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2556,6 +3056,16 @@ Mode: BASELINE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2622,6 +3132,16 @@ Mode: BASELINE
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2680,6 +3200,16 @@ Mode: BASELINE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2730,6 +3260,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2787,6 +3327,16 @@ Mode: BASELINE
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2889,6 +3439,16 @@ Mode: BASELINE
   [!] CoT memprediksi join_needed=True, tapi Gold SQL tidak menggunakan JOIN.
   [!] CoT memprediksi nested_needed=True, tapi Gold SQL tidak menggunakan subquery.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2939,6 +3499,16 @@ Mode: BASELINE
 
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3013,6 +3583,16 @@ Mode: BASELINE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3078,6 +3658,16 @@ Mode: BASELINE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3122,6 +3712,16 @@ Mode: BASELINE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3163,6 +3763,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3216,6 +3826,16 @@ Mode: BASELINE
 
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3273,6 +3893,16 @@ Mode: BASELINE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3329,6 +3959,16 @@ Mode: BASELINE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3390,6 +4030,16 @@ Mode: BASELINE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3435,6 +4085,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3490,6 +4150,16 @@ Mode: BASELINE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3551,6 +4221,16 @@ Mode: BASELINE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3619,6 +4299,16 @@ Mode: BASELINE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3681,6 +4371,16 @@ Mode: BASELINE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3737,6 +4437,16 @@ Mode: BASELINE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3804,6 +4514,16 @@ Mode: BASELINE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3847,6 +4567,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3919,6 +4649,16 @@ Mode: BASELINE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3964,6 +4704,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4015,6 +4765,16 @@ Mode: BASELINE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4062,6 +4822,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4113,6 +4883,16 @@ Mode: BASELINE
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4157,6 +4937,16 @@ Mode: BASELINE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4199,6 +4989,16 @@ Mode: BASELINE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4239,6 +5039,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4289,6 +5099,16 @@ Mode: BASELINE
 
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4331,6 +5151,16 @@ Mode: BASELINE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4372,6 +5202,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4416,6 +5256,16 @@ Mode: BASELINE
 
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4456,6 +5306,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4506,6 +5366,16 @@ Mode: BASELINE
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4555,6 +5425,16 @@ Mode: BASELINE
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4603,6 +5483,16 @@ Mode: BASELINE
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4643,6 +5533,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4686,6 +5586,16 @@ Mode: BASELINE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4726,6 +5636,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4768,6 +5688,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4819,6 +5749,16 @@ Mode: BASELINE
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4865,6 +5805,16 @@ Mode: BASELINE
 
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4916,6 +5866,16 @@ Mode: BASELINE
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4971,6 +5931,16 @@ Mode: BASELINE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -5024,6 +5994,16 @@ Mode: BASELINE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -5074,6 +6054,16 @@ Mode: BASELINE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -5128,5 +6118,15 @@ Mode: BASELINE
 
   [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
   [*]   Pelanggaran: Unknown tables: department_type | Unknown qualified columns: department_type.department_type, employee_engagement.department_type
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================

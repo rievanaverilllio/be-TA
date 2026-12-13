@@ -90,20 +90,20 @@ MODE_PALETTE: Dict[str, str] = {
     "qd_splade":   "#4338CA",  # Royal Indigo / Deep Violet (Proposed Pipeline)
 }
 
-# Label Publikasi Baku
+# Label Publikasi Baku (konsisten dengan Tabel 1, Tabel 2, dan Gambar 1)
 MODE_LABELS: Dict[str, str] = {
-    "baseline":    "Baseline (No CoT, No SPLADE)",
-    "only_splade": "SPLADE Only (Schema Filtered)",
-    "only_qd":     "CoT Only (Full Schema + QD)",
+    "baseline":    "Baseline (No QD, No SPLADE)",
+    "only_splade": "SPLADE (Schema Filtered)",
+    "only_qd":     "QD (Full Schema)",
     "qd_splade":   "QD + SPLADE (Full Pipeline)",
 }
 
-# Singkatan Label untuk Ruang Terbatas (Dashboard/Grid)
+# Singkatan Label untuk Ruang Terbatas (konsisten dengan Tabel 1, Tabel 2, dan Gambar 1)
 MODE_SHORT_LABELS: Dict[str, str] = {
-    "baseline":    "Baseline (A)",
-    "only_splade": "SPLADE (B)",
-    "only_qd":     "CoT Only (C)",
-    "qd_splade":   "QD+SPLADE (E)",
+    "baseline":    "Baseline",
+    "only_splade": "SPLADE",
+    "only_qd":     "QD",
+    "qd_splade":   "QD + SPLADE",
 }
 
 MODE_ORDER = ["baseline", "only_splade", "only_qd", "qd_splade"]
@@ -147,12 +147,12 @@ def save_figure(fig: plt.Figure, output_dir: Path, filename_base: str, dpi: int 
     
     if export_format in ("png", "both"):
         png_path = output_dir / f"{filename_base}.png"
-        fig.savefig(png_path, dpi=dpi, bbox_inches="tight", facecolor="white", edgecolor="none")
+        fig.savefig(png_path, dpi=dpi, bbox_inches="tight", pad_inches=0.18, facecolor="white", edgecolor="none")
         saved_files.append(png_path)
         
     if export_format in ("pdf", "both"):
         pdf_path = output_dir / f"{filename_base}.pdf"
-        fig.savefig(pdf_path, format="pdf", bbox_inches="tight", facecolor="white", edgecolor="none")
+        fig.savefig(pdf_path, format="pdf", bbox_inches="tight", pad_inches=0.18, facecolor="white", edgecolor="none")
         saved_files.append(pdf_path)
         
     plt.close(fig)
@@ -436,9 +436,10 @@ def plot_03_exact_match_by_difficulty(loader: EvaluationDataLoader, out_dir: Pat
         ylabel="Exact Set Match Rate (%)",
         grid_axis="y"
     )
+    ax.set_title("Exact Set Match (EM) by Query Difficulty", fontsize=12.5, fontweight="bold", pad=16, color="#0F172A")
 
     ax.axvline(3.5, color="#94A3B8", linestyle=":", linewidth=1.2, zorder=1)
-    ax.text(3.55, 62, "Cumulative\nBenchmark", fontsize=8.5, color="#64748B", fontstyle="italic")
+    ax.text(3.55, 58, "Cumulative\nBenchmark", fontsize=8.5, color="#64748B", fontstyle="italic")
     ax.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1", framealpha=0.95,
               fontsize=9.5, loc="upper right", ncol=2)
 
@@ -1578,25 +1579,35 @@ def plot_24_clause_f1_dot_plot(loader: EvaluationDataLoader, out_dir: Path, dpi:
     return save_figure(fig, out_dir, "24_clause_f1_dot_plot", dpi=dpi, export_format=fmt)
 
 
-def plot_25_schema_validity_by_difficulty(loader: EvaluationDataLoader, out_dir: Path, dpi: int, fmt: str) -> List[Path]:
-    """Grafik 25: Schema Validity (schema_rate) per tingkat kesulitan kueri."""
-    df = loader.summary_df
-    if df is None or "schema_rate" not in df.columns:
-        print("[SKIP] Chart 25: schema_rate tidak tersedia.")
+def _compute_executability_by_difficulty(detail_df: pd.DataFrame) -> Dict[Tuple[str, str], float]:
+    """Hitung persentase keberhasilan eksekusi PostgreSQL (pred_sql_exec_ok) per mode dan difficulty."""
+    df = detail_df.copy()
+    df["_exec_ok"] = df["pred_sql_exec_ok"].astype(str).str.strip().str.lower().isin(["true", "1", "yes"])
+    rates: Dict[Tuple[str, str], float] = {}
+    for mode in MODE_ORDER:
+        sub_m = df[df["mode"] == mode]
+        for diff in DIFFICULTY_ORDER:
+            sub = sub_m if diff == "ALL" else sub_m[sub_m["difficulty_type"] == diff]
+            rates[(mode, diff)] = float(sub["_exec_ok"].mean() * 100.0) if len(sub) > 0 else 0.0
+    return rates
+
+
+def plot_25_executability_by_difficulty(loader: EvaluationDataLoader, out_dir: Path, dpi: int, fmt: str) -> List[Path]:
+    """Grafik 25: Keberhasilan Eksekusi (Executability / pred_sql_exec_ok) per tingkat kesulitan kueri."""
+    detail_df = loader.detail_df
+    if detail_df is None or "pred_sql_exec_ok" not in detail_df.columns:
+        print("[SKIP] Chart 25: pred_sql_exec_ok tidak tersedia pada detail_df.")
         return []
 
-    fig, ax = plt.subplots(figsize=(11.5, 6.0))
+    exec_rates = _compute_executability_by_difficulty(detail_df)
+    fig, ax = plt.subplots(figsize=(11.5, 6.2))
     x = np.arange(len(DIFFICULTY_ORDER))
     total_modes = len(MODE_ORDER)
     bar_width = 0.18
     offsets = np.linspace(-(total_modes - 1) / 2 * bar_width, (total_modes - 1) / 2 * bar_width, total_modes)
 
     for i, mode in enumerate(MODE_ORDER):
-        vals = []
-        for diff in DIFFICULTY_ORDER:
-            row = df[(df["mode"] == mode) & (df["difficulty"] == diff)]
-            vals.append(row.iloc[0]["schema_rate"] * 100 if not row.empty else 0.0)
-
+        vals = [exec_rates.get((mode, diff), 0.0) for diff in DIFFICULTY_ORDER]
         bars = ax.bar(x + offsets[i], vals, width=bar_width, label=MODE_LABELS.get(mode, mode),
                       color=MODE_PALETTE.get(mode, "#333333"), edgecolor="#1E293B", linewidth=0.6, zorder=3)
         for bar in bars:
@@ -1609,24 +1620,121 @@ def plot_25_schema_validity_by_difficulty(loader: EvaluationDataLoader, out_dir:
 
     ax.set_xticks(x)
     ax.set_xticklabels([DIFFICULTY_DISPLAY.get(d, d) for d in DIFFICULTY_ORDER], fontsize=10, fontweight="semibold")
-    ax.set_ylim(0, 115)
+    ax.set_ylim(0, 108)
     ax.set_yticks(range(0, 101, 20))
     ax.yaxis.set_major_formatter(mtick.PercentFormatter())
 
     apply_academic_styling(
         ax,
-        title="Schema Validity Across Query Difficulty Tiers",
-        xlabel="Difficulty Category & Sample Size",
-        ylabel="Schema Validity (%)",
+        title="Execution Success Rate (Executability) by Operational Query Difficulty",
+        xlabel="Operational Query Difficulty Category & Sample Size",
+        ylabel="Execution Success Rate (%)",
         grid_axis="y"
     )
+    ax.set_title("Execution Success Rate (Executability) by Operational Query Difficulty",
+                 fontsize=12.5, fontweight="bold", pad=38, color="#0F172A")
     ax.axvline(3.5, color="#94A3B8", linestyle=":", linewidth=1.2, zorder=1)
-    ax.text(3.55, 108, "Cumulative Benchmark", fontsize=8.5, color="#64748B", fontstyle="italic")
+    ax.text(3.55, 96, "Cumulative\nBenchmark", fontsize=8.5, color="#64748B", fontstyle="italic")
     ax.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1", framealpha=0.95,
-              fontsize=9.5, loc="upper right", ncol=2, bbox_to_anchor=(1.0, 0.94))
+              fontsize=9.2, loc="upper center", bbox_to_anchor=(0.5, 1.11), ncol=4)
 
     plt.tight_layout()
-    return save_figure(fig, out_dir, "25_schema_validity_by_difficulty", dpi=dpi, export_format=fmt)
+    return save_figure(fig, out_dir, "25_executability_by_difficulty", dpi=dpi, export_format=fmt)
+
+
+def plot_26_ex_and_executability_by_difficulty(loader: EvaluationDataLoader, out_dir: Path, dpi: int, fmt: str) -> List[Path]:
+    """
+    Grafik 26 (Gambar 4 Publikasi): Dua panel (a) Execution Accuracy (EX) dan
+    (b) Keberhasilan Eksekusi (Executability) berdasarkan tingkat kesulitan kueri operasional.
+    Legenda bersama diletakkan di atas panel (a) agar tidak menutupi batang data mana pun.
+    """
+    summary_df = loader.summary_df
+    detail_df = loader.detail_df
+    if summary_df is None or detail_df is None or "pred_sql_exec_ok" not in detail_df.columns:
+        print("[SKIP] Chart 26: summary_df atau pred_sql_exec_ok tidak tersedia.")
+        return []
+
+    exec_rates = _compute_executability_by_difficulty(detail_df)
+
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11.8, 10.8), gridspec_kw={"hspace": 0.36})
+    x = np.arange(len(DIFFICULTY_ORDER))
+    total_modes = len(MODE_ORDER)
+    bar_width = 0.18
+    offsets = np.linspace(-(total_modes - 1) / 2 * bar_width, (total_modes - 1) / 2 * bar_width, total_modes)
+    xtick_labels = [DIFFICULTY_DISPLAY.get(d, d) for d in DIFFICULTY_ORDER]
+
+    # --- Panel (a): Execution Accuracy (EX) ---
+    for i, mode in enumerate(MODE_ORDER):
+        vals = []
+        for diff in DIFFICULTY_ORDER:
+            row = summary_df[(summary_df["mode"] == mode) & (summary_df["difficulty"] == diff)]
+            vals.append(float(row.iloc[0]["ex_rate"]) * 100.0 if not row.empty else 0.0)
+        bars = ax1.bar(x + offsets[i], vals, width=bar_width, label=MODE_LABELS.get(mode, mode),
+                       color=MODE_PALETTE.get(mode, "#333333"), edgecolor="#1E293B", linewidth=0.6, zorder=3)
+        for bar in bars:
+            h = bar.get_height()
+            ax1.annotate(f"{h:.0f}%",
+                         xy=(bar.get_x() + bar.get_width() / 2, h),
+                         xytext=(0, 3.5), textcoords="offset points",
+                         ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#1E293B")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(xtick_labels, fontsize=10, fontweight="semibold")
+    ax1.set_ylim(0, 82)
+    ax1.set_yticks(range(0, 81, 20))
+    ax1.yaxis.set_major_formatter(mtick.PercentFormatter())
+    apply_academic_styling(
+        ax1,
+        title="(a) Execution Accuracy (EX) by Operational Query Difficulty",
+        xlabel="",
+        ylabel="Execution Accuracy (%)",
+        grid_axis="y"
+    )
+    ax1.set_title("(a) Execution Accuracy (EX) by Operational Query Difficulty",
+                  fontsize=12.2, fontweight="bold", pad=12, color="#0F172A")
+    ax1.axvline(3.5, color="#94A3B8", linestyle=":", linewidth=1.2, zorder=1)
+    ax1.text(3.55, 68, "Cumulative\nBenchmark", fontsize=8.5, color="#64748B", fontstyle="italic")
+
+    # --- Panel (b): Keberhasilan Eksekusi (Executability) ---
+    for i, mode in enumerate(MODE_ORDER):
+        vals = [exec_rates.get((mode, diff), 0.0) for diff in DIFFICULTY_ORDER]
+        bars = ax2.bar(x + offsets[i], vals, width=bar_width,
+                       color=MODE_PALETTE.get(mode, "#333333"), edgecolor="#1E293B", linewidth=0.6, zorder=3)
+        for bar in bars:
+            h = bar.get_height()
+            ax2.annotate(f"{h:.0f}%",
+                         xy=(bar.get_x() + bar.get_width() / 2, h),
+                         xytext=(0, 3.5), textcoords="offset points",
+                         ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#1E293B")
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(xtick_labels, fontsize=10, fontweight="semibold")
+    ax2.set_ylim(0, 108)
+    ax2.set_yticks(range(0, 101, 20))
+    ax2.yaxis.set_major_formatter(mtick.PercentFormatter())
+    apply_academic_styling(
+        ax2,
+        title="(b) Execution Success Rate (Executability) by Operational Query Difficulty",
+        xlabel="Operational Query Difficulty Category & Sample Size",
+        ylabel="Execution Success Rate (%)",
+        grid_axis="y"
+    )
+    ax2.set_title("(b) Execution Success Rate (Executability) by Operational Query Difficulty",
+                  fontsize=12.2, fontweight="bold", pad=12, color="#0F172A")
+    ax2.axvline(3.5, color="#94A3B8", linestyle=":", linewidth=1.2, zorder=1)
+    ax2.text(3.55, 92, "Cumulative\nBenchmark", fontsize=8.5, color="#64748B", fontstyle="italic")
+
+    # Legenda bersama di bagian paling atas agar tidak menutupi batang data mana pun
+    handles, labels = ax1.get_legend_handles_labels()
+    fig.legend(
+        handles, labels,
+        loc="upper center", bbox_to_anchor=(0.5, 0.995),
+        ncol=2, frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1",
+        framealpha=0.98, fontsize=9.8
+    )
+
+    fig.subplots_adjust(top=0.89, bottom=0.07, left=0.08, right=0.98, hspace=0.34)
+    return save_figure(fig, out_dir, "26_ex_and_executability_by_difficulty", dpi=dpi, export_format=fmt)
 
 
 # =============================================================================
@@ -1657,7 +1765,8 @@ ALL_PLOTS = {
     22: ("SQL Error Distribution Heatmap", plot_22_error_distribution_heatmap),
     23: ("EX by Difficulty (Line + Markers)", plot_23_ex_difficulty_line_markers),
     24: ("Clause F1 Dot Plot", plot_24_clause_f1_dot_plot),
-    25: ("Schema Validity by Difficulty", plot_25_schema_validity_by_difficulty),
+    25: ("Executability by Difficulty", plot_25_executability_by_difficulty),
+    26: ("EX and Executability by Difficulty (2-Panel)", plot_26_ex_and_executability_by_difficulty),
 }
 
 

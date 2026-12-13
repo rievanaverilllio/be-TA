@@ -825,6 +825,40 @@ def analyze_root_causes(r: "TestResult") -> List[str]:
     return causes
 
 
+def _parse_steps_list(steps_raw: str) -> List[str]:
+    """Parse stringified Python list of QD steps cleanly into a list of strings."""
+    import ast as _ast
+    s = (steps_raw or "").strip()
+    if not s or s == "[]":
+        return []
+    try:
+        parsed = _ast.literal_eval(s)
+        if isinstance(parsed, list):
+            return [str(x).strip() for x in parsed if str(x).strip()]
+    except Exception:
+        pass
+    return [ln.strip() for ln in s.splitlines() if ln.strip()]
+
+
+def _parse_prompt_schema_for_deep(sql_prompt: str) -> Tuple[List[Tuple[str, List[str]]], str]:
+    """Extract ([(table, [cols...]), ...], fk_line) from the schema header of sql_prompt."""
+    schema_part = (sql_prompt or "").split("### Question:")[0].strip()
+    table_cols: List[Tuple[str, List[str]]] = []
+    fk_line = ""
+    for ln in schema_part.splitlines():
+        ln = ln.strip()
+        if not ln:
+            continue
+        if ln.startswith("-- FK:"):
+            fk_line = ln[6:].strip()
+            continue
+        if ":" in ln:
+            tname, cols_str = ln.split(":", 1)
+            cols = [c.strip() for c in cols_str.split(",") if c.strip()]
+            table_cols.append((tname.strip(), cols))
+    return table_cols, fk_line
+
+
 def _format_deep_analysis(
     r: "TestResult",
     *,
@@ -911,7 +945,46 @@ def _format_deep_analysis(
         lines.append(f"  [*] {c}")
     lines.append("")
 
-    # SPLADE & Breakdown Integration
+    # SPLADE Schema Retrieval (dari JSONL sql_prompt & metadata)
+    table_cols, fk_line = _parse_prompt_schema_for_deep(r.sql_prompt)
+    lines += [sep, "[SCHEMA RETRIEVAL - SPLADE]", ""]
+    if mode in MODES_WITH_SPLADE:
+        n_cols = sum(len(cs) for _, cs in table_cols) or r.splade_candidate_count
+        n_tbls = len(table_cols)
+        lat_str = f"{r.splade_latency_s:.3f}s" if r.splade_latency_s is not None else "N/A"
+        rec_str = f"{r.splade_recall:.4f}" if r.splade_recall is not None else "N/A"
+        lines.append(f"  Status        : AKTIF (top-{r.splade_candidate_count or n_cols} kolom)")
+        lines.append(f"  Ringkasan     : {n_cols} kolom dari {n_tbls} tabel | Recall (JSONL): {rec_str} | Latensi: {lat_str}")
+        if table_cols:
+            lines.append("  Kolom Terambil:")
+            for tbl, cs in table_cols:
+                lines.append(f"    - {tbl}: {', '.join(cs)}")
+        lines.append(f"  Relasi FK     : {fk_line if fk_line else '(tidak ada — hanya 1 tabel atau tidak ada konstrain FK)'}")
+    else:
+        n_cols = sum(len(cs) for _, cs in table_cols) or r.splade_candidate_count
+        n_tbls = len(table_cols)
+        lines.append(f"  Status        : NONAKTIF (menggunakan skema penuh: {n_cols} kolom dari {n_tbls} tabel + FK)")
+    lines.append("")
+
+    # Query Decomposition (QD) (dari JSONL)
+    lines += [sep, "[QUERY DECOMPOSITION (QD)]", ""]
+    if mode in MODES_WITH_COT:
+        qd_lat = f"{r.reasoning_latency_s:.3f}s" if r.reasoning_latency_s is not None else "N/A"
+        parsed_steps = _parse_steps_list(r.steps)
+        parse_lbl = f"[OK] BERHASIL ({r.n_steps} langkah)" if r.decomp_parse_ok else "[!!] GAGAL PARSING (fallback tanpa Steps)"
+        lines.append("  Status        : AKTIF")
+        lines.append(f"  Parse Status  : {parse_lbl} | Latensi: {qd_lat}")
+        if parsed_steps:
+            lines.append("  Steps         :")
+            for idx_s, st in enumerate(parsed_steps, 1):
+                lines.append(f"    {idx_s}. {st}")
+        else:
+            lines.append("  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)")
+    else:
+        lines.append("  Status        : NONAKTIF")
+    lines.append("")
+
+    # SPLADE & Breakdown Integration (legacy breakdown file jika tersedia)
     if bd:
         allowed = bd.get("allowed_tables", [])
         splade  = bd.get("splade_candidates", [])
@@ -1215,6 +1288,7 @@ class TestResult:
     prompt_tokens:           int             = 0
     n_steps:                 int             = 0
     steps:                   str             = ""
+    sql_prompt:              str             = ""
 
     # Error from runner
     runner_error:      Optional[str]   = None
@@ -1272,6 +1346,7 @@ def evaluate_record(
         prompt_tokens        = int(rec.get("prompt_tokens", 0) or 0),
         n_steps              = int(rec.get("n_steps", 0) or 0),
         steps                = str(rec.get("steps", "")),
+        sql_prompt           = str(rec.get("sql_prompt", "") or ""),
         # Execution (pre-computed)
         pred_sql_exec_ok = _opt_bool("pred_sql_exec_ok"),
         gold_sql_exec_ok = _opt_bool("gold_sql_exec_ok"),

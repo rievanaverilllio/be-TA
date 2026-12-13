@@ -41,6 +41,20 @@ Mode: ONLY_QD
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.558s
+  Steps         :
+    1. Find the employees whose state is 'MA'
+    2. Extract the first name and last name from the result
+
 ========================================================================
 
 ========================================================================
@@ -88,6 +102,18 @@ Mode: ONLY_QD
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 15.497s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -129,6 +155,18 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 18.195s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -184,6 +222,18 @@ Mode: ONLY_QD
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 15.981s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -238,6 +288,18 @@ Mode: ONLY_QD
   [*]   Pelanggaran: Unknown qualified columns: sessions.training_date
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 20.252s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -288,6 +350,18 @@ Mode: ONLY_QD
   [*]   Pelanggaran: Unknown unqualified columns: engagement_survey_date
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 17.094s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -336,6 +410,18 @@ Mode: ONLY_QD
   [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
   [*]   Pelanggaran: Unknown unqualified columns: id
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 16.929s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -388,6 +474,20 @@ Mode: ONLY_QD
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.044s
+  Steps         :
+    1. Find the training programs with location 'Port Greg'
+    2. Show the name and outcome of each program
+
 ========================================================================
 
 ========================================================================
@@ -429,6 +529,18 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 15.794s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -479,6 +591,21 @@ Mode: ONLY_QD
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 17.847s
+  Steps         :
+    1. Find the employees who resigned
+    2. Extract the required columns
+    3. Sort the result by start date
+
 ========================================================================
 
 ========================================================================
@@ -519,6 +646,18 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 15.515s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -569,6 +708,20 @@ Mode: ONLY_QD
   [*]   Pelanggaran: Unknown unqualified columns: email
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.577s
+  Steps         :
+    1. Find the employees whose title includes 'Software Engineer'
+    2. Extract the first name and email from the result
+
 ========================================================================
 
 ========================================================================
@@ -607,6 +760,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 12.808s
+  Steps         :
+    1. Extract the business unit from each employee's data
+    2. Remove duplicates
 
 ========================================================================
 
@@ -648,6 +815,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.433s
+  Steps         :
+    1. Filter the employees to only include active ones
+    2. Extract the first and last names from the filtered employees
 
 ========================================================================
 
@@ -696,6 +877,20 @@ Mode: ONLY_QD
 
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 18.329s
+  Steps         :
+    1. Find the employees with 'Unk' termination type
+    2. Extract the first and last names from the result
 
 ========================================================================
 
@@ -750,6 +945,20 @@ Mode: ONLY_QD
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 13.753s
+  Steps         :
+    1. Find the applicants with a Master's degree
+    2. Extract their email addresses
+
 ========================================================================
 
 ========================================================================
@@ -797,6 +1006,20 @@ Mode: ONLY_QD
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 16.184s
+  Steps         :
+    1. Find the employees whose gender is Female
+    2. Extract the first and last names from the result
+
 ========================================================================
 
 ========================================================================
@@ -837,6 +1060,18 @@ Mode: ONLY_QD
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 23.371s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -875,6 +1110,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 9.662s
+  Steps         :
+    1. Find all termination types
+    2. Remove duplicates
 
 ========================================================================
 
@@ -930,6 +1179,20 @@ Mode: ONLY_QD
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.890s
+  Steps         :
+    1. Find the employees who were involuntarily terminated
+    2. Extract the ID and first name from the result
+
 ========================================================================
 
 ========================================================================
@@ -977,6 +1240,18 @@ Mode: ONLY_QD
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 14.910s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -1018,6 +1293,18 @@ Mode: ONLY_QD
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 17.057s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -1058,6 +1345,18 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 17.714s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -1101,6 +1400,18 @@ Mode: ONLY_QD
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 14.739s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -1139,6 +1450,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.544s
+  Steps         :
+    1. Extract the pay zone from each employee's data
+    2. Remove duplicates by converting the list to a set
 
 ========================================================================
 
@@ -1183,6 +1508,19 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (1 langkah) | Latensi: 7.774s
+  Steps         :
+    1. Find the total number of employees
 
 ========================================================================
 
@@ -1230,6 +1568,20 @@ Mode: ONLY_QD
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 15.347s
+  Steps         :
+    1. Find the dates of engagement surveys
+    2. Count the number of surveys for each date
+
 ========================================================================
 
 ========================================================================
@@ -1273,6 +1625,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.817s
+  Steps         :
+    1. Find the employees with an engagement score of 5
+    2. Extract the required columns from the result
 
 ========================================================================
 
@@ -1335,6 +1701,18 @@ Mode: ONLY_QD
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 21.216s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -1437,6 +1815,21 @@ Mode: ONLY_QD
 
   [OK] Tidak ada perbedaan signifikan antara CoT reasoning dan Gold SQL (structural).
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 18.749s
+  Steps         :
+    1. Find the training outcomes
+    2. Group them by outcome
+    3. Compute the average training cost for each outcome
+
 ========================================================================
 
 ========================================================================
@@ -1482,6 +1875,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 16.631s
+  Steps         :
+    1. Find the business unit for each employee
+    2. Count the number of employees in each business unit
 
 ========================================================================
 
@@ -1529,6 +1936,20 @@ Mode: ONLY_QD
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 14.596s
+  Steps         :
+    1. Find the unique divisions
+    2. For each division, count the number of employees
+
 ========================================================================
 
 ========================================================================
@@ -1574,6 +1995,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 18.516s
+  Steps         :
+    1. Find the training sessions
+    2. Group them by outcome
+    3. Count the number of sessions for each outcome
 
 ========================================================================
 
@@ -1638,6 +2074,18 @@ Mode: ONLY_QD
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 22.788s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -1681,6 +2129,18 @@ Mode: ONLY_QD
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 15.795s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -1722,6 +2182,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 21.619s
+  Steps         :
+    1. Find the survey dates
+    2. For each survey date, find the average engagement score
+    3. Compute the average of the averages
 
 ========================================================================
 
@@ -1767,6 +2242,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 14.242s
+  Steps         :
+    1. Find the surveys with a satisfaction score of 5
+    2. Count them
 
 ========================================================================
 
@@ -1818,6 +2307,21 @@ Mode: ONLY_QD
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 22.606s
+  Steps         :
+    1. Find the trainers
+    2. For each trainer, find the number of training sessions they conducted
+    3. Store the results in a table or list
+
 ========================================================================
 
 ========================================================================
@@ -1868,6 +2372,20 @@ Mode: ONLY_QD
   [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
   [*] [WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 13.747s
+  Steps         :
+    1. Find the employees with an engagement score of 5
+    2. Count them
 
 ========================================================================
 
@@ -1937,6 +2455,20 @@ Mode: ONLY_QD
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 19.475s
+  Steps         :
+    1. Find the business units
+    2. For each business unit, find the employees and count the number of training sessions they attended
+
 ========================================================================
 
 ========================================================================
@@ -1986,6 +2518,18 @@ Mode: ONLY_QD
 
   [*] [SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 17.932s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -2042,6 +2586,18 @@ Mode: ONLY_QD
   [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
   [*]   Pelanggaran: Unknown qualified columns: training_and_development.first_name, training_and_development.last_name, employee_data.training_program_name
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 17.891s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -2105,6 +2661,18 @@ Mode: ONLY_QD
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 22.432s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -2143,6 +2711,19 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (1 langkah) | Latensi: 9.024s
+  Steps         :
+    1. Find the highest desired salary among all applicants
 
 ========================================================================
 
@@ -2263,6 +2844,18 @@ Mode: ONLY_QD
   [!] CoT memprediksi nested_needed=True, tapi Gold SQL tidak menggunakan subquery.
   [!] Kolom gold tidak ada di SPLADE candidates: employee_data.division, employee_engagement.employee_id
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 15.888s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -2308,6 +2901,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 15.380s
+  Steps         :
+    1. Find the employees with each performance score
+    2. Count the number of employees for each score
 
 ========================================================================
 
@@ -2355,6 +2962,21 @@ Mode: ONLY_QD
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 18.077s
+  Steps         :
+    1. Find the applicants
+    2. Group them by education level
+    3. Count the number of applicants for each level
+
 ========================================================================
 
 ========================================================================
@@ -2400,6 +3022,20 @@ Mode: ONLY_QD
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 13.704s
+  Steps         :
+    1. Find the surveys with an engagement score of 1
+    2. Count them
+
 ========================================================================
 
 ========================================================================
@@ -2442,6 +3078,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 20.655s
+  Steps         :
+    1. Find the training cost for each employee
+    2. Group the results by division
+    3. Compute the total training cost for each division
 
 ========================================================================
 
@@ -2486,6 +3137,19 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (1 langkah) | Latensi: 7.626s
+  Steps         :
+    1. Find the total number of applicants
 
 ========================================================================
 
@@ -2537,6 +3201,20 @@ Mode: ONLY_QD
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 18.508s
+  Steps         :
+    1. Find the training programs with a total cost over 10000
+    2. Show the program name and total cost
 
 ========================================================================
 
@@ -2601,6 +3279,21 @@ Mode: ONLY_QD
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 27.200s
+  Steps         :
+    1. Find the departments with more than 10 employees
+    2. For each department, find the total training cost
+    3. Display the department name and the total training cost
+
 ========================================================================
 
 ========================================================================
@@ -2657,6 +3350,20 @@ Mode: ONLY_QD
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 20.407s
+  Steps         :
+    1. Find the pay zones with more than 20 employees
+    2. For each pay zone, find the maximum current employee rating
+
 ========================================================================
 
 ========================================================================
@@ -2701,6 +3408,21 @@ Mode: ONLY_QD
 
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 30.326s
+  Steps         :
+    1. Find the employees who attended more than 3 training sessions
+    2. Filter the results to only include employees with an average training duration over 10 days
+    3. Extract the IDs of the filtered employees
 
 ========================================================================
 
@@ -2758,6 +3480,21 @@ Mode: ONLY_QD
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 24.978s
+  Steps         :
+    1. Find the business units with more than 50 employees
+    2. Sort the results by employee count in descending order
+    3. Display the business unit and employee count
 
 ========================================================================
 
@@ -2860,6 +3597,18 @@ Mode: ONLY_QD
   [!] CoT memprediksi join_needed=True, tapi Gold SQL tidak menggunakan JOIN.
   [!] CoT memprediksi nested_needed=True, tapi Gold SQL tidak menggunakan subquery.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 25.321s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -2910,6 +3659,18 @@ Mode: ONLY_QD
 
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 33.047s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -2984,6 +3745,18 @@ Mode: ONLY_QD
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 21.215s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -3049,6 +3822,18 @@ Mode: ONLY_QD
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 29.697s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -3093,6 +3878,18 @@ Mode: ONLY_QD
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 29.256s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -3134,6 +3931,22 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (4 langkah) | Latensi: 29.535s
+  Steps         :
+    1. Find the departments
+    2. For each department, find the average rating of its employees
+    3. Filter the departments with an average rating below 3
+    4. Show the department and average rating
 
 ========================================================================
 
@@ -3188,6 +4001,18 @@ Mode: ONLY_QD
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 20.599s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -3241,6 +4066,20 @@ Mode: ONLY_QD
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 22.098s
+  Steps         :
+    1. Find the states with an average employee engagement score
+    2. Filter the results to only include states with an average score strictly greater than 4
 
 ========================================================================
 
@@ -3299,6 +4138,18 @@ Mode: ONLY_QD
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 26.260s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -3353,6 +4204,22 @@ Mode: ONLY_QD
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (4 langkah) | Latensi: 32.779s
+  Steps         :
+    1. Find the job titles in recruitment
+    2. Compute the average desired salary for each job title
+    3. Filter the job titles with an average salary above 70000
+    4. Sort the job titles by highest average salary
+
 ========================================================================
 
 ========================================================================
@@ -3398,6 +4265,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 13.558s
+  Steps         :
+    1. Find the education levels with at least 15 applicants
+    2. List them
 
 ========================================================================
 
@@ -3454,6 +4335,20 @@ Mode: ONLY_QD
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 18.379s
+  Steps         :
+    1. Find the locations that hosted more than 5 training sessions
+    2. Show the location and the number of sessions
+
 ========================================================================
 
 ========================================================================
@@ -3504,6 +4399,21 @@ Mode: ONLY_QD
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 19.852s
+  Steps         :
+    1. Find the supervisors
+    2. Filter the supervisors who manage more than 10 employees
+    3. Sort the list alphabetically
 
 ========================================================================
 
@@ -3572,6 +4482,18 @@ Mode: ONLY_QD
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 19.173s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -3638,6 +4560,22 @@ Mode: ONLY_QD
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (4 langkah) | Latensi: 29.951s
+  Steps         :
+    1. Find the employees with a marital status
+    2. Group them by marital status
+    3. Compute the average satisfaction score for each group
+    4. Identify the groups with an average above 3.5
+
 ========================================================================
 
 ========================================================================
@@ -3695,6 +4633,18 @@ Mode: ONLY_QD
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 20.330s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
+
 ========================================================================
 
 ========================================================================
@@ -3747,6 +4697,21 @@ Mode: ONLY_QD
   [*] [SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.
   [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 27.042s
+  Steps         :
+    1. Find the divisions with at least 10 survey responses
+    2. Compute the average work life balance score for each division
+    3. Find the division with the lowest average score
 
 ========================================================================
 
@@ -3816,6 +4781,22 @@ Mode: ONLY_QD
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (4 langkah) | Latensi: 28.820s
+  Steps         :
+    1. Find the business units
+    2. For each unit, compute the average satisfaction score
+    3. Filter the units with an average score below 3
+    4. Show the unit and average score
+
 ========================================================================
 
 ========================================================================
@@ -3877,6 +4858,20 @@ Mode: ONLY_QD
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 18.524s
+  Steps         :
+    1. Find the 10 employees with the highest training session count
+    2. Display their employee ID and training session count
 
 ========================================================================
 
@@ -3940,6 +4935,21 @@ Mode: ONLY_QD
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 23.712s
+  Steps         :
+    1. Find the business units
+    2. For each business unit, compute the total training cost
+    3. Sort the results by total training cost in descending order
+
 ========================================================================
 
 ========================================================================
@@ -3986,6 +4996,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 27.085s
+  Steps         :
+    1. Find the maximum training duration in the 'Software Engineering' department
+    2. Find the employees whose training duration was longer than the maximum training duration
+    3. Get their IDs
 
 ========================================================================
 
@@ -4034,6 +5059,18 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [!!] GAGAL PARSING (fallback tanpa Steps) | Latensi: 27.136s
+  Steps         : (kosong — fallback ke prompt SQL tanpa blok Steps)
 
 ========================================================================
 
@@ -4084,6 +5121,20 @@ Mode: ONLY_QD
 
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.665s
+  Steps         :
+    1. Find the employees who attended 'Leadership Training'
+    2. Extract the first and last names from the result
 
 ========================================================================
 
@@ -4137,6 +5188,21 @@ Mode: ONLY_QD
   [*]   Pelanggaran: Unknown qualified columns: employee_data.email
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 24.873s
+  Steps         :
+    1. Find the applicant with id 1005
+    2. Find all applicants with more experience years than the one found in step 1
+    3. Extract their emails
+
 ========================================================================
 
 ========================================================================
@@ -4179,6 +5245,21 @@ Mode: ONLY_QD
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 24.187s
+  Steps         :
+    1. Find the minimum training cost
+    2. Find the employees whose training cost is equal to the minimum training cost
+    3. Extract the first names of these employees
+
 ========================================================================
 
 ========================================================================
@@ -4218,6 +5299,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.060s
+  Steps         :
+    1. Find the company average rating
+    2. Find the IDs of employees with a rating higher than the average
 
 ========================================================================
 
@@ -4265,6 +5360,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 25.568s
+  Steps         :
+    1. Find the average satisfaction score of all active employees
+    2. Find the employees with a satisfaction score lower than the average
+    3. Extract the first name of these employees
 
 ========================================================================
 
@@ -4320,6 +5430,20 @@ Mode: ONLY_QD
   [*] [WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 15.674s
+  Steps         :
+    1. Find the maximum recorded engagement score
+    2. Find the first names of employees with that score
+
 ========================================================================
 
 ========================================================================
@@ -4361,6 +5485,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 15.630s
+  Steps         :
+    1. Find the employee with the longest training duration
+    2. Extract the first name from the result
 
 ========================================================================
 
@@ -4411,6 +5549,21 @@ Mode: ONLY_QD
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 26.731s
+  Steps         :
+    1. Find the average employee rating in 'MA'
+    2. Find the states with an average employee rating higher than the average rating in 'MA'
+    3. Count the number of states
+
 ========================================================================
 
 ========================================================================
@@ -4451,6 +5604,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 23.555s
+  Steps         :
+    1. Find the average salary of all applicants
+    2. Find the applicants whose desired salary is above the average
+    3. Extract the first names of these applicants
 
 ========================================================================
 
@@ -4501,6 +5669,20 @@ Mode: ONLY_QD
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 17.631s
+  Steps         :
+    1. Find the employees who were trained by 'Amanda Daniels'
+    2. Extract the first names of these employees
+
 ========================================================================
 
 ========================================================================
@@ -4550,6 +5732,20 @@ Mode: ONLY_QD
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 15.710s
+  Steps         :
+    1. Find the employee with the lowest current rating
+    2. Get the business unit of that employee
+
 ========================================================================
 
 ========================================================================
@@ -4590,6 +5786,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 22.371s
+  Steps         :
+    1. Find the pay zone of 'Edward TRUE'
+    2. Find the employees in the same pay zone
+    3. Extract the first and last names
 
 ========================================================================
 
@@ -4640,6 +5851,21 @@ Mode: ONLY_QD
   [*]   Pelanggaran: Unknown qualified columns: recruitment_data.id
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 19.744s
+  Steps         :
+    1. Find the minimum desired salary
+    2. Find the applicants who requested this salary
+    3. Show their ID and first name
+
 ========================================================================
 
 ========================================================================
@@ -4681,6 +5907,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 20.479s
+  Steps         :
+    1. Find the average training cost
+    2. Find the employees whose training cost is above the average
+    3. Extract their first names
 
 ========================================================================
 
@@ -4725,6 +5966,21 @@ Mode: ONLY_QD
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 23.610s
+  Steps         :
+    1. Find the average current employee rating for each department
+    2. Compare it to the overall company average
+    3. Identify the departments with a higher average rating
+
 ========================================================================
 
 ========================================================================
@@ -4766,6 +6022,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 22.112s
+  Steps         :
+    1. Find the average training cost
+    2. Find the employees whose training cost is below the average
+    3. Extract the first names of these employees
 
 ========================================================================
 
@@ -4817,6 +6088,20 @@ Mode: ONLY_QD
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 19.125s
+  Steps         :
+    1. Find the employees who took a training in 'Port Greg'
+    2. Extract the first name and department from the result
+
 ========================================================================
 
 ========================================================================
@@ -4857,6 +6142,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 23.005s
+  Steps         :
+    1. Find the title of employee 1005
+    2. Find all employees with that title
+    3. Extract the first and last names from the result
 
 ========================================================================
 
@@ -4909,6 +6209,20 @@ Mode: ONLY_QD
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (2 langkah) | Latensi: 18.364s
+  Steps         :
+    1. Find the employee with the lowest work life balance score
+    2. Extract the first name from the employee's information
+
 ========================================================================
 
 ========================================================================
@@ -4954,6 +6268,21 @@ Mode: ONLY_QD
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 22.464s
+  Steps         :
+    1. Find the state of 'Susan Exantus'
+    2. Find the employees in that state
+    3. Extract the first names of those employees
+
 ========================================================================
 
 ========================================================================
@@ -4994,6 +6323,21 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 22.273s
+  Steps         :
+    1. Find the supervisor of 'Luke Patronick'
+    2. Find the first names of employees who have the same supervisor
+    3. Return the list
 
 ========================================================================
 
@@ -5046,6 +6390,21 @@ Mode: ONLY_QD
 
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 25.904s
+  Steps         :
+    1. Find the average rating in the 'CCDR' business unit
+    2. Find the employees whose rating is higher than the average rating
+    3. List their job titles
+
 ========================================================================
 
 ========================================================================
@@ -5088,5 +6447,20 @@ Mode: ONLY_QD
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : NONAKTIF (menggunakan skema penuh: 81 kolom dari 6 tabel + FK)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : AKTIF
+  Parse Status  : [OK] BERHASIL (3 langkah) | Latensi: 21.735s
+  Steps         :
+    1. Find the department with the average engagement score
+    2. Find the employees in that department
+    3. Extract the first names of those employees
 
 ========================================================================

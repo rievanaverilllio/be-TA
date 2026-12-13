@@ -41,6 +41,22 @@ Mode: ONLY_SPLADE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 11.261s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: last_name, first_name, employee_classification_type, exit_date, title, start_date, employee_status, supervisor, emp_id, current_employee_rating
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.state
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -84,6 +100,23 @@ Mode: ONLY_SPLADE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.867s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_program_name, location, training_type, trainer, training_duration_days, training_date, training_outcome, employee_id
+    - recruitment_data: education_level
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -125,6 +158,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.825s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: work_life_balance_score, satisfaction_score, engagement_score, survey_date, employee_id
+    - employee_data: employee_classification_type, exit_date, title, current_employee_rating, emp_id
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -168,6 +218,22 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.814s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: exit_date, employee_classification_type, start_date, employee_status, last_name, title, emp_id, first_name, current_employee_rating, employee_type
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -223,6 +289,23 @@ Mode: ONLY_SPLADE
   [*]   Pelanggaran: Unknown qualified columns: employee_data.training_date
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.136s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_program_name, training_date, location, trainer, training_type, training_outcome, employee_id
+    - employee_data: employee_classification_type
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -263,6 +346,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.809s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: survey_date, engagement_score, satisfaction_score, employee_id, work_life_balance_score
+    - employee_data: start_date, employee_classification_type, current_employee_rating, exit_date, title
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -305,6 +405,22 @@ Mode: ONLY_SPLADE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.779s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, emp_id, exit_date, title, start_date, first_name, employee_status, current_employee_rating, last_name, employee_type
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.business_unit
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -345,6 +461,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.842s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_program_name, location, training_type, training_cost, training_duration_days, training_outcome, training_date, trainer, employee_id
+    - recruitment_data: education_level
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -406,6 +539,22 @@ Mode: ONLY_SPLADE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.685s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: desired_salary, education_level, job_title, years_of_experience, application_date, country, phone_number, date_of_birth, last_name, state
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : recruitment_data.applicant_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -455,6 +604,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.753s
+  Retrieval AST : Column Recall=0.6000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, start_date, title, employee_status, last_name, first_name, employee_type, exit_date, termination_description
+    - recruitment_data: last_name
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.division, employee_data.termination_type
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -498,6 +664,22 @@ Mode: ONLY_SPLADE
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.750s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: status, application_date, date_of_birth, phone_number, country, last_name, job_title, gender, first_name, city
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -539,6 +721,23 @@ Mode: ONLY_SPLADE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.973s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, title, ad_email, first_name, last_name, start_date, exit_date, employee_status, employee_type
+    - recruitment_data: email
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -577,6 +776,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.841s
+  Retrieval AST : Column Recall=0.0000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: emp_id, employee_classification_type, title, exit_date, start_date, current_employee_rating, last_name, employee_status, first_name
+    - employee_engagement: employee_id
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.business_unit
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -619,6 +835,22 @@ Mode: ONLY_SPLADE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.846s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: last_name, first_name, exit_date, employee_status, employee_classification_type, title, start_date, supervisor, employee_type, emp_id
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -660,6 +892,22 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.962s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: termination_type, employee_type, employee_status, termination_description, employee_classification_type, exit_date, title, last_name, start_date, first_name
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -706,6 +954,23 @@ Mode: ONLY_SPLADE
 
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.843s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: email, last_name, first_name, application_date, education_level, phone_number, job_title, date_of_birth, country
+    - employee_data: ad_email
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -754,6 +1019,22 @@ Mode: ONLY_SPLADE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.813s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, last_name, first_name, exit_date, title, start_date, employee_status, emp_id, current_employee_rating, supervisor
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.gender_code
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -794,6 +1075,22 @@ Mode: ONLY_SPLADE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.757s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: status, applicant_id, country, state, city, phone_number, address, zip_code, gender, education_level
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -832,6 +1129,24 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.855s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: termination_type, employee_type, termination_description, emp_id, employee_status, employee_classification_type, exit_date
+    - training_and_development: training_type
+    - recruitment_data: applicant_id, status
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -880,6 +1195,22 @@ Mode: ONLY_SPLADE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.851s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_status, employee_classification_type, termination_type, termination_description, exit_date, title, emp_id, first_name, last_name, start_date
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -923,6 +1254,23 @@ Mode: ONLY_SPLADE
 
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.841s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: start_date, exit_date, employee_classification_type, employee_status, title, employee_type, last_name, first_name, termination_description
+    - employee_engagement: survey_date
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -964,6 +1312,23 @@ Mode: ONLY_SPLADE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.809s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_duration_days, training_program_name, training_type, training_cost, location, training_date, training_outcome, trainer, employee_id
+    - recruitment_data: education_level
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1004,6 +1369,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.780s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, satisfaction_score, work_life_balance_score, survey_date, employee_id
+    - employee_data: current_employee_rating, employee_classification_type, start_date, exit_date, title
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1053,6 +1435,22 @@ Mode: ONLY_SPLADE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.845s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, exit_date, start_date, title, last_name, employee_status, first_name, employee_type, current_employee_rating, termination_description
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.dob
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1091,6 +1489,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.877s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: pay_zone, emp_id, employee_classification_type, exit_date, start_date, title, current_employee_rating, employee_status
+    - employee_engagement: employee_id, survey_date
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1135,6 +1550,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.773s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, exit_date, title, start_date, employee_status, current_employee_rating, last_name, emp_id, first_name
+    - employee_engagement: survey_date
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1181,6 +1613,25 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 4 tabel | Latensi: 9.999s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: survey_date, engagement_score, satisfaction_score, work_life_balance_score, employee_id
+    - training_and_development: training_date
+    - recruitment_data: desired_salary
+    - employee_data: dob, start_date, current_employee_rating
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id; employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_engagement.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1234,6 +1685,23 @@ Mode: ONLY_SPLADE
   [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
   [*]   Pelanggaran: Unknown qualified columns: employee_engagement.first_name, employee_engagement.last_name
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.842s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, work_life_balance_score, satisfaction_score, survey_date, employee_id
+    - employee_data: current_employee_rating, employee_classification_type, start_date, last_name, title
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1296,6 +1764,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
   [*] [WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.711s
+  Retrieval AST : Column Recall=0.4000 (Full Hit: False) | Table Recall=0.5000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, trainer, training_program_name, training_date, location, training_outcome, training_type, employee_id
+    - recruitment_data: desired_salary
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, employee_data.last_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1391,6 +1876,23 @@ Mode: ONLY_SPLADE
 
   [OK] Tidak ada perbedaan signifikan antara CoT reasoning dan Gold SQL (structural).
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.024s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_program_name, training_type, training_duration_days, location, training_outcome, training_date, trainer, employee_id
+    - recruitment_data: desired_salary
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1436,6 +1938,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.772s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, exit_date, title, start_date, employee_status, current_employee_rating, last_name, emp_id, first_name
+    - employee_engagement: survey_date
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.business_unit
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1483,6 +2002,22 @@ Mode: ONLY_SPLADE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.708s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, exit_date, title, start_date, division, employee_status, current_employee_rating, last_name, emp_id, first_name
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1528,6 +2063,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.671s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_outcome, training_program_name, training_type, training_cost, training_duration_days, location, training_date, trainer, employee_id
+    - employee_engagement: satisfaction_score
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : training_and_development.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1591,6 +2143,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.834s
+  Retrieval AST : Column Recall=0.7500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: survey_date, engagement_score, satisfaction_score, employee_id, work_life_balance_score
+    - employee_data: employee_classification_type, exit_date, start_date, employee_status, current_employee_rating
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1634,6 +2203,23 @@ Mode: ONLY_SPLADE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.740s
+  Retrieval AST : Column Recall=0.7500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, satisfaction_score, work_life_balance_score, survey_date, employee_id
+    - employee_data: employee_classification_type, first_name, current_employee_rating, exit_date, start_date
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1674,6 +2260,24 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.827s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, satisfaction_score, work_life_balance_score, survey_date, employee_id
+    - employee_data: current_employee_rating, pay_zone, gender_code
+    - recruitment_data: desired_salary, country
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1720,6 +2324,24 @@ Mode: ONLY_SPLADE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.787s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, satisfaction_score, work_life_balance_score, survey_date, employee_id
+    - employee_data: current_employee_rating, pay_zone, gender_code
+    - recruitment_data: desired_salary, country
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_engagement.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1765,6 +2387,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.691s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_program_name, training_type, training_cost, trainer, training_duration_days, location, training_outcome, training_date, employee_id
+    - recruitment_data: education_level
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : training_and_development.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1816,6 +2455,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING JOIN] Gold SQL memerlukan JOIN, tapi Pred tidak menggunakannya.
   [*] [WRONG TABLE] Tabel yang diperlukan tidak ada di Pred SQL.
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.712s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, work_life_balance_score, satisfaction_score, survey_date, employee_id
+    - employee_data: current_employee_rating, employee_classification_type, exit_date, title, start_date
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1875,6 +2531,23 @@ Mode: ONLY_SPLADE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.749s
+  Retrieval AST : Column Recall=0.2500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_program_name, location, training_date, training_type, trainer, training_outcome, employee_id
+    - employee_data: employee_classification_type
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.business_unit, employee_data.emp_id, training_and_development.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -1937,6 +2610,23 @@ Mode: ONLY_SPLADE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.807s
+  Retrieval AST : Column Recall=0.6000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_date, trainer, training_program_name, location, training_duration_days, training_cost, training_outcome, employee_id, training_type
+    - employee_data: last_name
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -1989,6 +2679,23 @@ Mode: ONLY_SPLADE
   [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
   [*]   Pelanggaran: Unknown qualified columns: employee_data.employee_id
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.787s
+  Retrieval AST : Column Recall=0.6000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_date, training_program_name, location, trainer, training_duration_days, training_cost, employee_id, training_outcome, training_type
+    - employee_data: last_name
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2048,6 +2755,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING WHERE] Kondisi filter hilang di Pred SQL.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.773s
+  Retrieval AST : Column Recall=0.4000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, satisfaction_score, work_life_balance_score, survey_date, employee_id
+    - employee_data: current_employee_rating, employee_classification_type, exit_date, start_date, title
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.employee_status, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2086,6 +2810,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.641s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: desired_salary, education_level, city, years_of_experience, country, gender, state, address, phone_number
+    - employee_data: pay_zone
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2197,6 +2938,24 @@ Mode: ONLY_SPLADE
   [!] CoT memprediksi nested_needed=True, tapi Gold SQL tidak menggunakan subquery.
   [!] Kolom gold tidak ada di SPLADE candidates: employee_data.division, employee_engagement.employee_id
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.511s
+  Retrieval AST : Column Recall=0.4000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: survey_date, engagement_score, satisfaction_score, employee_id, work_life_balance_score
+    - employee_data: start_date, employee_classification_type, current_employee_rating, title
+    - recruitment_data: desired_salary
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.division, employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2243,6 +3002,23 @@ Mode: ONLY_SPLADE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.518s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: work_life_balance_score, satisfaction_score, engagement_score
+    - employee_data: employee_classification_type, performance_score, exit_date, current_employee_rating, start_date, title, employee_status
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2283,6 +3059,22 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.599s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: education_level, city, country, state, first_name, last_name, applicant_id, gender, phone_number, date_of_birth
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2328,6 +3120,24 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.617s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, work_life_balance_score, satisfaction_score, survey_date, employee_id
+    - employee_data: current_employee_rating, pay_zone, gender_code
+    - recruitment_data: desired_salary, country
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_engagement.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2389,6 +3199,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.620s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=0.5000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_program_name, training_type, training_duration_days, location, training_date, training_outcome, trainer, employee_id
+    - recruitment_data: desired_salary
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.division, employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2432,6 +3259,22 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.547s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: city, country, applicant_id, state, first_name, phone_number, last_name, date_of_birth, gender, job_title
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2494,6 +3337,23 @@ Mode: ONLY_SPLADE
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.594s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_program_name, training_type, training_duration_days, location, trainer, training_outcome, training_date, employee_id
+    - recruitment_data: education_level
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2566,6 +3426,24 @@ Mode: ONLY_SPLADE
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.606s
+  Retrieval AST : Column Recall=0.2500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_date, location, training_program_name, trainer
+    - employee_data: employee_classification_type, exit_date, title
+    - recruitment_data: desired_salary
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.department_type, employee_data.emp_id, training_and_development.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2612,6 +3490,24 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.570s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, exit_date, title, start_date, employee_status, pay_zone, current_employee_rating, last_name
+    - recruitment_data: desired_salary
+    - employee_engagement: survey_date
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2673,6 +3569,23 @@ Mode: ONLY_SPLADE
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.643s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_duration_days, training_cost, training_program_name, location, training_date, training_type, trainer, training_outcome, employee_id
+    - employee_data: employee_classification_type
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : training_and_development.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2729,6 +3642,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.640s
+  Retrieval AST : Column Recall=0.0000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, exit_date, title, start_date, current_employee_rating, employee_status, last_name, first_name
+    - employee_engagement: survey_date, employee_id
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.business_unit, employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -2834,6 +3764,23 @@ Mode: ONLY_SPLADE
   [!] CoT memprediksi join_needed=True, tapi Gold SQL tidak menggunakan JOIN.
   [!] CoT memprediksi nested_needed=True, tapi Gold SQL tidak menggunakan subquery.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.742s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: trainer, training_program_name, training_type, training_cost, location, training_duration_days, training_outcome, training_date, employee_id
+    - recruitment_data: education_level
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : training_and_development.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2902,6 +3849,24 @@ Mode: ONLY_SPLADE
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.825s
+  Retrieval AST : Column Recall=0.2500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_program_name, training_date, location, trainer, training_type, training_outcome
+    - recruitment_data: desired_salary
+    - employee_data: employee_classification_type
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, training_and_development.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -2961,6 +3926,24 @@ Mode: ONLY_SPLADE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.847s
+  Retrieval AST : Column Recall=0.2000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_date, location, training_program_name, trainer, training_outcome, training_type
+    - recruitment_data: desired_salary
+    - employee_data: employee_classification_type
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.department_type, employee_data.emp_id, employee_data.first_name, training_and_development.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3024,6 +4007,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 12.491s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: survey_date, engagement_score, satisfaction_score, employee_id, work_life_balance_score
+    - employee_data: start_date, employee_classification_type, exit_date, title, employee_status
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3067,6 +4067,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 11.232s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, title, employee_type, exit_date, employee_status, current_employee_rating, job_function_description
+    - employee_engagement: satisfaction_score, work_life_balance_score, engagement_score
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3134,6 +4151,24 @@ Mode: ONLY_SPLADE
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 10.466s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: satisfaction_score, work_life_balance_score, engagement_score, survey_date
+    - employee_data: current_employee_rating, employee_classification_type, exit_date, title, start_date
+    - recruitment_data: desired_salary
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.department_type
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3187,6 +4222,23 @@ Mode: ONLY_SPLADE
   [*] [SCHEMA HALLUCINATION] Pred SQL menggunakan kolom/tabel yang tidak ada di skema.
   [*]   Pelanggaran: Unknown qualified columns: employee_data.employee_id
   [*] [SPURIOUS SUBQUERY] Pred SQL menambahkan subquery yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.425s
+  Retrieval AST : Column Recall=0.4000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, work_life_balance_score, satisfaction_score, survey_date, employee_id
+    - employee_data: current_employee_rating, employee_classification_type, start_date, exit_date, title
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.business_unit, employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3243,6 +4295,23 @@ Mode: ONLY_SPLADE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.363s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, work_life_balance_score, satisfaction_score, survey_date, employee_id
+    - employee_data: employee_classification_type, current_employee_rating, exit_date, title, employee_status
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.state
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3314,6 +4383,24 @@ Mode: ONLY_SPLADE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 10.342s
+  Retrieval AST : Column Recall=0.2500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: survey_date, engagement_score, satisfaction_score, work_life_balance_score, employee_id
+    - employee_data: current_employee_rating, employee_classification_type, start_date, title
+    - recruitment_data: desired_salary
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, employee_engagement.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3367,6 +4454,23 @@ Mode: ONLY_SPLADE
   [*]   Pelanggaran: Unknown qualified columns: employee_data.job_title
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.559s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: desired_salary, education_level, years_of_experience, status, gender, address, job_title, phone_number, city
+    - employee_data: pay_zone
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3412,6 +4516,22 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 10.454s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: education_level, country, city, state, first_name, job_title, gender, last_name, application_date, applicant_id
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3467,6 +4587,23 @@ Mode: ONLY_SPLADE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.465s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_program_name, location, training_type, training_cost, training_duration_days, training_date, training_outcome, trainer, employee_id
+    - employee_data: location_code
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : training_and_development.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3529,6 +4666,22 @@ Mode: ONLY_SPLADE
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 10.723s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: supervisor, employee_classification_type, title, exit_date, start_date, employee_status, last_name, current_employee_rating, first_name, employee_type
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3582,6 +4735,24 @@ Mode: ONLY_SPLADE
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 10.722s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, supervisor, title, exit_date, start_date, employee_status, current_employee_rating, employee_type
+    - employee_engagement: survey_date
+    - recruitment_data: desired_salary
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3624,6 +4795,24 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 10.770s
+  Retrieval AST : Column Recall=0.7500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: work_life_balance_score, satisfaction_score, engagement_score, survey_date, employee_id
+    - employee_data: marital_desc, current_employee_rating, employee_status
+    - recruitment_data: status, desired_salary
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3684,6 +4873,23 @@ Mode: ONLY_SPLADE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.511s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: trainer, training_program_name, training_cost, training_type, location, training_duration_days, training_outcome, training_date, employee_id
+    - recruitment_data: education_level
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : training_and_development.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3754,6 +4960,24 @@ Mode: ONLY_SPLADE
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [MISSING HAVING] Kondisi HAVING tidak ada di Pred SQL.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 10.513s
+  Retrieval AST : Column Recall=0.6000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: work_life_balance_score, satisfaction_score, engagement_score, survey_date, employee_id
+    - employee_data: current_employee_rating, division, employee_classification_type, start_date
+    - recruitment_data: desired_salary
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_engagement.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3815,6 +5039,24 @@ Mode: ONLY_SPLADE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 10.496s
+  Retrieval AST : Column Recall=0.7500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: work_life_balance_score, satisfaction_score, engagement_score, survey_date, employee_id
+    - employee_data: current_employee_rating, business_unit, pay_zone
+    - recruitment_data: desired_salary, education_level
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3869,6 +5111,23 @@ Mode: ONLY_SPLADE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [MISSING ORDER BY] Pengurutan hilang di Pred SQL.
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.429s
+  Retrieval AST : Column Recall=0.0000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_date, location, training_program_name, trainer, training_outcome, training_type
+    - employee_data: employee_classification_type, exit_date
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, training_and_development.employee_id, training_and_development.id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -3932,6 +5191,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.342s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=0.5000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_date, location, training_program_name, trainer, training_type, training_outcome, employee_id
+    - recruitment_data: desired_salary
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.business_unit, employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -3984,6 +5260,23 @@ Mode: ONLY_SPLADE
 
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.434s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_duration_days, training_cost, training_date, location, training_program_name, trainer, training_outcome, training_type, employee_id
+    - employee_data: employee_classification_type
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.department_type, employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4042,6 +5335,24 @@ Mode: ONLY_SPLADE
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 10.418s
+  Retrieval AST : Column Recall=0.2000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: desired_salary, education_level
+    - employee_data: employee_classification_type, title, exit_date, start_date, employee_status, employee_type, last_name
+    - training_and_development: training_cost
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.division, employee_data.emp_id, employee_data.first_name, training_and_development.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4095,6 +5406,23 @@ Mode: ONLY_SPLADE
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.443s
+  Retrieval AST : Column Recall=0.4000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_duration_days, training_cost, trainer, training_program_name, training_date, location, training_outcome, training_type
+    - employee_data: employee_classification_type, last_name
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, training_and_development.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4139,6 +5467,22 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 10.599s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: email, years_of_experience, last_name, first_name, application_date, phone_number, date_of_birth, job_title, country, state
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : recruitment_data.applicant_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4201,6 +5545,23 @@ Mode: ONLY_SPLADE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.325s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=0.5000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_program_name, location, training_date, trainer, training_type, training_outcome, employee_id
+    - recruitment_data: desired_salary
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4254,6 +5615,23 @@ Mode: ONLY_SPLADE
   [*]   Pelanggaran: Unknown unqualified columns: current_rating
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.236s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: satisfaction_score, work_life_balance_score, engagement_score, survey_date
+    - employee_data: current_employee_rating, employee_classification_type, exit_date, title, start_date, employee_status
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4305,6 +5683,23 @@ Mode: ONLY_SPLADE
 
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.224s
+  Retrieval AST : Column Recall=0.4000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: satisfaction_score, engagement_score, work_life_balance_score, survey_date
+    - employee_data: employee_classification_type, exit_date, current_employee_rating, title, employee_status, start_date
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, employee_engagement.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4359,6 +5754,23 @@ Mode: ONLY_SPLADE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.031s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, work_life_balance_score, satisfaction_score, survey_date, employee_id
+    - employee_data: employee_classification_type, current_employee_rating, exit_date, start_date, title
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4407,6 +5819,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.123s
+  Retrieval AST : Column Recall=0.2500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_duration_days, training_cost, training_date, location, training_program_name, trainer, training_outcome, training_type
+    - employee_data: employee_classification_type, exit_date
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, training_and_development.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4453,6 +5882,24 @@ Mode: ONLY_SPLADE
 
   [*] [SEMANTIC MISMATCH] Struktur komponen mirip tapi hasil eksekusi berbeda (kemungkinan nilai literal atau urutan row).
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.975s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: work_life_balance_score, satisfaction_score, engagement_score, survey_date
+    - employee_data: current_employee_rating, employee_classification_type, exit_date, employee_status, title
+    - recruitment_data: desired_salary
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.state
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4492,6 +5939,22 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 10.202s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: desired_salary, education_level, job_title, application_date, last_name, years_of_experience, first_name, date_of_birth, phone_number, state
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4545,6 +6008,23 @@ Mode: ONLY_SPLADE
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.167s
+  Retrieval AST : Column Recall=0.2500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, trainer, training_duration_days, training_program_name, location, training_date, training_outcome, training_type
+    - employee_data: employee_classification_type, exit_date
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, training_and_development.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4593,6 +6073,23 @@ Mode: ONLY_SPLADE
 
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.147s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: satisfaction_score, work_life_balance_score, engagement_score, survey_date
+    - employee_data: employee_classification_type, current_employee_rating, exit_date, title, start_date, employee_status
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.business_unit
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4645,6 +6142,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.198s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, exit_date, title, start_date, employee_status, last_name, first_name, current_employee_rating, employee_type
+    - recruitment_data: desired_salary
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.pay_zone
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4685,6 +6199,22 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 10.173s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - recruitment_data: desired_salary, application_date, job_title, last_name, first_name, date_of_birth, phone_number, education_level, applicant_id, years_of_experience
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4727,6 +6257,24 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 10.089s
+  Retrieval AST : Column Recall=0.2500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_date, training_program_name, location, trainer, training_outcome, training_type
+    - recruitment_data: desired_salary
+    - employee_data: employee_classification_type
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, training_and_development.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4786,6 +6334,23 @@ Mode: ONLY_SPLADE
   [*] [MISSING GROUP BY] Pred SQL tidak melakukan pengelompokan yang diperlukan.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 10.126s
+  Retrieval AST : Column Recall=0.5000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: satisfaction_score, engagement_score, work_life_balance_score, survey_date
+    - employee_data: employee_classification_type, exit_date, current_employee_rating, title, start_date, employee_status
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.department_type
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4829,6 +6394,24 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 3 tabel | Latensi: 9.902s
+  Retrieval AST : Column Recall=0.2500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_date, location, training_program_name, trainer, training_outcome
+    - employee_data: employee_classification_type, exit_date
+    - recruitment_data: desired_salary
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, training_and_development.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4890,6 +6473,23 @@ Mode: ONLY_SPLADE
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.863s
+  Retrieval AST : Column Recall=0.4000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - training_and_development: training_cost, training_duration_days, training_program_name, location, training_date, trainer, training_type, training_outcome, employee_id
+    - employee_data: employee_classification_type
+  Relasi FK     : employee_data.emp_id = training_and_development.employee_id
+  Kolom Gold Terlewat : employee_data.department_type, employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -4936,6 +6536,22 @@ Mode: ONLY_SPLADE
 
   [*] [MISSING SUBQUERY] Gold SQL menggunakan subquery, tapi Pred tidak.
   [*] [EXTRA WHERE] Pred SQL menambahkan filter yang tidak diperlukan.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 10.004s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, title, exit_date, last_name, start_date, employee_status, first_name, current_employee_rating, emp_id, employee_type
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -4995,6 +6611,23 @@ Mode: ONLY_SPLADE
   [*] [EXTRA ORDER BY] Pred SQL menambahkan pengurutan yang tidak diperlukan.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.892s
+  Retrieval AST : Column Recall=0.2500 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: work_life_balance_score, satisfaction_score, engagement_score, survey_date
+    - employee_data: employee_classification_type, exit_date, title, employee_status, start_date, current_employee_rating
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.emp_id, employee_data.first_name, employee_engagement.employee_id
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -5040,6 +6673,22 @@ Mode: ONLY_SPLADE
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
 
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.828s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: employee_classification_type, exit_date, first_name, title, last_name, start_date, employee_status, employee_type, current_employee_rating, emp_id
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : employee_data.state
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
+
 ========================================================================
 
 ========================================================================
@@ -5079,6 +6728,22 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 1 tabel | Latensi: 9.721s
+  Retrieval AST : Column Recall=1.0000 (Full Hit: True) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_data: supervisor, employee_classification_type, exit_date, title, first_name, start_date, employee_status, last_name, current_employee_rating, emp_id
+  Relasi FK     : (tidak ada — hanya 1 tabel atau tidak ada konstrain FK)
+  Kolom Gold Terlewat : (tidak ada — seluruh kolom acuan terambil)
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -5123,6 +6788,23 @@ Mode: ONLY_SPLADE
 [ERROR ROOT CAUSE ANALYSIS]
 
   [*] [CORRECT] Pred SQL menghasilkan hasil yang benar secara eksekusi.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.846s
+  Retrieval AST : Column Recall=0.6667 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: work_life_balance_score, satisfaction_score, engagement_score
+    - employee_data: current_employee_rating, employee_classification_type, title, exit_date, employee_status, start_date, last_name
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.business_unit
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================
 
@@ -5182,5 +6864,22 @@ Mode: ONLY_SPLADE
   [*] [SELECT MISMATCH] Kolom/agregasi yang dipilih berbeda dari Gold.
   [*] [EXTRA GROUP BY] Pred SQL mengelompokkan data secara tidak perlu.
   [*] [LIMIT MISMATCH] Nilai LIMIT berbeda antara Gold dan Pred.
+
+------------------------------------------------------------------------
+[SCHEMA RETRIEVAL - SPLADE]
+
+  Status        : AKTIF (top-10 kolom)
+  Ringkasan     : 10 kolom dari 2 tabel | Latensi: 9.787s
+  Retrieval AST : Column Recall=0.4000 (Full Hit: False) | Table Recall=1.0000
+  Kolom Terambil:
+    - employee_engagement: engagement_score, work_life_balance_score, satisfaction_score, survey_date, employee_id
+    - employee_data: employee_classification_type, exit_date, current_employee_rating, title, start_date
+  Relasi FK     : employee_data.emp_id = employee_engagement.employee_id
+  Kolom Gold Terlewat : employee_data.department_type, employee_data.emp_id, employee_data.first_name
+
+------------------------------------------------------------------------
+[QUERY DECOMPOSITION (QD)]
+
+  Status        : NONAKTIF
 
 ========================================================================

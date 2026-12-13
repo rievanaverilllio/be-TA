@@ -343,7 +343,7 @@ def execute_sql_on_postgres(
     host = os.environ.get("PG_HOST", "localhost")
     port = int(os.environ.get("PG_PORT", 5432))
     user = os.environ.get("PG_USER", "postgres")
-    password = os.environ.get("PG_PASSWORD", "4umarbinabdulaziz")
+    password = os.environ.get("PG_PASSWORD", "123")
     database = os.environ.get("PG_DATABASE", "llm_text_to_sql")
     schema = os.environ.get("PG_SCHEMA", "public")
 
