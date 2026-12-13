@@ -1,0 +1,305 @@
+======================================================================
+  Q1 Journal Evaluation Report
+======================================================================
+Generated : 2026-12-13 12:02:02
+Modes     : only_splade
+
+======================================================================
+  SECTION 1 — Aggregate Overview per Mode
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Total tests            : 100
+  Avg Inference Time (s) : 70.0077
+
+  ── Exact Set Match (EM) ──
+    EM Rate   : 25.00%  (25/100)
+
+  ── Execution Accuracy (EX) ──
+    EX Rate   : 47.00%  (47/100 evaluated)
+    EX Errors : 0
+
+  ── Component Matching (Micro) ──
+    Precision : 0.6624
+    Recall    : 0.7223
+    F1        : 0.6910
+    TP=359, FP=183, FN=138
+
+  ── Component F1 per SQL Clause (Macro Avg) ──
+    TABLE   : 0.9180  (78/100)
+    SEL     : 0.6392  (48/100)
+    JOINON  : 0.5000  (21/46)
+    WHERE   : 0.4000  (20/50)
+    GROUP   : 0.5769  (16/39)
+    ORDER   : 0.5517  (16/29)
+    LIMIT   : 0.6512  (28/43)
+
+  ── Schema Validity ──
+    Rate   : 0.6900  (69/100 valid)
+
+
+======================================================================
+  SECTION 2 — Ablation Comparison Table
+======================================================================
+
+Metric                                  only_splade       
+----------------------------------------------------------
+EX Rate (Execution Accuracy)            47.00%            
+EM Rate (Exact Set Match)               25.00%            
+Component F1 (Micro)                    0.6910            
+Component Precision (Micro)             0.6624            
+Component Recall (Micro)                0.7223            
+Schema Validity Rate                    69.00%            
+Avg Inference Time (s)                  70.008            
+TABLE F1 (Macro Avg)                    0.9180 (78/100)   
+SEL F1 (Macro Avg)                      0.6392 (48/100)   
+JOINON F1 (Macro Avg)                   0.5000 (21/46)    
+WHERE F1 (Macro Avg)                    0.4000 (20/50)    
+GROUP F1 (Macro Avg)                    0.5769 (16/39)    
+ORDER F1 (Macro Avg)                    0.5517 (16/29)    
+LIMIT F1 (Macro Avg)                    0.6512 (28/43)    
+
+======================================================================
+  SECTION 3 — Per Difficulty Level
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+
+  [Easy]  n=25
+    Component F1  : 0.8792  (P=0.8667, R=0.8922)
+    EM Rate       : 60.00%  (15/25)
+    Schema Valid  : 92.00%
+    Avg Time      : 41.412s
+    EX Rate       : 56.00%  (14/25)
+
+  [Medium]  n=25
+    Component F1  : 0.7258  (P=0.7317, R=0.7200)
+    EM Rate       : 20.00%  (5/25)
+    Schema Valid  : 68.00%
+    Avg Time      : 51.372s
+    EX Rate       : 64.00%  (16/25)
+
+  [Hard]  n=25
+    Component F1  : 0.5773  (P=0.5531, R=0.6037)
+    EM Rate       : 4.00%  (1/25)
+    Schema Valid  : 44.00%
+    Avg Time      : 75.477s
+    EX Rate       : 32.00%  (8/25)
+
+  [Extra (Nested Query)]  n=25
+    Component F1  : 0.6556  (P=0.5852, R=0.7453)
+    EM Rate       : 16.00%  (4/25)
+    Schema Valid  : 72.00%
+    Avg Time      : 111.769s
+    EX Rate       : 36.00%  (9/25)
+
+======================================================================
+  SECTION 4 — JOIN vs No-JOIN Breakdown
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+
+  [No JOIN]  n=67
+    F1     : 0.7245  (P=0.6805, R=0.7745)
+    EM     : 32.84%  (22/67)
+    EX     : 62.69%  (42/67)
+    Schema : 86.57%
+
+  [JOIN]  n=33
+    F1     : 0.6475  (P=0.6376, R=0.6577)
+    EM     : 9.09%  (3/33)
+    EX     : 15.15%  (5/33)
+    Schema : 33.33%
+
+  [Subquery (Nested)]  n=25
+    F1     : 0.6556  (P=0.5852, R=0.7453)
+    EM     : 16.00%  (4/25)
+    EX     : 36.00%  (9/25)
+    Schema : 72.00%
+
+======================================================================
+  SECTION 5 — Component F1 per SQL Clause × Difficulty × Mode
+======================================================================
+
+  [TABLE]
+  Difficulty                  only_splade       
+  ----------------------------------------------
+  Easy                        0.9467            
+  Medium                      0.9320            
+  Hard                        0.8667            
+  Extra (Nested Query)        0.9267            
+  Unknown                     N/A               
+
+  [SEL]
+  Difficulty                  only_splade       
+  ----------------------------------------------
+  Easy                        0.9133            
+  Medium                      0.5033            
+  Hard                        0.4400            
+  Extra (Nested Query)        0.7000            
+  Unknown                     N/A               
+
+  [JOINON]
+  Difficulty                  only_splade       
+  ----------------------------------------------
+  Easy                        0.0000            
+  Medium                      0.5758            
+  Hard                        0.4259            
+  Extra (Nested Query)        0.5625            
+  Unknown                     N/A               
+
+  [WHERE]
+  Difficulty                  only_splade       
+  ----------------------------------------------
+  Easy                        0.6364            
+  Medium                      0.5000            
+  Hard                        0.0000            
+  Extra (Nested Query)        0.3750            
+  Unknown                     N/A               
+
+  [GROUP]
+  Difficulty                  only_splade       
+  ----------------------------------------------
+  Easy                        N/A               
+  Medium                      0.8182            
+  Hard                        0.4933            
+  Extra (Nested Query)        0.3889            
+  Unknown                     N/A               
+
+  [ORDER]
+  Difficulty                  only_splade       
+  ----------------------------------------------
+  Easy                        0.7500            
+  Medium                      1.0000            
+  Hard                        0.4286            
+  Extra (Nested Query)        0.0000            
+  Unknown                     N/A               
+
+  [LIMIT]
+  Difficulty                  only_splade       
+  ----------------------------------------------
+  Easy                        0.9231            
+  Medium                      0.8571            
+  Hard                        0.9091            
+  Extra (Nested Query)        0.0000            
+  Unknown                     N/A               
+
+======================================================================
+  SECTION 6 — Error Analysis (Schema Violations)
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Runner errors (inference failed)  : 0
+  Schema violation distribution:
+    unknown_qualified_column                : 22
+    unknown_unqualified_column              : 10
+    unknown_table                           : 4
+
+======================================================================
+  SECTION 7 — Error Root Cause Distribution (Deep Analysis)
+======================================================================
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Total imperfect queries (EX=FAIL or F1<1.0): 76
+    SELECT MISMATCH                    : 51
+    SCHEMA HALLUCINATION               : 31
+    EXTRA WHERE                        : 20
+    LIMIT MISMATCH                     : 15
+    MISSING GROUP BY                   : 15
+    EXTRA GROUP BY                     : 15
+    EXTRA ORDER BY                     : 13
+    MISSING HAVING                     : 12
+    WRONG TABLE                        : 10
+    MISSING ORDER BY                   : 10
+    MISSING JOIN                       : 9
+    MISSING SUBQUERY                   : 8
+    MISSING WHERE                      : 7
+    SEMANTIC MISMATCH                  : 4
+    SPURIOUS SUBQUERY                  : 4
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name: 4
+      Pelanggaran: Unknown qualified columns: employee_data.employee_id: 2
+      Pelanggaran: Unknown unqualified columns: division: 2
+      Pelanggaran: Unknown qualified columns: recruitment_data.employee_id: 2
+      Pelanggaran: Unknown qualified columns: employee_data.department: 2
+      Pelanggaran: Unknown unqualified columns: business_unit: 2
+      Pelanggaran: Unknown qualified columns: employee_data.training_date: 1
+      Pelanggaran: Unknown tables: applicants: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name, employee_engagement.last_name: 1
+      Pelanggaran: Unknown tables: employees | Unknown qualified columns: employees.first_name, employees.last_name, employees.employee_id: 1
+      Pelanggaran: Unknown unqualified columns: employee_status: 1
+      Pelanggaran: Unknown unqualified columns: bunit_name: 1
+      Pelanggaran: Unknown tables: training_program | Unknown qualified columns: training_program.training_program_name, training_program.program_name, training_and_development.training_id | Unknown unqualified columns: training_id: 1
+      Pelanggaran: Unknown unqualified columns: classification_type: 1
+      Pelanggaran: Unknown qualified columns: training_and_development.total_training_cost: 1
+      Pelanggaran: Unknown qualified columns: employee_data.department, employee_engagement.current_employee_rating: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.state: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name | Unknown unqualified columns: engagement_survey_id: 1
+      Pelanggaran: Unknown qualified columns: employee_data.job_title: 1
+      Pelanggaran: Unknown tables: employees | Unknown qualified columns: employees.first_name, employees.employee_id: 1
+      Pelanggaran: Unknown unqualified columns: current_rating: 1
+      Pelanggaran: Unknown qualified columns: employee_data.department_name: 1
+      Pelanggaran: Unknown qualified columns: employee_engagement.first_name, employee_data.department: 1
+
+======================================================================
+  SECTION 8 — EX Failure Pattern Analysis
+======================================================================
+
+  [ONLY_SPLADE]
+    EX=0 with JOIN query      : 28
+    EX=0 without JOIN         : 25
+    EX=0 with Subquery        : 16
+    EX=0 with Schema Invalid  : 31
+
+======================================================================
+  SECTION 9 — Latency Breakdown Analysis
+======================================================================
+
+  Avg latency per pipeline stage (detik), broken down by mode and difficulty.
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Stage                             Avg (s)    Total (s)
+  ------------------------------------------------------
+  SPLADE Retrieval                   10.022       1002.2
+  CoT Reasoning                       0.000          N/A
+  SQL Generation                     59.986       5998.6
+  TOTAL (end-to-end)                 70.008       7000.8
+
+  Difficulty                     Avg Total(s)  Avg SPLADE(s)  Avg Reason(s)   Avg SQL(s)
+  ------------------------------------------------------------------------------------
+  Easy                                  41.41           9.90           0.00        31.52
+  Medium                                51.37           9.73           0.00        41.64
+  Hard                                  75.48          10.35           0.00        65.13
+  Extra (Nested Query)                 111.77          10.11           0.00       101.66
+
+======================================================================
+  SECTION 10 — SPLADE Retrieval Quality
+======================================================================
+
+  Mengukur kualitas schema retrieval: apakah tabel dan kolom yang dibutuhkan
+  berhasil diambil oleh SPLADE sebelum SQL generation.
+
+----------------------------------------------------------------------
+  Mode: ONLY_SPLADE
+----------------------------------------------------------------------
+  Avg SPLADE Candidate Count  : 10.0
+  Avg Column Recall@K         : 0.8088
+
+  Difficulty                     Col Recall@K   Avg Candidates
+  ------------------------------------------------------------
+  Easy                                 1.0000             10.0
+  Medium                               0.7993             10.0
+  Hard                                 0.7120             10.0
+  Extra (Nested Query)                 0.7240             10.0
+

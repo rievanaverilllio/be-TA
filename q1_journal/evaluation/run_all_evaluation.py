@@ -45,7 +45,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 EVAL_DIR   = Path(__file__).resolve().parent
-SCRIPT_DIR = EVAL_DIR / "script"
+SCRIPT_DIR = EVAL_DIR / "scripts"
 ALL_MODES  = ["qd_splade", "only_qd", "only_splade", "baseline"]
 
 
@@ -96,7 +96,7 @@ def main() -> int:
 
     eval_cmd = [
         sys.executable,
-        str(SCRIPT_DIR / "evaluasi_q1_final.py"),
+        str(SCRIPT_DIR / "01_evaluate_all_modes.py"),
         "--all-modes",
         "--deep-errors",
     ]
@@ -105,30 +105,30 @@ def main() -> int:
 
     steps: List[Tuple[str, List[str]]] = [
         (
-            "Evaluasi Utama Semua Mode + Deep Error Analysis (evaluasi_q1_final.py)",
+            "Evaluasi Utama Semua Mode + Deep Error Analysis (01_evaluate_all_modes.py)",
             eval_cmd,
         ),
         (
-            "Analisis Per-Tahap SPLADE vs Query Decomposition (stage_analysis_qd_splade.py)",
+            "Analisis Per-Tahap SPLADE vs Query Decomposition (02_stage_analysis_qd_splade.py)",
             [
                 sys.executable,
-                str(SCRIPT_DIR / "stage_analysis_qd_splade.py"),
+                str(SCRIPT_DIR / "02_stage_analysis_qd_splade.py"),
             ],
         ),
         (
-            "Penggabungan Laporan All Modes Section 1-15 (merge_all_modes.py)",
+            "Penggabungan Laporan All Modes Section 1-15 (03_merge_all_modes_report.py)",
             [
                 sys.executable,
-                str(SCRIPT_DIR / "merge_all_modes.py"),
+                str(SCRIPT_DIR / "03_merge_all_modes_report.py"),
                 "--modes",
                 *ALL_MODES,
             ],
         ),
         (
-            "Analisis Taksonomi Error Lintas Semua Mode (error_analysis_final.py)",
+            "Analisis Taksonomi Error Lintas Semua Mode (04_error_analysis.py)",
             [
                 sys.executable,
-                str(SCRIPT_DIR / "error_analysis_final.py"),
+                str(SCRIPT_DIR / "04_error_analysis.py"),
             ],
         ),
     ]
@@ -136,10 +136,10 @@ def main() -> int:
     if not args.skip_charts:
         steps.append(
             (
-                "Pembuatan 25 Grafik Evaluasi Publikasi Q1 (generate_evaluation_charts.py)",
+                "Pembuatan Grafik Evaluasi Publikasi (05_generate_charts.py)",
                 [
                     sys.executable,
-                    str(SCRIPT_DIR / "generate_evaluation_charts.py"),
+                    str(SCRIPT_DIR / "05_generate_charts.py"),
                 ],
             )
         )
@@ -172,11 +172,14 @@ def main() -> int:
         print(f"  {idx}. [{st_lbl}] {title:<60} ({elapsed:5.2f}s)")
     print("-" * 76)
     print(f"  Total Waktu   : {total_time:.2f} detik")
-    print(f"  Output Report : {EVAL_DIR / 'results' / 'evaluasi_q1_all_modes.txt'}")
-    print(f"  Stage Report  : {EVAL_DIR / 'results' / 'stage_analysis_qd_splade.txt'}")
-    print(f"  Error Report  : {EVAL_DIR / 'results' / 'error_analysis'}")
+    print(f"  Summary Dir   : {EVAL_DIR / 'results' / '01_summary'}")
+    print(f"  Detail Dir    : {EVAL_DIR / 'results' / '02_detail_per_query'}")
+    print(f"  Stage Report  : {EVAL_DIR / 'results' / '03_stage_splade_qd'}")
+    print(f"  Error Report  : {EVAL_DIR / 'results' / '04_error_analysis'}")
+    print(f"  By-Mode Dir   : {EVAL_DIR / 'results' / '05_by_mode'}")
     if not args.skip_charts:
-        print(f"  Output Grafik : {EVAL_DIR / 'figures'}")
+        print(f"  Paper Figures : {EVAL_DIR / 'figures' / 'paper'}")
+        print(f"  All Figures   : {EVAL_DIR / 'figures' / 'supplementary'}")
     print("=" * 76)
     return 0
 

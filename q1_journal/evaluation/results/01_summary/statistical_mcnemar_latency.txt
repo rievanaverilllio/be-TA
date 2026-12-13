@@ -1,0 +1,61 @@
+================================================================================
+  ANALISIS UJI STATISTIK SIGNIFIKANSI (McNEMAR) & DISTRIBUSI LATENSI
+================================================================================
+  Dibuat : 2026-12-13 12:02:02 | Alpha = 0.05 (dua sisi)
+
+1. RINGKASAN UJI McNEMAR BERPASANGAN — EXECUTION ACCURACY (Sumber Tabel 5)
+   A dan B mengikuti urutan pada kolom Perbandingan; Delta EX = EX(A) - EX(B).
+
++-------------------------+---------+---------+----------+---------+--------+------------------+
+| Perbandingan (A vs B)   | Hanya A | Hanya B | Delta EX | p-exact |  p-mid | Status (a=0.05)  |
++-------------------------+---------+---------+----------+---------+--------+------------------+
+| SPLADE vs Baseline      |      17 |      15 |    +2 pp |  0.8601 | 0.7283 | Tidak signifikan |
+| QD vs Baseline          |       7 |      11 |    -4 pp |  0.4807 | 0.3593 | Tidak signifikan |
+| QD + SPLADE vs Baseline |      15 |      17 |    -2 pp |  0.8601 | 0.7283 | Tidak signifikan |
+| QD + SPLADE vs SPLADE   |       4 |       8 |    -4 pp |  0.3877 | 0.2668 | Tidak signifikan |
+| QD + SPLADE vs QD       |      16 |      14 |    +2 pp |  0.8555 | 0.7201 | Tidak signifikan |
+| SPLADE vs QD            |      21 |      15 |    +6 pp |  0.4050 | 0.3240 | Tidak signifikan |
++-------------------------+---------+---------+----------+---------+--------+------------------+
+
+2. RINCIAN KONTINGENSI PER PASANGAN
+--------------------------------------------------------------------------------
+  [SPLADE vs Baseline]  (N = 100)
+    Sama-sama Benar :  30 | Sama-sama Salah :  38
+    Hanya SPLADE      benar :  17 | Hanya Baseline    benar :  15
+    Delta EX : +2.00 pp | p-exact = 0.8601 | p-mid = 0.7283 -> Tidak signifikan
+
+  [QD vs Baseline]  (N = 100)
+    Sama-sama Benar :  34 | Sama-sama Salah :  48
+    Hanya QD          benar :   7 | Hanya Baseline    benar :  11
+    Delta EX : -4.00 pp | p-exact = 0.4807 | p-mid = 0.3593 -> Tidak signifikan
+
+  [QD + SPLADE vs Baseline]  (N = 100)
+    Sama-sama Benar :  28 | Sama-sama Salah :  40
+    Hanya QD + SPLADE benar :  15 | Hanya Baseline    benar :  17
+    Delta EX : -2.00 pp | p-exact = 0.8601 | p-mid = 0.7283 -> Tidak signifikan
+
+  [QD + SPLADE vs SPLADE]  (N = 100)
+    Sama-sama Benar :  39 | Sama-sama Salah :  49
+    Hanya QD + SPLADE benar :   4 | Hanya SPLADE      benar :   8
+    Delta EX : -4.00 pp | p-exact = 0.3877 | p-mid = 0.2668 -> Tidak signifikan
+
+  [QD + SPLADE vs QD]  (N = 100)
+    Sama-sama Benar :  27 | Sama-sama Salah :  43
+    Hanya QD + SPLADE benar :  16 | Hanya QD          benar :  14
+    Delta EX : +2.00 pp | p-exact = 0.8555 | p-mid = 0.7201 -> Tidak signifikan
+
+  [SPLADE vs QD]  (N = 100)
+    Sama-sama Benar :  26 | Sama-sama Salah :  38
+    Hanya SPLADE      benar :  21 | Hanya QD          benar :  15
+    Delta EX : +6.00 pp | p-exact = 0.4050 | p-mid = 0.3240 -> Tidak signifikan
+
+3. DISTRIBUSI WAKTU INFERENSI TOTAL PER KONFIGURASI (detik)
+
++-------------+----------+------------+---------+---------+
+| Konfigurasi | Mean (s) | Median (s) | IQR (s) | P95 (s) |
++-------------+----------+------------+---------+---------+
+| Baseline    |    89.54 |      47.13 |   37.44 |  349.34 |
+| SPLADE      |    70.01 |      42.80 |   44.78 |  239.60 |
+| QD          |   122.13 |      72.91 |   85.10 |  372.95 |
+| QD + SPLADE |   127.94 |      80.41 |  104.83 |  367.24 |
++-------------+----------+------------+---------+---------+

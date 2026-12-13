@@ -1,0 +1,299 @@
+================================================================================
+  LAPORAN ANALISIS PER-TAHAP: SPLADE RETRIEVAL & QUERY DECOMPOSITION (QD)
+================================================================================
+
+DAFTAR ISI
+  [0] Ringkasan Eksekutif (Angka Utama untuk Tabel 2, 3, 4, dan 5)
+  [1] Analisis Tahap SPLADE Retrieval
+  [2] Analisis Tahap Query Decomposition (QD)
+  [3] Perbandingan Langsung 4 Konfigurasi & Sinergi
+  [4] Kamus Singkat Metrik
+
+================================================================================
+  [0] RINGKASAN EKSEKUTIF
+================================================================================
+
+  A. Performa Keseluruhan 4 Konfigurasi (N = 100 pertanyaan)
+  +-------------+---------+---------+-----------+------------+-------------+
+  | Konfigurasi | EX Rate | EM Rate | Mean F1/Q | Latensi(s) | Prompt Tok. |
+  +-------------+---------+---------+-----------+------------+-------------+
+  | Baseline    |  45.00% |  25.00% |    0.7124 |      89.54 |      301.80 |
+  | SPLADE      |  47.00% |  25.00% |    0.7166 |      70.01 |       70.08 |
+  | QD          |  41.00% |  24.00% |    0.7090 |     122.13 |      322.74 |
+  | QD + SPLADE |  43.00% |  25.00% |    0.6979 |     127.94 |       91.02 |
+  +-------------+---------+---------+-----------+------------+-------------+
+
+  B. Perbandingan Inti Tahap SPLADE vs QD
+  +----------------------------+-----------------------------+--------------------------+
+  | Aspek                      | SPLADE (only_splade)        | QD (only_qd)             |
+  +----------------------------+-----------------------------+--------------------------+
+  | Kualitas tahap (utama)     | ColRecall = 0.6458          | ParseRate = 70.00%       |
+  | Kualitas tahap (pendukung) | TblRecall = 0.9800          | ColGround = 0.4698       |
+  | Full Hit / Plan Valid      | Kolom 33.00% | Tabel 96.00% | 70/100 plan valid        |
+  | Latensi tahap saja (s)     | 10.02 detik                 | 19.86 detik              |
+  | Total latensi pipeline (s) | 70.01 detik                 | 122.13 detik             |
+  | EX keseluruhan             | 47.00%                      | 41.00%                   |
+  | EX saat tahap SUKSES       | 66.67% (22/33 lengkap)      | 45.71% (32/70 parse OK)  |
+  | EX saat tahap GAGAL        | 37.31% (25/67 terlewat)     | 30.00% (9/30 parse fail) |
+  +----------------------------+-----------------------------+--------------------------+
+
+================================================================================
+  [1] ANALISIS TAHAP SPLADE RETRIEVAL
+================================================================================
+
+  Catatan: Hasil seleksi top-10 kolom SPLADE identik pada konfigurasi SPLADE
+  dan QD + SPLADE karena retrieval dilakukan sebelum dekomposisi.
+  Seluruh kolom acuan di-resolve terhadap skema db.sql (termasuk kolom tanpa
+  prefix tabel), sehingga lebih ketat daripada metrik LegacyRc bawaan.
+
+  1.1 Kualitas Retrieval SPLADE per Tingkat Kesulitan (k = 10 kolom)
+  +----------------+-----+--------+--------+---------+------------+------------+----------+
+  | Kesulitan      |   n | ColRec | TblRec | ColPrec | ColFullHit | TblFullHit | LegacyRc |
+  +----------------+-----+--------+--------+---------+------------+------------+----------+
+  | Easy           |  25 | 0.8640 | 1.0000 |  0.2040 |     72.00% |    100.00% |   1.0000 |
+  | Medium         |  25 | 0.6593 | 0.9600 |  0.1800 |     28.00% |     92.00% |   0.7993 |
+  | Hard           |  25 | 0.5313 | 0.9800 |  0.1560 |     16.00% |     96.00% |   0.7120 |
+  | Extra / Nested |  25 | 0.5287 | 0.9800 |  0.1760 |     16.00% |     96.00% |   0.7240 |
+  +----------------+-----+--------+--------+---------+------------+------------+----------+
+  | KESELURUHAN    | 100 | 0.6458 | 0.9800 |  0.1790 |     33.00% |     96.00% |   0.8088 |
+  +----------------+-----+--------+--------+---------+------------+------------+----------+
+
+  1.2 Dampak Kelengkapan Retrieval terhadap EX (Sumber Tabel 4)
+  +-------------------------------+----+----------------+------------------+
+  | Kondisi Retrieval Kolom Acuan |  n |    EX (SPLADE) | EX (QD + SPLADE) |
+  +-------------------------------+----+----------------+------------------+
+  | Seluruh kolom acuan terambil  | 33 | 66.67% (22/33) |   60.61% (20/33) |
+  | Ada kolom acuan terlewat      | 67 | 37.31% (25/67) |   34.33% (23/67) |
+  +-------------------------------+----+----------------+------------------+
+  Selisih EX lengkap vs terlewat: +29.35 pp (SPLADE) dan +26.28 pp (QD + SPLADE).
+
+  1.3 Kolom Acuan yang Paling Sering Terlewat oleh SPLADE (Top 8)
+    1. employee_data.emp_id                     : 42x terlewat
+    2. employee_data.first_name                 : 23x terlewat
+    3. training_and_development.employee_id     : 10x terlewat
+    4. employee_data.business_unit              :  9x terlewat
+    5. training_and_development.id              :  8x terlewat
+    6. employee_data.department_type            :  7x terlewat
+    7. employee_engagement.id                   :  5x terlewat
+    8. employee_data.state                      :  4x terlewat
+
+  1.4 Efisiensi Konteks Skema & Latensi Tahap SPLADE
+  +-------------+---------+-----------+-----------+------------+---------------+
+  | Konfigurasi | AvgCols | AvgTables | PromptTok | PromptChar | Reduksi Kolom |
+  +-------------+---------+-----------+-----------+------------+---------------+
+  | Baseline    |   81.00 |      6.00 |    301.80 |    1378.96 |         0.00% |
+  | SPLADE      |   10.00 |      1.99 |     70.08 |     338.15 |        87.65% |
+  | QD          |   81.00 |      6.00 |    322.74 |    1470.40 |         0.00% |
+  | QD + SPLADE |   10.00 |      1.99 |     91.02 |     429.59 |        87.65% |
+  +-------------+---------+-----------+-----------+------------+---------------+
+
+  Latensi Tahap SPLADE Saja (detik):
+  +-------------+----------------+-------+--------+-------+
+  | Konfigurasi | Kesulitan      |  Mean | Median |   P95 |
+  +-------------+----------------+-------+--------+-------+
+  | SPLADE      | Easy           |  9.90 |   9.84 | 10.14 |
+  |             | Medium         |  9.73 |   9.74 | 10.00 |
+  |             | Hard           | 10.35 |  10.43 | 11.23 |
+  |             | Extra / Nested | 10.11 |  10.13 | 10.44 |
+  |             | KESELURUHAN    | 10.02 |   9.85 | 10.72 |
+  | QD + SPLADE | Easy           | 10.82 |  10.75 | 12.05 |
+  |             | Medium         | 10.30 |  10.29 | 10.75 |
+  |             | Hard           | 10.47 |  10.53 | 10.62 |
+  |             | Extra / Nested | 10.47 |  10.53 | 10.95 |
+  |             | KESELURUHAN    | 10.52 |  10.48 | 10.95 |
+  +-------------+----------------+-------+--------+-------+
+
+  1.5 Efek SPLADE terhadap EX (Paired McNemar Exact)
+
+  A) SPLADE vs Baseline (efek SPLADE, tanpa QD)
+  +----------------+----------+--------+----------+-----------+---------+---------+
+  | Kesulitan      | Baseline | SPLADE |    Delta | Perbaikan | Regresi | p-value |
+  +----------------+----------+--------+----------+-----------+---------+---------+
+  | Easy           |   48.00% | 56.00% |  +8.00pp |         6 |       4 |  0.7539 |
+  | Medium         |   56.00% | 64.00% |  +8.00pp |         3 |       1 |  0.6250 |
+  | Hard           |   24.00% | 32.00% |  +8.00pp |         4 |       2 |  0.6875 |
+  | Extra / Nested |   52.00% | 36.00% | -16.00pp |         4 |       8 |  0.3877 |
+  +----------------+----------+--------+----------+-----------+---------+---------+
+  | KESELURUHAN    |   45.00% | 47.00% |  +2.00pp |        17 |      15 |  0.8601 |
+  +----------------+----------+--------+----------+-----------+---------+---------+
+
+  B) QD + SPLADE vs QD (efek SPLADE, dengan QD)
+  +----------------+--------+-------------+----------+-----------+---------+---------+
+  | Kesulitan      |     QD | QD + SPLADE |    Delta | Perbaikan | Regresi | p-value |
+  +----------------+--------+-------------+----------+-----------+---------+---------+
+  | Easy           | 44.00% |      52.00% |  +8.00pp |         6 |       4 |  0.7539 |
+  | Medium         | 56.00% |      52.00% |  -4.00pp |         2 |       3 |  1.0000 |
+  | Hard           | 12.00% |      24.00% | +12.00pp |         4 |       1 |  0.3750 |
+  | Extra / Nested | 52.00% |      44.00% |  -8.00pp |         4 |       6 |  0.7539 |
+  +----------------+--------+-------------+----------+-----------+---------+---------+
+  | KESELURUHAN    | 41.00% |      43.00% |  +2.00pp |        16 |      14 |  0.8555 |
+  +----------------+--------+-------------+----------+-----------+---------+---------+
+
+================================================================================
+  [2] ANALISIS TAHAP QUERY DECOMPOSITION (QD)
+================================================================================
+
+  Catatan: Plan dekomposisi (Steps) identik pada konfigurasi QD dan QD + SPLADE
+  karena plan dibangkitkan dari pertanyaan saja (sebelum generasi SQL).
+
+  2.1 Kualitas Parsing & Grounding QD per Tingkat Kesulitan
+  +----------------+-----+-----------+----------+----------+---------+---------+------------+--------------+
+  | Kesulitan      |   n | ParseRate | AvgSteps | AvgWords | TblGrnd | ColGrnd | EX|OK (QD) | EX|OK (QD+S) |
+  +----------------+-----+-----------+----------+----------+---------+---------+------------+--------------+
+  | Easy           |  25 |    48.00% |     1.00 |     7.12 |  0.8333 |  0.6000 |     33.33% |       58.33% |
+  | Medium         |  25 |    72.00% |     1.56 |    10.20 |  0.7778 |  0.4306 |     66.67% |       66.67% |
+  | Hard           |  25 |    64.00% |     1.84 |    14.88 |  0.7812 |  0.4417 |     18.75% |       31.25% |
+  | Extra / Nested |  25 |    96.00% |     2.56 |    19.72 |  0.8542 |  0.4528 |     54.17% |       45.83% |
+  +----------------+-----+-----------+----------+----------+---------+---------+------------+--------------+
+  | KESELURUHAN    | 100 |    70.00% |     1.74 |    12.98 |  0.8143 |  0.4698 |     45.71% |       50.00% |
+  +----------------+-----+-----------+----------+----------+---------+---------+------------+--------------+
+  Latensi QD rata-rata: 19.86s (QD) dan 19.97s (QD + SPLADE).
+  Korelasi Spearman (jumlah langkah vs jumlah tabel+kolom acuan): 0.0451.
+
+  2.2 Dampak Parsing & Grounding terhadap EX (Sumber Tabel 3)
+  +----------------------------------+----+----------------+------------------+
+  | Kelompok Pertanyaan              |  n |        EX (QD) | EX (QD + SPLADE) |
+  +----------------------------------+----+----------------+------------------+
+  | Plan BERHASIL diparsing          | 70 | 45.71% (32/70) |   50.00% (35/70) |
+  | Plan GAGAL diparsing (fallback)  | 30 |  30.00% (9/30) |    26.67% (8/30) |
+  | ColGround >= 0.5 (saat parse OK) | 43 | 44.19% (19/43) |   58.14% (25/43) |
+  | ColGround <  0.5 (saat parse OK) | 27 | 48.15% (13/27) |   37.04% (10/27) |
+  +----------------------------------+----+----------------+------------------+
+
+  2.3 Overhead QD (Latensi & Tambahan Token Prompt)
+  +-----------------------+-----------+-------------+---------------+--------------+----------+
+  | Perbandingan          | QD Lat(s) | Total QD(s) | Total Ctrl(s) | Tok PromptQD | Tok Ctrl |
+  +-----------------------+-----------+-------------+---------------+--------------+----------+
+  | QD vs Baseline        |     19.86 |      122.13 |         89.54 |       322.74 |   301.80 |
+  | QD + SPLADE vs SPLADE |     19.97 |      127.94 |         70.01 |        91.02 |    70.08 |
+  +-----------------------+-----------+-------------+---------------+--------------+----------+
+
+  2.4 Efek QD terhadap EX (Paired McNemar Exact)
+
+  A) QD vs Baseline (efek QD, tanpa SPLADE)
+  +----------------+----------+--------+----------+-----------+---------+---------+
+  | Kesulitan      | Baseline |     QD |    Delta | Perbaikan | Regresi | p-value |
+  +----------------+----------+--------+----------+-----------+---------+---------+
+  | Easy           |   48.00% | 44.00% |  -4.00pp |         0 |       1 |  1.0000 |
+  | Medium         |   56.00% | 56.00% |  +0.00pp |         2 |       2 |  1.0000 |
+  | Hard           |   24.00% | 12.00% | -12.00pp |         0 |       3 |  0.2500 |
+  | Extra / Nested |   52.00% | 52.00% |  +0.00pp |         5 |       5 |  1.0000 |
+  +----------------+----------+--------+----------+-----------+---------+---------+
+  | KESELURUHAN    |   45.00% | 41.00% |  -4.00pp |         7 |      11 |  0.4807 |
+  +----------------+----------+--------+----------+-----------+---------+---------+
+
+  B) QD + SPLADE vs SPLADE (efek QD, dengan SPLADE)
+  +----------------+--------+-------------+----------+-----------+---------+---------+
+  | Kesulitan      | SPLADE | QD + SPLADE |    Delta | Perbaikan | Regresi | p-value |
+  +----------------+--------+-------------+----------+-----------+---------+---------+
+  | Easy           | 56.00% |      52.00% |  -4.00pp |         0 |       1 |  1.0000 |
+  | Medium         | 64.00% |      52.00% | -12.00pp |         0 |       3 |  0.2500 |
+  | Hard           | 32.00% |      24.00% |  -8.00pp |         0 |       2 |  0.5000 |
+  | Extra / Nested | 36.00% |      44.00% |  +8.00pp |         4 |       2 |  0.6875 |
+  +----------------+--------+-------------+----------+-----------+---------+---------+
+  | KESELURUHAN    | 47.00% |      43.00% |  -4.00pp |         4 |       8 |  0.3877 |
+  +----------------+--------+-------------+----------+-----------+---------+---------+
+
+================================================================================
+  [3] PERBANDINGAN LANGSUNG 4 KONFIGURASI & SINERGI
+================================================================================
+
+  3.1 Perbandingan 4 Konfigurasi per Tingkat Kesulitan
+
+  [EX Rate]
+  +----------------+----------+--------+--------+-------------+
+  | Kesulitan      | Baseline | SPLADE |     QD | QD + SPLADE |
+  +----------------+----------+--------+--------+-------------+
+  | Easy           |   48.00% | 56.00% | 44.00% |      52.00% |
+  | Medium         |   56.00% | 64.00% | 56.00% |      52.00% |
+  | Hard           |   24.00% | 32.00% | 12.00% |      24.00% |
+  | Extra / Nested |   52.00% | 36.00% | 52.00% |      44.00% |
+  +----------------+----------+--------+--------+-------------+
+  | KESELURUHAN    |   45.00% | 47.00% | 41.00% |      43.00% |
+  +----------------+----------+--------+--------+-------------+
+
+  [EM Rate]
+  +----------------+----------+--------+--------+-------------+
+  | Kesulitan      | Baseline | SPLADE |     QD | QD + SPLADE |
+  +----------------+----------+--------+--------+-------------+
+  | Easy           |   52.00% | 60.00% | 48.00% |      56.00% |
+  | Medium         |   12.00% | 20.00% | 16.00% |      12.00% |
+  | Hard           |    8.00% |  4.00% |  4.00% |       0.00% |
+  | Extra / Nested |   28.00% | 16.00% | 28.00% |      32.00% |
+  +----------------+----------+--------+--------+-------------+
+  | KESELURUHAN    |   25.00% | 25.00% | 24.00% |      25.00% |
+  +----------------+----------+--------+--------+-------------+
+
+  [Rata-rata Component F1 per Query]
+  +----------------+----------+--------+--------+-------------+
+  | Kesulitan      | Baseline | SPLADE |     QD | QD + SPLADE |
+  +----------------+----------+--------+--------+-------------+
+  | Easy           |   0.8394 | 0.8933 | 0.8336 |      0.8853 |
+  | Medium         |   0.6772 | 0.7263 | 0.6976 |      0.6748 |
+  | Hard           |   0.5813 | 0.5744 | 0.5143 |      0.5366 |
+  | Extra / Nested |   0.7518 | 0.6724 | 0.7904 |      0.6947 |
+  +----------------+----------+--------+--------+-------------+
+  | KESELURUHAN    |   0.7124 | 0.7166 | 0.7090 |      0.6979 |
+  +----------------+----------+--------+--------+-------------+
+
+  [Total Latensi Rata-rata (detik) & Token Prompt SQL]
+  +----------------+---------------------+---------------------+---------------------+---------------------+
+  | Kesulitan      |            Baseline |              SPLADE |                  QD |         QD + SPLADE |
+  +----------------+---------------------+---------------------+---------------------+---------------------+
+  | Easy           |  56.55s | 299.8 tok |  41.41s |  61.5 tok |  85.12s | 311.7 tok |  98.58s |  73.4 tok |
+  | Medium         |  58.20s | 299.0 tok |  51.37s |  69.0 tok | 105.89s | 316.4 tok | 102.76s |  86.4 tok |
+  | Hard           |  65.30s | 305.4 tok |  75.48s |  77.0 tok |  94.37s | 328.7 tok |  96.06s | 100.3 tok |
+  | Extra / Nested | 178.10s | 302.9 tok | 111.77s |  72.8 tok | 203.14s | 334.1 tok | 214.34s | 104.0 tok |
+  +----------------+---------------------+---------------------+---------------------+---------------------+
+  | KESELURUHAN    |  89.54s | 301.8 tok |  70.01s |  70.1 tok | 122.13s | 322.7 tok | 127.94s |  91.0 tok |
+  +----------------+---------------------+---------------------+---------------------+---------------------+
+
+  3.2 Kontribusi terhadap Baseline & Sinergi (Delta EX, poin persentase)
+  +----------------+--------+--------+-----------+--------------+---------+
+  | Kesulitan      | SPLADE |     QD | QD+SPLADE | Aditif (S+Q) | Sinergi |
+  +----------------+--------+--------+-----------+--------------+---------+
+  | Easy           |  +8.00 |  -4.00 |     +4.00 |        +4.00 |   +0.00 |
+  | Medium         |  +8.00 |  +0.00 |     -4.00 |        +8.00 |  -12.00 |
+  | Hard           |  +8.00 | -12.00 |     +0.00 |        -4.00 |   +4.00 |
+  | Extra / Nested | -16.00 |  +0.00 |     -8.00 |       -16.00 |   +8.00 |
+  +----------------+--------+--------+-----------+--------------+---------+
+  | KESELURUHAN    |  +2.00 |  -4.00 |     -2.00 |        -2.00 |   +0.00 |
+  +----------------+--------+--------+-----------+--------------+---------+
+
+  3.3 Head-to-Head SPLADE vs QD (Paired McNemar, EX) & Komplementaritas
+  +----------------+--------+--------+----------+-------------+---------+---------+
+  | Kesulitan      | SPLADE |     QD |    Delta | SPLADE saja | QD saja | p-value |
+  +----------------+--------+--------+----------+-------------+---------+---------+
+  | Easy           | 56.00% | 44.00% | +12.00pp |           7 |       4 |  0.5488 |
+  | Medium         | 64.00% | 56.00% |  +8.00pp |           4 |       2 |  0.6875 |
+  | Hard           | 32.00% | 12.00% | +20.00pp |           6 |       1 |  0.1250 |
+  | Extra / Nested | 36.00% | 52.00% | -16.00pp |           4 |       8 |  0.3877 |
+  +----------------+--------+--------+----------+-------------+---------+---------+
+  | KESELURUHAN    | 47.00% | 41.00% |  +6.00pp |          21 |      15 |  0.4050 |
+  +----------------+--------+--------+----------+-------------+---------+---------+
+
+  Ringkasan Komplementaritas (N = 100 pertanyaan):
+    - Benar di SPLADE dan QD (keduanya)                      :  26 soal
+    - Benar hanya di SPLADE                                  :  21 soal
+    - Benar hanya di QD                                      :  15 soal
+    - Salah di SPLADE maupun QD                              :  38 soal
+    - Salah di Baseline, tetapi benar di SPLADE ATAU QD      :  22 soal
+    -   ...dan juga benar di QD + SPLADE                     :  14 soal
+    - Oracle (benar di minimal 1 dari 4 konfigurasi)         :  68 soal
+
+================================================================================
+  [4] KAMUS SINGKAT METRIK
+================================================================================
+  ColRec / TblRec  : Proporsi kolom/tabel acuan yang masuk ke top-10 SPLADE
+                     (di-resolve terhadap skema db.sql).
+  ColPrec          : Proporsi kolom kandidat yang benar-benar dipakai Gold SQL.
+  ColFullHit       : % pertanyaan dengan SELURUH kolom acuan terambil (ketat).
+  TblFullHit       : % pertanyaan dengan SELURUH tabel acuan terambil.
+  LegacyRc         : Metrik recall lama (hanya kolom ber-prefix tabel).
+  ParseRate        : % keluaran QD yang berhasil diparsing menjadi langkah valid.
+  TblGrnd/ColGrnd  : Proksi leksikal fraksi tabel/kolom acuan pada teks langkah QD.
+  Perbaikan/Regresi: Jumlah soal membaik (kontrol salah -> metode benar) atau
+                     menurun (kontrol benar -> metode salah).
+  Sinergi          : Selisih Delta(QD+SPLADE) - Aditif(SPLADE + QD).
+                     Positif = saling melengkapi; negatif = saling mengganggu.
+================================================================================
